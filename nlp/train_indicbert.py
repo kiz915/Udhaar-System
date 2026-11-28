@@ -90,6 +90,9 @@ def main() -> None:
     _check_no_leakage({r["text"].lower() for r in rows})
     train_rows, val_rows, test_rows = stratified_split(rows, seed=args.seed)
     print(f"Dataset={len(rows)} | train={len(train_rows)} val={len(val_rows)} test={len(test_rows)}")
+    from app.engine.indicbert import read_runtime_license
+
+    print(f"[nlp] Base model: {args.base_model} | Licence: {read_runtime_license(args.base_model)}")
 
     import torch
     from sklearn.metrics import classification_report

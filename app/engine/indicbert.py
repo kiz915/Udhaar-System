@@ -40,6 +40,25 @@ _MODEL_BUNDLE: dict[str, Any] | None = None
 _LOAD_FAILED_REASON: str | None = None
 
 
+def read_runtime_license(repo_id: str = BASE_CHECKPOINT) -> str:
+    """Read model licence from HuggingFace model card at runtime (never hard-coded)."""
+    import urllib.request
+
+    try:
+        url = f"https://huggingface.co/api/models/{repo_id}"
+        req = urllib.request.Request(url, headers={"User-Agent": "udhaar-voice-nlp/0.2"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            lic = (data.get("cardData") or {}).get("license")
+            if isinstance(lic, list):
+                lic = ", ".join(str(x) for x in lic)
+            if lic:
+                return f"{lic} (from HuggingFace model card)"
+    except Exception as exc:
+        return f"unknown (model card fetch failed: {exc})"
+    return "unknown (not specified in model card)"
+
+
 def get_backend_mode() -> str:
     """Return configured NLP backend: auto | indicbert | ngram | rules."""
     return os.getenv("NLP_BACKEND", "auto").strip().lower() or "auto"
@@ -121,7 +140,9 @@ def _load_model() -> dict[str, Any] | None:
             "id2label": id2label,
             "max_length": int(os.getenv("INDICBERT_MAX_LENGTH", "64")),
         }
-        logger.info("Loaded fine-tuned IndicBERT v2 from %s on %s", model_dir, device)
+        runtime_lic = read_runtime_license(BASE_CHECKPOINT)
+        print(f"[nlp] Base model: {BASE_CHECKPOINT} | Licence: {runtime_lic}", flush=True)
+        logger.info("Loaded fine-tuned IndicBERT v2 from %s on %s (licence: %s)", model_dir, device, runtime_lic)
         return _MODEL_BUNDLE
     except Exception as exc:
         _LOAD_FAILED_REASON = f"Model load error: {type(exc).__name__}"

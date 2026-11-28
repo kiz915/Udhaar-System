@@ -189,6 +189,21 @@ async function refreshLedger() {
     if (sp) sp.textContent = `₹${formatAmt(data.summary.today_payment || 0)}`;
     if (st) st.textContent = `₹${formatAmt(data.summary.total_pending || 0)}`;
   }
+  const todayBtn = document.getElementById("todaySummaryBtn");
+  if (todayBtn) {
+    todayBtn.onclick = async () => {
+      const s = await api(`/api/daily-summary?lang=${state.lang}`);
+      speakText(s.text);
+      els.resultCard.classList.remove("hidden");
+      els.resultCard.innerHTML = `
+        <div class="result-ta">${escapeHtml(s.text_ta)}</div>
+        <div class="result-en">${escapeHtml(s.text_en)}</div>
+        <button type="button" id="closeTodayBtn">Close</button>
+      `;
+      document.getElementById("closeTodayBtn").onclick = () => els.resultCard.classList.add("hidden");
+    };
+  }
+
   const rf = document.getElementById("restoreFileInput");
   if (rf) {
     rf.onchange = async (e) => {
@@ -1317,6 +1332,21 @@ els.ttsToggleBtn.addEventListener("click", () => {
 
 document.getElementById("ledgerSearchInput")?.addEventListener("input", (e) => {
   state.ledgerSearch = e.target.value || "";
+  const todayBtn = document.getElementById("todaySummaryBtn");
+  if (todayBtn) {
+    todayBtn.onclick = async () => {
+      const s = await api(`/api/daily-summary?lang=${state.lang}`);
+      speakText(s.text);
+      els.resultCard.classList.remove("hidden");
+      els.resultCard.innerHTML = `
+        <div class="result-ta">${escapeHtml(s.text_ta)}</div>
+        <div class="result-en">${escapeHtml(s.text_en)}</div>
+        <button type="button" id="closeTodayBtn">Close</button>
+      `;
+      document.getElementById("closeTodayBtn").onclick = () => els.resultCard.classList.add("hidden");
+    };
+  }
+
   const rf = document.getElementById("restoreFileInput");
   if (rf) {
     rf.onchange = async (e) => {
@@ -1448,6 +1478,21 @@ document.getElementById("remindAllBtn")?.addEventListener("click", async () => {
 els.langToggleBtn.addEventListener("click", () => {
   state.lang = state.lang === "ta" ? "en" : "ta";
   updateLangUI();
+  const todayBtn = document.getElementById("todaySummaryBtn");
+  if (todayBtn) {
+    todayBtn.onclick = async () => {
+      const s = await api(`/api/daily-summary?lang=${state.lang}`);
+      speakText(s.text);
+      els.resultCard.classList.remove("hidden");
+      els.resultCard.innerHTML = `
+        <div class="result-ta">${escapeHtml(s.text_ta)}</div>
+        <div class="result-en">${escapeHtml(s.text_en)}</div>
+        <button type="button" id="closeTodayBtn">Close</button>
+      `;
+      document.getElementById("closeTodayBtn").onclick = () => els.resultCard.classList.add("hidden");
+    };
+  }
+
   const rf = document.getElementById("restoreFileInput");
   if (rf) {
     rf.onchange = async (e) => {

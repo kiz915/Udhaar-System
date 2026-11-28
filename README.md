@@ -105,13 +105,15 @@ python app/tests/run_heldout_eval.py
 ## Extra tools (not part of the core flow)
 
 The core demo flow is **speak -> confirm -> save -> remind**. Secondary shop-management tools are collapsed under **More tools** in the UI:
-- Today's Hisaab (daily credit/paid/pending summary strip)
+- Today's Hisaab (daily credit/paid/pending summary strip) & **Today** daily voice summary (Feature 10)
 - Day-Close report
 - CSV Export (`/api/export/csv`)
-- Customer Statement & Repeat Last Entry
-- Customer UPI QR
-- Waive / Settle balance
-- Edit / Delete customer details
+- Payment receipt / **Send thanks** `wa.me` link & copy fallback (Feature 3)
+- Per-customer reminder preferences: `reminder_language`, `snooze_until`, `do_not_remind` (Feature 5)
+- JSON Backup & dry-run/atomic Restore (Feature 7) — **Warning:** backup JSON files are **not encrypted** and contain customer names and phone numbers.
+- Item notes & `"last five entries"` history readback (Feature 8)
+- Optional 4-digit PIN lock (Feature 9, default OFF) — **Honest limit:** this is a casual lock against family/staff using a salted PBKDF2-HMAC hash (`hashlib.pbkdf2_hmac`), **not** database encryption. Forgot PIN requires restoring from backup or resetting app data.
+- Customer Statement, Repeat Last Entry, UPI QR, Waive / Settle, and Edit / Delete customer details
 
 ## Privacy Note
 

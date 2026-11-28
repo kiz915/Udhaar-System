@@ -571,16 +571,18 @@ def get_daily_summary() -> dict[str, Any]:
         row = conn.execute(
             """
             SELECT
+                COUNT(CASE WHEN is_undone = 0 AND created_at LIKE ? THEN 1 END) AS today_count,
                 COALESCE(SUM(CASE WHEN is_undone = 0 AND type = 'credit' AND created_at LIKE ? THEN amount ELSE 0 END), 0) AS today_credit,
                 COALESCE(SUM(CASE WHEN is_undone = 0 AND type = 'payment' AND created_at LIKE ? THEN amount ELSE 0 END), 0) AS today_payment
             FROM transactions
             """,
-            (f"{today_prefix}%", f"{today_prefix}%"),
+            (f"{today_prefix}%", f"{today_prefix}%", f"{today_prefix}%"),
         ).fetchone()
     ledger = get_ledger()
     total_pending = sum(max(0.0, c["balance"]) for c in ledger)
     overdue_count = sum(1 for c in ledger if c["overdue"])
     return {
+        "today_count": int(row["today_count"] or 0),
         "today_credit": round(float(row["today_credit"]), 2),
         "today_payment": round(float(row["today_payment"]), 2),
         "total_pending": round(float(total_pending), 2),

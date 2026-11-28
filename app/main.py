@@ -622,6 +622,46 @@ class PinResetRequest(BaseModel):
     confirm: bool = False
 
 
+@app.get("/api/daily-summary")
+def api_daily_summary(lang: Literal["ta", "en"] | None = Query(default=None)) -> dict[str, object]:
+    """Return bilingual daily voice summary built from existing ledger queries."""
+    settings = db.get_settings()
+    if not settings.get("feature_daily_summary", True):
+        raise HTTPException(status_code=403, detail="Daily summary feature is disabled")
+    chosen_lang = lang or settings.get("default_lang", "ta")
+    summary = db.get_daily_summary()
+    top_list = db.get_collect_priority(limit=1)
+    top_name = top_list[0]["name"] if top_list else None
+
+    cnt = summary["today_count"]
+    cr = int(summary["today_credit"]) if float(summary["today_credit"]).is_integer() else summary["today_credit"]
+    pm = int(summary["today_payment"]) if float(summary["today_payment"]).is_integer() else summary["today_payment"]
+    ov = summary["overdue_count"]
+
+    if cnt == 0 and cr == 0 and pm == 0:
+        text_en = f"No entries recorded today. {ov} overdue." + (f" Collect first: {top_name}." if top_name else "")
+        text_ta = f"இன்று பதிவுகள் இல்லை. {ov} பாக்கி நிலுவை." + (f" முதலில் வசூலிக்க: {top_name}." if top_name else "")
+    else:
+        text_en = (
+            f"Today: {cnt} entries, Rs {cr} credit given, Rs {pm} collected, {ov} overdue."
+            + (f" Top collect first: {top_name}." if top_name else "")
+        )
+        text_ta = (
+            f"இன்று: {cnt} பதிவுகள், ₹{cr} கடன், ₹{pm} வரவு, {ov} நிலுவை."
+            + (f" முதலில் வசூலிக்க: {top_name}." if top_name else "")
+        )
+
+    return {
+        **summary,
+        "top_collect_first": top_name,
+        "lang": chosen_lang,
+        "text": text_ta if chosen_lang == "ta" else text_en,
+        "text_ta": text_ta,
+        "text_en": text_en,
+        "tamil_needs_review": chosen_lang == "ta",
+    }
+
+
 @app.post("/api/pin/set")
 def api_pin_set(payload: PinRequest) -> dict[str, object]:
     """Set a 4-digit casual PIN lock (stored as salted PBKDF2 hash)."""

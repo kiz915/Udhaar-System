@@ -248,7 +248,7 @@ function clearCountdown() {
   }
 }
 
-async function submitText(text) {
+async function submitText(text, alternatives = null) {
   clearCountdown();
   const segments = text.split(/[\r\n;]+|,(?!\d)/).map((s) => s.trim()).filter(Boolean);
   if (segments.length >= 2) {
@@ -263,13 +263,17 @@ async function submitText(text) {
     renderBatchCard(batch.items || []);
     return;
   }
+  const bodyObj = { text, lang: state.lang };
+  if (alternatives && alternatives.length > 1) {
+    bodyObj.alternatives = alternatives;
+  }
   const payload = await api("/api/ingest", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "X-Session-Id": state.sessionId,
     },
-    body: JSON.stringify({ text, lang: state.lang }),
+    body: JSON.stringify(bodyObj),
   });
   handleIngestResult(payload, text);
 }
@@ -793,17 +797,24 @@ function setupSpeech() {
     if (state.listening) return;
     const rec = new SpeechRec();
     rec.lang = state.lang === "ta" ? "ta-IN" : "en-IN";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
     state.recognition = rec;
     state.listening = true;
     els.micBtn.classList.add("listening");
     updateLangUI();
 
     rec.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      els.commandInput.value = transcript;
-      submitText(transcript);
+      const res0 = event.results[0];
+      const primary = res0[0].transcript;
+      els.commandInput.value = primary;
+      if (res0.isFinal) {
+        const alts = [];
+        for (let i = 0; i < res0.length; i++) {
+          if (res0[i]?.transcript) alts.push(res0[i].transcript.trim());
+        }
+        submitText(primary, alts);
+      }
     };
     rec.onerror = (event) => {
       els.speechNote.textContent = `Speech error (${event.error}) — try again or use the text box.`;

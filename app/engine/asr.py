@@ -19,18 +19,31 @@ def get_asr_engine() -> str:
     return "browser"
 
 
+def _candidate_asr_urls() -> list[str]:
+    env_url = os.getenv("ASR_URL", "").strip().rstrip("/")
+    if env_url:
+        return [env_url]
+    return ["http://127.0.0.1:8001", "http://asr:8001"]
+
+
 def probe_local_asr() -> dict[str, Any]:
     """Check if the local ASR service is reachable and has a model configured."""
-    asr_url = os.getenv("ASR_URL", "http://asr:8001").rstrip("/")
-    try:
-        with httpx.Client(timeout=0.5) as client:
-            resp = client.get(f"{asr_url}/healthz")
-            resp.raise_for_status()
-            data = resp.json()
-            model = data.get("model", "not configured")
-            return {"reachable": True, "ready": model != "not configured", "model": model}
-    except Exception:
-        return {"reachable": False, "ready": False, "model": "not configured"}
+    for asr_url in _candidate_asr_urls():
+        try:
+            with httpx.Client(timeout=0.5) as client:
+                resp = client.get(f"{asr_url}/healthz")
+                resp.raise_for_status()
+                data = resp.json()
+                model = data.get("model", "not configured")
+                return {
+                    "reachable": True,
+                    "ready": model != "not configured",
+                    "model": model,
+                    "url": asr_url,
+                }
+        except Exception:
+            continue
+    return {"reachable": False, "ready": False, "model": "not configured", "url": ""}
 
 
 def transcribe_audio(wav_bytes: bytes, lang: str = "ta") -> dict[str, Any]:
@@ -44,7 +57,8 @@ def transcribe_audio(wav_bytes: bytes, lang: str = "ta") -> dict[str, Any]:
             "error": "Local ASR not enabled; use browser speech or text input",
         }
 
-    asr_url = os.getenv("ASR_URL", "http://asr:8001").rstrip("/")
+    probe = probe_local_asr()
+    asr_url = probe.get("url") or os.getenv("ASR_URL", "http://127.0.0.1:8001").rstrip("/")
     try:
         with httpx.Client(timeout=15.0) as client:
             resp = client.post(

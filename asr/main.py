@@ -72,17 +72,17 @@ def get_model_license(model_name: str) -> str:
 
 
 def _build_initial_prompt() -> str:
-    """Build a short shop-domain hotword prompt if lexicon files are available."""
+    """Build a shop-domain hotword prompt with Tamil + Tanglish keywords and common names."""
     lexicon_dir = Path(__file__).resolve().parent.parent / "app" / "engine" / "lexicon"
     kw_path = lexicon_dir / "keywords.json"
     if kw_path.exists():
         try:
             kw = json.loads(kw_path.read_text(encoding="utf-8"))
-            words = [w for lst in kw.get("intents", {}).values() for w in lst[:4]]
-            return "Tamil shop credit ledger: " + ", ".join(words[:16])
+            words = [w for lst in kw.get("intents", {}).values() for w in lst[:6]]
+            return "Tamil shop credit ledger: Murugan, Selvi, Karthik, Lakshmi, " + ", ".join(words[:24])
         except Exception:
             pass
-    return "Tamil shop credit ledger: kadan, varavu, baaki, rupai."
+    return "Tamil shop credit ledger: kadan, varavu, baaki, rupai, கடன், வரவு, பாக்கி, ரூபாய்."
 
 
 def _load_model_if_configured() -> Any:
@@ -142,7 +142,13 @@ async def transcribe(
     prompt = _build_initial_prompt()
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=True) as tmp:
         Path(tmp.name).write_bytes(audio_bytes)
-        segments, _ = model.transcribe(tmp.name, language=whisper_lang, beam_size=1, initial_prompt=prompt)
+        segments, _ = model.transcribe(
+            tmp.name,
+            language=whisper_lang,
+            beam_size=5,
+            vad_filter=True,
+            initial_prompt=prompt,
+        )
         transcript = " ".join(seg.text.strip() for seg in segments).strip()
 
     return {

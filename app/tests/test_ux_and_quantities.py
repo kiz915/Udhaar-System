@@ -47,3 +47,21 @@ def test_batch_ingest_endpoint(client: TestClient) -> None:
     assert items[1]["name"] == "Karthik"
     assert items[1]["amount"] == 50.0
     assert items[1]["intent"] == "payment"
+
+
+def test_nbest_alternatives_reranking(client: TestClient) -> None:
+    """When primary transcript is garbled, /api/ingest picks the best matching alternative."""
+    res = client.post(
+        "/api/ingest",
+        json={
+            "text": "sell we 150 kadan",
+            "alternatives": ["sell we 150 kadan", "Selvi 150 kadan"],
+            "lang": "ta",
+        },
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["name"] == "Selvi"
+    assert data["amount"] == 150.0
+    assert data["intent"] == "credit"
+    assert data["needs_question"] is False

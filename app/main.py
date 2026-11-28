@@ -110,6 +110,24 @@ async def api_ingest(
         body = await request.json()
         text = str(body.get("text", "") or "")
         active_lang = str(body.get("lang", "ta") or "ta")
+        raw_alts = body.get("alternatives") or []
+        if isinstance(raw_alts, list) and len(raw_alts) > 1:
+            sid = request.headers.get("x-session-id")
+            best_res = None
+            best_rank = (-1, -1.0)
+            for cand_text in [str(a) for a in raw_alts[:5] if str(a).strip()]:
+                res = gate.evaluate_utterance(text=cand_text, lang=active_lang, session_id=sid)
+                rank = (
+                    int(not res["needs_question"]) * 2
+                    + int(res["customer_id"] is not None)
+                    + int(res["amount"] is not None),
+                    float(res.get("confidence") or 0.0),
+                )
+                if rank > best_rank:
+                    best_rank = rank
+                    best_res = res
+            if best_res is not None:
+                return best_res
     elif file is not None:
         raw_bytes = await file.read()
         suffix = Path(file.filename or "audio.webm").suffix or ".webm"

@@ -665,25 +665,31 @@ async function openCustomerDetail(cid, autoRemind = false) {
         <div class="cust-meta">Balance: ₹${formatAmt(detail.balance)} | Limit: ${detail.credit_limit > 0 ? "₹" + formatAmt(detail.credit_limit) : "Off"} ${detail.aliases.length ? "| Aliases: " + escapeHtml(detail.aliases.join(", ")) : ""}</div>
       </div>
       <div class="action-row">
-        <button type="button" id="toggleEditCustBtn" class="btn-ghost">✏️ Edit</button>
         <button type="button" id="closeDetailBtn">✕</button>
       </div>
     </div>
-    <form id="editCustomerForm" class="card hidden" style="margin-bottom:12px">
-      <div class="field"><label>Name</label><input id="editCustName" value="${escapeHtml(detail.name)}" required /></div>
-      <div class="field"><label>Phone</label><input id="editCustPhone" value="${escapeHtml(detail.phone || "")}" /></div>
-      <div class="field"><label>Credit Limit (₹, 0 = off)</label><input id="editCustLimit" type="number" min="0" value="${formatAmt(detail.credit_limit || 0)}" required /></div>
-      <div class="action-row">
-        <button type="submit" class="btn-primary">Save Changes</button>
-        <button type="button" id="deleteCustBtn" class="btn-danger">🗑️ Delete</button>
-      </div>
-    </form>
     <div class="action-row" style="margin-bottom:12px">
       <button type="button" class="btn-accent" id="remindBtn">📲 Remind</button>
-      <button type="button" class="btn-primary" id="statementBtn">📜 Statement</button>
-      ${lastActiveTx ? `<button type="button" class="btn-ghost" id="repeatLastBtn">🔁 Repeat ₹${formatAmt(lastActiveTx.amount)}</button>` : ""}
-      ${detail.balance > 0 ? `<button type="button" class="btn-primary" id="upiQrBtn">📱 UPI QR</button><button type="button" class="btn-accent" id="markPaidBtn">✅ Mark Paid (₹${formatAmt(detail.balance)})</button><button type="button" class="btn-ghost" id="settleCustBtn">🤝 Waive / Settle</button>` : ""}
+      ${detail.balance > 0 ? `<button type="button" class="btn-accent" id="markPaidBtn">✅ Mark Paid (₹${formatAmt(detail.balance)})</button>` : ""}
     </div>
+    <details id="customerMoreTools" style="margin-bottom:12px">
+      <summary style="cursor:pointer;font-weight:600">More tools</summary>
+      <div class="action-row" style="margin:10px 0">
+        <button type="button" id="toggleEditCustBtn" class="btn-ghost">✏️ Edit / Delete</button>
+        <button type="button" class="btn-primary" id="statementBtn">📜 Statement</button>
+        ${lastActiveTx ? `<button type="button" class="btn-ghost" id="repeatLastBtn">🔁 Repeat ₹${formatAmt(lastActiveTx.amount)}</button>` : ""}
+        ${detail.balance > 0 ? `<button type="button" class="btn-primary" id="upiQrBtn">📱 UPI QR</button><button type="button" class="btn-ghost" id="settleCustBtn">🤝 Waive / Settle</button>` : ""}
+      </div>
+      <form id="editCustomerForm" class="card hidden" style="margin-bottom:12px">
+        <div class="field"><label>Name</label><input id="editCustName" value="${escapeHtml(detail.name)}" required /></div>
+        <div class="field"><label>Phone</label><input id="editCustPhone" value="${escapeHtml(detail.phone || "")}" /></div>
+        <div class="field"><label>Credit Limit (₹, 0 = off)</label><input id="editCustLimit" type="number" min="0" value="${formatAmt(detail.credit_limit || 0)}" required /></div>
+        <div class="action-row">
+          <button type="submit" class="btn-primary">Save Changes</button>
+          <button type="button" id="deleteCustBtn" class="btn-danger">🗑️ Delete</button>
+        </div>
+      </form>
+    </details>
     <div id="upiQrArea"></div>
     <div id="remindArea"></div>
     <h3>History</h3>

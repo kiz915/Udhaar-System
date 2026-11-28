@@ -50,11 +50,18 @@
 
     <section id="resultCard" class="card hidden"></section>
 
-    <section id="dailySummaryStrip" class="card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:12px;padding:10px">
-      <div><div class="cust-meta">Today Credit</div><strong id="sumCredit">₹0</strong></div>
-      <div><div class="cust-meta">Today Paid</div><strong id="sumPaid" style="color:#4ade80">₹0</strong></div>
-      <div><div class="cust-meta">Total Pending</div><strong id="sumPending">₹0</strong></div>
-    </section>
+    <details id="moreToolsSection" class="card" style="margin-bottom:12px">
+      <summary style="cursor:pointer;font-weight:600">More tools</summary>
+      <div id="dailySummaryStrip" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:10px 0;padding:8px 0">
+        <div><div class="cust-meta">Today Credit</div><strong id="sumCredit">₹0</strong></div>
+        <div><div class="cust-meta">Today Paid</div><strong id="sumPaid" style="color:#4ade80">₹0</strong></div>
+        <div><div class="cust-meta">Total Pending</div><strong id="sumPending">₹0</strong></div>
+      </div>
+      <div class="action-row">
+        <button id="eodBtn" type="button" class="btn-ghost">📤 Day-Close</button>
+        <a href="/api/export/csv" download="udhaar_ledger.csv"><button type="button" class="btn-ghost">📥 CSV Export</button></a>
+      </div>
+    </details>
 
     <section>
       <div class="section-header">
@@ -62,7 +69,6 @@
         <span id="retryQueueBadge" class="badge-overdue hidden" title="Commit retry queue"></span>
         <div class="action-row">
           <button id="remindAllBtn" type="button" class="btn-ghost">📲 Remind Overdue</button>
-          <button id="eodBtn" type="button" class="btn-ghost">📤 Day-Close</button>
           <button id="addCustBtn" type="button">+ Customer</button>
         </div>
       </div>

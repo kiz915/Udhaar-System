@@ -120,3 +120,26 @@ def test_rerank_nbest_flag_controls_alternatives(client: TestClient, monkeypatch
     top1_only = client.post("/api/ingest", json=payload).json()
     assert top1_only["needs_question"] is True
     assert top1_only["amount"] is None
+
+
+def test_core_flow_works_without_more_tools(client: TestClient) -> None:
+    """Extras are quarantined under collapsed More tools; core speak->confirm->save->remind works."""
+    html = client.get("/").text
+    assert '<details id="moreToolsSection"' in html
+    assert "<summary" in html and "More tools</summary>" in html
+    assert '<details id="moreToolsSection" open' not in html
+
+    # Core flow: speak -> confirm -> save -> remind
+    ing = client.post("/api/ingest", json={"text": "Selvi 150 kadan", "lang": "ta"}).json()
+    assert ing["intent"] == "credit"
+    assert ing["amount"] == 150.0
+    assert ing["needs_question"] is False
+
+    saved = client.post(
+        "/api/commit",
+        json={"customer_id": ing["customer_id"], "type": "credit", "amount": 150.0},
+    ).json()
+    assert saved["transaction_id"] > 0
+
+    rem = client.get(f"/api/remind/{ing['customer_id']}?lang=ta").json()
+    assert "wa_me_url" in rem and rem["wa_me_url"].startswith("https://wa.me/")

@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      - DB_PATH=${DB_PATH:-/data/udhaar.db}
+      - DEFAULT_LANG=${DEFAULT_LANG:-ta}
+      - ASR_ENGINE=${ASR_ENGINE:-browser}
+      - ASR_URL=${ASR_URL:-http://asr:8001}
+    volumes:
+      - udhaar_data:/data
+    restart: unless-stopped
+
+  asr:
+    profiles: ["asr"]
+    build:
+      context: ./asr
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - ASR_MODEL=${ASR_MODEL:-}
+    restart: unless-stopped
+
+  bot:
+    profiles: ["bot"]
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - API_URL=${API_URL:-http://app:8000}
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  udhaar_data:

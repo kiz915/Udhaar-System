@@ -1,4 +1,5 @@
 config,set,n,intent_acc,name_acc,amount_acc,avg_latency_ms
-rules,sentences,35,1.0,1.0,1.0,0.217
-rules+nlp,sentences,35,1.0,1.0,1.0,0.227
-rules+nlp+llm,sentences,not run,not run,not run,not run,not run
+rules,"sentences (written alongside the rules, not an accuracy estimate)",34,1.0,1.0,1.0,0.253
+rules+ngram,"sentences (written alongside the rules, not an accuracy estimate)",34,1.0,1.0,1.0,0.282
+rules+ngram+indicbert,"sentences (written alongside the rules, not an accuracy estimate)",34,1.0,1.0,1.0,1.924
+rules+ngram+indicbert+llm,"sentences (written alongside the rules, not an accuracy estimate)",not run,not run,not run,not run,not run

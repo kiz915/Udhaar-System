@@ -29,10 +29,8 @@ def main() -> None:
     filled = [r for r in rows if r.get("transcript", "").strip()]
     if len(filled) < MIN_FILLED:
         print(
-            f"ERROR: heldout.csv has only {len(filled)} filled rows "
-            f"(need >= {MIN_FILLED}). Fill at least {MIN_FILLED} rows before "
-            "running the held-out evaluation.",
-            file=sys.stderr,
+            f"Held-out set incomplete: {len(filled)} of {len(rows)} filled. "
+            "Fill it with sentences written by other people, then rerun."
         )
         sys.exit(1)
 

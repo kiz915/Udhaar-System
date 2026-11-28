@@ -1,2 +1,2 @@
 engine,set,n_sentences,intent_acc,name_acc,amount_acc,avg_latency_ms
-rules,sentences,35,1.0,1.0,1.0,0.211
+rules,sentences,35,1.0,1.0,1.0,0.228

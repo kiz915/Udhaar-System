@@ -50,9 +50,31 @@ _TAMIL_MATRAS = {
 }
 
 _SUFFIX_RE = re.compile(
-    r"(?:-|)(ukku|kku|ku|oda|kitta|க்கு|உக்கு|கிட்ட|ஓட)$",
+    r"(?:-|)(ukku|kku|ku|oda|kitta|க்கு|உக்கு|க்கிட்ட|கிட்ட|ஓட)$",
     flags=re.IGNORECASE,
 )
+
+
+def strip_case_suffix(token: str) -> str:
+    """Strip common Tamil dative/possessive suffixes including sandhi forms.
+
+    Handles:
+      - 'முருகனுக்கு' -> 'முருகன்' (ன் + உக்கு -> னுக்கு)
+      - 'செல்விக்கு' -> 'செல்வி'
+      - 'கார்த்திக்கிட்ட' -> 'கார்த்திக்'
+      - 'Murugan-ukku' -> 'Murugan'
+    """
+    cleaned = token.strip().strip("-.,!?")
+    for suffix, repl in (
+        ("னுக்கு", "ன்"),
+        ("முக்கு", "ம்"),
+        ("க்கிற்கு", ""),
+        ("கிட்ட", ""),
+        ("க்கு", ""),
+    ):
+        if cleaned.endswith(suffix):
+            return cleaned[: -len(suffix)] + repl
+    return _SUFFIX_RE.sub("", cleaned).strip("-")
 
 
 def transliterate_tamil(text: str) -> str:
@@ -75,12 +97,6 @@ def transliterate_tamil(text: str) -> str:
             out.append(ch)
         i += 1
     return "".join(out)
-
-
-def strip_case_suffix(token: str) -> str:
-    """Strip common Tamil dative/possessive suffixes (-ukku, -kku, -க்கு)."""
-    cleaned = token.strip().strip("-.,!?")
-    return _SUFFIX_RE.sub("", cleaned).strip("-")
 
 
 def phonetic_norm(name: str) -> str:
@@ -155,11 +171,15 @@ def match_customer(
                 best = max(best, 0.92)
             else:
                 ratio = SequenceMatcher(None, query, vn).ratio()
-                # Also check first-token similarity
-                q_first = query.split()[0]
+                # Also check first-token and any-token similarity (handles natural sentences)
+                q_tokens = query.split()
                 v_first = vn.split()[0]
-                first_ratio = SequenceMatcher(None, q_first, v_first).ratio()
-                best = max(best, ratio, first_ratio * 0.9)
+                first_ratio = SequenceMatcher(None, q_tokens[0], v_first).ratio()
+                any_tok_ratio = max(
+                    (SequenceMatcher(None, qt, v_first).ratio() for qt in q_tokens),
+                    default=0.0,
+                )
+                best = max(best, ratio, first_ratio * 0.9, any_tok_ratio * 0.88)
         if best >= 0.62:
             scored.append((round(best, 3), cust))
 

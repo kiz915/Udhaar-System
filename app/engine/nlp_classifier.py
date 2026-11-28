@@ -1,0 +1,151 @@
+"""Lightweight zero-dependency CPU NLP intent classifier (char + word n-grams).
+
+Trains in <50ms at startup on curated shop-domain utterances in
+app/engine/lexicon/training_utterances.json + keywords.json, and classifies
+natural Tamil script, colloquial Tanglish, and English sentences without
+requiring exact keyword matches.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+LEXICON_DIR = Path(__file__).resolve().parent / "lexicon"
+TRAIN_PATH = LEXICON_DIR / "training_utterances.json"
+KEYWORDS_PATH = LEXICON_DIR / "keywords.json"
+
+
+def _mask_entities(text: str) -> str:
+    """Normalize digits and strip punctuation so the classifier focuses on phrasing."""
+    s = text.lower().strip()
+    s = re.sub(r"[₹?!.,;:\"'()\[\]]+", " ", s)
+    s = re.sub(r"\b\d+(?:\.\d+)?\b", " <num> ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _extract_ngrams(text: str) -> list[str]:
+    """Extract word 1-2 grams and character 3-5 grams for typo/ASR resilience."""
+    norm = _mask_entities(text)
+    if not norm:
+        return []
+    words = norm.split()
+    feats: list[str] = []
+    # Word unigrams & bigrams
+    for i, w in enumerate(words):
+        feats.append(f"w:{w}")
+        if i + 1 < len(words):
+            feats.append(f"w2:{w}_{words[i + 1]}")
+    # Character 3-5 grams (helps match Tamil/Tanglish morphology & ASR typos)
+    padded = f"^{norm}$"
+    for n in (3, 4, 5):
+        if len(padded) >= n:
+            for i in range(len(padded) - n + 1):
+                feats.append(f"c{n}:{padded[i : i + n]}")
+    return feats
+
+
+class NgramIntentClassifier:
+    """Multinomial Naive Bayes with TF-IDF-style sublinear weighting on char+word n-grams."""
+
+    def __init__(self) -> None:
+        self.classes: list[str] = []
+        self.class_log_prior: dict[str, float] = {}
+        self.feat_log_prob: dict[str, dict[str, float]] = {}
+        self.default_log_prob: dict[str, float] = {}
+        self.vocab: set[str] = set()
+        self.n_samples: int = 0
+
+    def fit(self, samples: list[tuple[str, str]]) -> None:
+        self.n_samples = len(samples)
+        class_counts: Counter[str] = Counter()
+        feat_counts: dict[str, Counter[str]] = {}
+        total_feats: Counter[str] = Counter()
+
+        for text, label in samples:
+            class_counts[label] += 1
+            if label not in feat_counts:
+                feat_counts[label] = Counter()
+            grams = set(_extract_ngrams(text))
+            for g in grams:
+                feat_counts[label][g] += 1
+                total_feats[label] += 1
+                self.vocab.add(g)
+
+        self.classes = sorted(class_counts.keys())
+        vocab_size = max(1, len(self.vocab))
+        alpha = 0.5  # Lidstone smoothing
+
+        for c in self.classes:
+            self.class_log_prior[c] = math.log(class_counts[c] / self.n_samples)
+            denom = total_feats[c] + alpha * vocab_size
+            self.default_log_prob[c] = math.log(alpha / denom)
+            self.feat_log_prob[c] = {
+                g: math.log((cnt + alpha) / denom)
+                for g, cnt in feat_counts[c].items()
+            }
+
+    def predict(self, text: str) -> dict[str, Any]:
+        grams = set(_extract_ngrams(text))
+        if not grams or not self.classes:
+            return {"intent": None, "confidence": 0.0, "probs": {}}
+
+        log_scores: dict[str, float] = {}
+        for c in self.classes:
+            score = self.class_log_prior[c]
+            probs_c = self.feat_log_prob[c]
+            default_lp = self.default_log_prob[c]
+            for g in grams:
+                if g in self.vocab:
+                    score += probs_c.get(g, default_lp)
+            log_scores[c] = score
+
+        max_ls = max(log_scores.values())
+        exp_scores = {c: math.exp(s - max_ls) for c, s in log_scores.items()}
+        total_exp = sum(exp_scores.values()) or 1.0
+        probs = {c: round(v / total_exp, 4) for c, v in exp_scores.items()}
+
+        best_intent = max(probs, key=probs.get)  # type: ignore[arg-type]
+        return {
+            "intent": best_intent,
+            "confidence": probs[best_intent],
+            "probs": probs,
+        }
+
+
+_CLASSIFIER: NgramIntentClassifier | None = None
+
+
+def _build_training_samples() -> list[tuple[str, str]]:
+    samples: list[tuple[str, str]] = []
+    if TRAIN_PATH.exists():
+        data = json.loads(TRAIN_PATH.read_text(encoding="utf-8"))
+        for intent, phrases in data.get("intents", {}).items():
+            for p in phrases:
+                samples.append((p, intent))
+                # Also add a version with "name" stripped
+                samples.append((p.replace("name", "").strip(), intent))
+    if KEYWORDS_PATH.exists():
+        kw = json.loads(KEYWORDS_PATH.read_text(encoding="utf-8"))
+        for intent, phrases in kw.get("intents", {}).items():
+            for p in phrases:
+                samples.append((p, intent))
+    return samples
+
+
+def get_classifier() -> NgramIntentClassifier:
+    global _CLASSIFIER
+    if _CLASSIFIER is None:
+        clf = NgramIntentClassifier()
+        clf.fit(_build_training_samples())
+        _CLASSIFIER = clf
+    return _CLASSIFIER
+
+
+def predict_intent(text: str) -> dict[str, Any]:
+    """Predict intent and calibrated probability for a natural utterance."""
+    return get_classifier().predict(text)

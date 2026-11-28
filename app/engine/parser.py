@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from app.engine import nlp_classifier
 from app.engine.aliases import strip_case_suffix
 
 LEXICON_DIR = Path(__file__).resolve().parent / "lexicon"
@@ -195,10 +196,27 @@ def parse_utterance(text: str) -> dict[str, Any]:
         primary_intent = "credit"
         secondary_intent = None
 
+    nlp_used = False
     intent_conf = 0.9 if primary_intent else 0.0
-    if not primary_intent and name and amount is not None:
-        # Do not guess intent silently; surface low confidence for gate
-        intent_conf = 0.3
+    if not primary_intent:
+        # Only invoke NLP intent classifier if there are >= 2 non-number, non-filler tokens
+        # (so bare "Selvi 150" or "Selvi-kku 300" always asks Credit vs Payment instead of guessing)
+        num_set = {nt.lower() for nt in num_tokens}
+        content_tokens = [
+            t for t in norm.lower().split()
+            if t not in num_set
+            and not re.fullmatch(r"\d+(?:\.\d+)?", t)
+            and strip_case_suffix(t) not in FILLERS
+        ]
+        if len(content_tokens) >= 2:
+            nlp_res = nlp_classifier.predict_intent(norm)
+            if nlp_res["intent"] and nlp_res["confidence"] >= 0.65:
+                primary_intent = nlp_res["intent"]
+                intent_conf = float(nlp_res["confidence"])
+                nlp_used = True
+        if not primary_intent and name and amount is not None:
+            # Do not guess intent silently; surface low confidence for gate
+            intent_conf = 0.3
 
     return {
         "raw_text": text,
@@ -208,4 +226,5 @@ def parse_utterance(text: str) -> dict[str, Any]:
         "amount": amount,
         "amount_confidence": amount_conf,
         "intent_confidence": intent_conf,
+        "nlp_used": nlp_used,
     }

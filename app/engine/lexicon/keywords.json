@@ -35,7 +35,12 @@
   "_history_note": "New history_readback Tamil phrases (கடைசி ஐந்து பதிவு, பட்டியல் படி) need native speaker review.",
   "fillers": [
     "rupai", "rupees", "rupay", "rs", "inr", "anna", "akka", "thambi",
-    "sir", "ji", "please", "pls", "pannu", "pannungo", "sollu", "me", "to", "for", "from", "of",
-    "ரூபாய்", "ரூபா", "அண்ணா", "அக்கா", "தம்பி", "பண்ணு", "சொல்லு"
-  ]
+    "sir", "ji", "please", "pls", "pannu", "pannungo", "pannunga", "sollu", "sollunga",
+    "naan", "enakku", "avanukku", "avalukku", "ezhudhungo", "podunga",
+    "me", "to", "for", "from", "of", "bro", "mama", "uncle", "aunty",
+    "ரூபாய்", "ரூபா", "அண்ணா", "அக்கா", "தம்பி", "பண்ணு", "பண்ணுங்க", "சொல்லு", "சொல்லுங்க",
+    "நான்", "எனக்கு", "அவன்", "அவனுக்கு", "அவளுக்கு", "இப்போ", "கொஞ்சம்",
+    "எழுதுங்க", "போடுங்க", "கொடுங்க", "தாங்க", "லட்சத்து", "ஆயிரத்து"
+  ],
+  "_fillers_note": "New Tamil/Tanglish conversational fillers need native speaker review."
 }

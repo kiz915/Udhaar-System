@@ -141,3 +141,14 @@ def test_nlp_predict_validation_and_missing_checkpoint(
     status = indicbert.get_status()
     assert status["loaded"] == "no"
     assert "Traceback" not in status["reason"]
+
+
+def test_settings_exposes_asr_engine_and_ml_primary_order(client: TestClient) -> None:
+    """GET /api/settings exposes asr_engine and parser runs ML before rule fallback."""
+    settings = client.get("/api/settings").json()
+    assert settings["asr_engine"] in ("browser", "local", "none")
+
+    from app.engine.parser import parse_utterance
+    res = parse_utterance("Selvi settled 200 today")
+    assert res["intent"] == "payment"
+    assert res["nlp_backend"] == "ngram"

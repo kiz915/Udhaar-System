@@ -1,0 +1,34 @@
+"""Tests for 10x pipeline improvements: mixed Tamil+digit numbers, compound lakhs, payment disambiguation."""
+
+from __future__ import annotations
+
+from app.engine.parser import parse_utterance
+
+
+def test_mixed_tamil_words_and_digits_amounts() -> None:
+    """Mixed Tamil number words + digits resolve accurately."""
+    p1 = parse_utterance("கிஷோர் ஒரு லட்சத்து 80 ஆயிரம் கடன்")
+    assert p1["name"] == "கிஷோர்"
+    assert p1["amount"] == 180000.0
+    assert p1["intent"] == "credit"
+
+    p2 = parse_utterance("சர்வேஷ் 10 லட்சம் கடன்")
+    assert p2["name"] == "சர்வேஷ்"
+    assert p2["amount"] == 1000000.0
+    assert p2["intent"] == "credit"
+
+    p3 = parse_utterance("செல்வி 2 ஆயிரத்து 500 வரவு")
+    assert p3["name"] == "செல்வி"
+    assert p3["amount"] == 2500.0
+    assert p3["intent"] == "payment"
+
+
+def test_kadan_koduthaar_resolves_to_payment() -> None:
+    """'கடன் கொடுத்தார்' / 'பாக்கி கொடுத்தான்' resolve to payment, not credit."""
+    p1 = parse_utterance("ரமேஷ் 500 கடன் கொடுத்தார்")
+    assert p1["intent"] == "payment"
+    assert p1["amount"] == 500.0
+
+    p2 = parse_utterance("முருகன் 200 பாக்கி கொடுத்தான்")
+    assert p2["intent"] == "payment"
+    assert p2["amount"] == 200.0

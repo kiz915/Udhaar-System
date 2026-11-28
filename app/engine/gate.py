@@ -329,6 +329,13 @@ def evaluate_utterance(
 
     if spoken_name:
         match = match_customer(spoken_name, customers)
+        if match["status"] == "none" and " " in spoken_name:
+            for tok in spoken_name.split():
+                if len(tok) >= 3:
+                    tok_match = match_customer(tok, customers)
+                    if tok_match["status"] in ("clear", "ambiguous"):
+                        match = tok_match
+                        break
         match_score = match["score"]
         if match["status"] == "clear" and match["customer"]:
             customer_id = match["customer"]["id"]

@@ -57,6 +57,8 @@ _QUANTITY_UNITS = {
 def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
     """Extract numeric amount from digits or Tamil/English number words.
 
+    Unifies digit tokens and Tamil/English number words left-to-right so mixed
+    phrases like 'ஒரு லட்சத்து 80 ஆயிரம்' (1,80,000) parse as a single amount.
     Ignores numbers immediately followed by quantity units (e.g. '2 litre milk 120' -> 120).
     Sums multiple item prices when several non-quantity prices appear (e.g. 'milk 120 bread 40' -> 160).
     Returns (amount, confidence, matched_tokens).
@@ -69,54 +71,43 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
     lakhs = {k.lower(): v for k, v in num_data.get("lakhs", {}).items()}
     crores = {k.lower(): v for k, v in num_data.get("crores", {}).items()}
 
-    def _multiplier_for(word: str) -> int | None:
-        if word in crores:
-            return 10000000
-        if word in lakhs:
-            return 100000
-        if word in thousands:
-            return 1000
-        if word in hundreds and hundreds[word] == 100:
-            return 100
-        return None
-
     norm = normalize_text(text)
     tokens_raw = norm.split()
-    price_values: list[float] = []
-    matched_digit_tokens: list[str] = []
+
+    price_groups: list[float] = []
+    matched_tokens: list[str] = []
+    saw_digit = False
+
+    total = 0.0
+    current = 0.0
+    in_number = False
+
+    def _flush_group() -> None:
+        nonlocal total, current, in_number
+        if in_number:
+            val = total + current
+            if val > 0:
+                price_groups.append(round(val, 2))
+        total = 0.0
+        current = 0.0
+        in_number = False
 
     i = 0
     while i < len(tokens_raw):
-        tok = tokens_raw[i]
-        if re.fullmatch(r"\d+(?:\.\d+)?", tok):
-            next_tok = tokens_raw[i + 1].lower() if i + 1 < len(tokens_raw) else ""
+        raw_tok = tokens_raw[i]
+        tok = raw_tok.lower()
+        next_tok = tokens_raw[i + 1].lower() if i + 1 < len(tokens_raw) else ""
+
+        if re.fullmatch(r"\d+(?:\.\d+)?", raw_tok):
             if next_tok in _QUANTITY_UNITS:
+                _flush_group()
                 i += 2
                 continue
-            mult = _multiplier_for(next_tok)
-            if mult is not None:
-                price_values.append(float(tok) * mult)
-                matched_digit_tokens.extend([tok, next_tok])
-                i += 2
-                continue
-            price_values.append(float(tok))
-            matched_digit_tokens.append(tok)
-        i += 1
-
-    if price_values:
-        if len(price_values) == 1:
-            return price_values[0], 0.95, matched_digit_tokens
-        total_val = sum(price_values)
-        return round(total_val, 2), 0.80, matched_digit_tokens
-
-    tokens = norm.lower().split()
-    matched_tokens: list[str] = []
-    total = 0
-    current = 0
-    in_number = False
-
-    for tok in tokens:
-        if tok in units:
+            current += float(raw_tok)
+            in_number = True
+            saw_digit = True
+            matched_tokens.append(raw_tok)
+        elif tok in units:
             current += units[tok]
             in_number = True
             matched_tokens.append(tok)
@@ -137,31 +128,38 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
             in_number = True
             matched_tokens.append(tok)
         elif tok in thousands:
-            current = 1000 if current == 0 else current * 1000
+            current = 1000.0 if current == 0 else current * 1000.0
             total += current
-            current = 0
+            current = 0.0
             in_number = True
             matched_tokens.append(tok)
         elif tok in lakhs:
-            current = 100000 if current == 0 else current * 100000
+            current = 100000.0 if current == 0 else current * 100000.0
             total += current
-            current = 0
+            current = 0.0
             in_number = True
             matched_tokens.append(tok)
         elif tok in crores:
-            current = 10000000 if current == 0 else current * 10000000
+            current = 10000000.0 if current == 0 else current * 10000000.0
             total += current
-            current = 0
+            current = 0.0
             in_number = True
             matched_tokens.append(tok)
         elif in_number and tok == "and":
             matched_tokens.append(tok)
-        elif in_number:
-            break
+        else:
+            _flush_group()
 
-    total += current
-    if in_number and total > 0:
-        return float(total), 0.85, matched_tokens
+        i += 1
+
+    _flush_group()
+
+    if price_groups:
+        if len(price_groups) == 1:
+            conf = 0.95 if saw_digit else 0.85
+            return price_groups[0], conf, matched_tokens
+        total_val = sum(price_groups)
+        return round(total_val, 2), 0.80, matched_tokens
 
     return None, 0.0, []
 

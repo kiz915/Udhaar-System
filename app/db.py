@@ -381,6 +381,117 @@ def get_collect_priority(limit: int = 5) -> list[dict[str, Any]]:
     return scored[:limit]
 
 
+BACKUP_SCHEMA_VERSION = 1
+
+
+def export_backup() -> dict[str, Any]:
+    """Export all SQLite tables as a JSON-serializable dict with schema_version."""
+    with get_conn() as conn:
+        tables = {}
+        for tbl in ("customers", "transactions", "aliases", "settings", "intent_corrections"):
+            rows = conn.execute(f"SELECT * FROM {tbl}").fetchall()
+            tables[tbl] = [dict(r) for r in rows]
+    return {
+        "schema_version": BACKUP_SCHEMA_VERSION,
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "tables": tables,
+    }
+
+
+def validate_and_summarize_backup(payload: dict[str, Any]) -> dict[str, int]:
+    """Validate backup schema_version and structure; return dry-run row counts."""
+    if not isinstance(payload, dict):
+        raise ValueError("Backup payload must be a JSON object")
+    if payload.get("schema_version") != BACKUP_SCHEMA_VERSION:
+        raise ValueError(f"Unsupported schema_version: {payload.get('schema_version')!r}")
+    tables = payload.get("tables")
+    if not isinstance(tables, dict):
+        raise ValueError("Missing 'tables' object in backup")
+    for req in ("customers", "transactions", "aliases", "settings"):
+        if not isinstance(tables.get(req), list):
+            raise ValueError(f"Invalid or missing table list: {req}")
+    return {
+        "customers": len(tables["customers"]),
+        "transactions": len(tables["transactions"]),
+        "aliases": len(tables["aliases"]),
+        "settings": len(tables["settings"]),
+        "intent_corrections": len(tables.get("intent_corrections") or []),
+    }
+
+
+def restore_backup(payload: dict[str, Any]) -> dict[str, int]:
+    """Replace all database tables in one atomic SQLite transaction."""
+    counts = validate_and_summarize_backup(payload)
+    tables = payload["tables"]
+    with get_conn() as conn:
+        conn.execute("PRAGMA foreign_keys = OFF")
+        conn.execute("DELETE FROM transactions")
+        conn.execute("DELETE FROM aliases")
+        conn.execute("DELETE FROM customers")
+        conn.execute("DELETE FROM settings")
+        conn.execute("DELETE FROM intent_corrections")
+
+        for c in tables["customers"]:
+            conn.execute(
+                """
+                INSERT INTO customers (id, name, phone, credit_limit, promised_date, reminder_language, snooze_until, do_not_remind, is_demo, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    c["id"],
+                    c["name"],
+                    c.get("phone"),
+                    float(c.get("credit_limit") or 0.0),
+                    c.get("promised_date"),
+                    c.get("reminder_language"),
+                    c.get("snooze_until"),
+                    int(bool(c.get("do_not_remind", 0))),
+                    int(bool(c.get("is_demo", 0))),
+                    c["created_at"],
+                ),
+            )
+        for t in tables["transactions"]:
+            conn.execute(
+                """
+                INSERT INTO transactions (id, customer_id, type, amount, raw_text, idempotency_key, is_undone, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    t["id"],
+                    t["customer_id"],
+                    t["type"],
+                    float(t["amount"]),
+                    t.get("raw_text", ""),
+                    t.get("idempotency_key"),
+                    int(bool(t.get("is_undone", 0))),
+                    t["created_at"],
+                ),
+            )
+        for a in tables["aliases"]:
+            conn.execute(
+                """
+                INSERT INTO aliases (id, customer_id, alias, source_heard, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (a["id"], a["customer_id"], a["alias"], a.get("source_heard"), a["created_at"]),
+            )
+        for s in tables["settings"]:
+            conn.execute(
+                "INSERT INTO settings (key, value) VALUES (?, ?)",
+                (s["key"], str(s["value"])),
+            )
+        for ic in tables.get("intent_corrections") or []:
+            conn.execute(
+                """
+                INSERT INTO intent_corrections (id, utterance, predicted_intent, corrected_intent, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (ic["id"], ic["utterance"], ic.get("predicted_intent"), ic["corrected_intent"], ic["created_at"]),
+            )
+        conn.execute("PRAGMA foreign_keys = ON")
+    return counts
+
+
 def get_daily_summary() -> dict[str, Any]:
     """Compute today's credit/payment totals and overall shop pending summary."""
     today_prefix = datetime.now(timezone.utc).date().isoformat()

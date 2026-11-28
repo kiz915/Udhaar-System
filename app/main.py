@@ -576,6 +576,41 @@ def api_collect_priority(limit: int = Query(default=5, ge=1, le=20)) -> dict[str
     return {"enabled": True, "items": db.get_collect_priority(limit=limit)}
 
 
+@app.get("/api/backup")
+def api_backup() -> Response:
+    """Download unencrypted JSON backup of all tables with schema_version."""
+    settings = db.get_settings()
+    if not settings.get("feature_backup_restore", True):
+        raise HTTPException(status_code=403, detail="Backup/restore feature is disabled")
+    payload = db.export_backup()
+    return Response(
+        content=json.dumps(payload, ensure_ascii=False, indent=2),
+        media_type="application/json",
+        headers={"Content-Disposition": 'attachment; filename="udhaar_backup.json"'},
+    )
+
+
+class RestoreRequest(BaseModel):
+    backup: dict[str, object]
+    confirm: bool = False
+
+
+@app.post("/api/restore")
+def api_restore(payload: RestoreRequest) -> dict[str, object]:
+    """Dry-run validate or atomically replace database from a backup JSON."""
+    settings = db.get_settings()
+    if not settings.get("feature_backup_restore", True):
+        raise HTTPException(status_code=403, detail="Backup/restore feature is disabled")
+    try:
+        if not payload.confirm:
+            counts = db.validate_and_summarize_backup(payload.backup)
+            return {"dry_run": True, "counts": counts}
+        counts = db.restore_backup(payload.backup)
+        return {"dry_run": False, "restored": True, "counts": counts}
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid backup: {exc}") from exc
+
+
 @app.get("/api/receipt/{customer_id}")
 def api_receipt(
     customer_id: int,

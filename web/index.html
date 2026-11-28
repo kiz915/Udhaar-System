@@ -79,7 +79,11 @@
       <div class="action-row">
         <button id="eodBtn" type="button" class="btn-ghost">📤 Day-Close</button>
         <a href="/api/export/csv" download="udhaar_ledger.csv"><button type="button" class="btn-ghost">📥 CSV Export</button></a>
+        <a href="/api/backup" download="udhaar_backup.json"><button type="button" id="backupBtn" class="btn-ghost">💾 Backup JSON</button></a>
+        <label class="btn-ghost" style="cursor:pointer;padding:8px 12px;border-radius:8px;border:1px solid var(--border)">📂 Restore JSON<input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none" /></label>
       </div>
+      <div class="note" style="margin-top:6px">⚠️ Backup JSON is not encrypted and contains customer names and phone numbers.</div>
+      <div id="restorePreviewBox" class="hidden" style="margin-top:8px"></div>
     </details>
 
     <section>

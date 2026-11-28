@@ -188,6 +188,44 @@ async function refreshLedger() {
     if (sp) sp.textContent = `₹${formatAmt(data.summary.today_payment || 0)}`;
     if (st) st.textContent = `₹${formatAmt(data.summary.total_pending || 0)}`;
   }
+  const rf = document.getElementById("restoreFileInput");
+  if (rf) {
+    rf.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const box = document.getElementById("restorePreviewBox");
+      try {
+        const backupObj = JSON.parse(await file.text());
+        const dry = await api("/api/restore", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ backup: backupObj, confirm: false }),
+        });
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="note">Dry-run: ${dry.counts.customers} customers, ${dry.counts.transactions} transactions, ${dry.counts.aliases} aliases. Replace current data?</div>
+          <div class="action-row">
+            <button type="button" class="btn-danger" id="confirmRestoreBtn">Confirm Replace</button>
+            <button type="button" class="btn-ghost" id="cancelRestoreBtn">Cancel</button>
+          </div>
+        `;
+        document.getElementById("cancelRestoreBtn").onclick = () => box.classList.add("hidden");
+        document.getElementById("confirmRestoreBtn").onclick = async () => {
+          await api("/api/restore", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ backup: backupObj, confirm: true }),
+          });
+          box.innerHTML = `<div class="note">Restore completed.</div>`;
+          await refreshLedger();
+        };
+      } catch (err) {
+        box.classList.remove("hidden");
+        box.innerHTML = `<div class="note" style="color:#f87171">${escapeHtml(err.message || "Invalid backup file")}</div>`;
+      }
+    };
+  }
+
   renderLedger();
   renderCollectFirst();
 }
@@ -1196,6 +1234,44 @@ els.ttsToggleBtn.addEventListener("click", () => {
 
 document.getElementById("ledgerSearchInput")?.addEventListener("input", (e) => {
   state.ledgerSearch = e.target.value || "";
+  const rf = document.getElementById("restoreFileInput");
+  if (rf) {
+    rf.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const box = document.getElementById("restorePreviewBox");
+      try {
+        const backupObj = JSON.parse(await file.text());
+        const dry = await api("/api/restore", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ backup: backupObj, confirm: false }),
+        });
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="note">Dry-run: ${dry.counts.customers} customers, ${dry.counts.transactions} transactions, ${dry.counts.aliases} aliases. Replace current data?</div>
+          <div class="action-row">
+            <button type="button" class="btn-danger" id="confirmRestoreBtn">Confirm Replace</button>
+            <button type="button" class="btn-ghost" id="cancelRestoreBtn">Cancel</button>
+          </div>
+        `;
+        document.getElementById("cancelRestoreBtn").onclick = () => box.classList.add("hidden");
+        document.getElementById("confirmRestoreBtn").onclick = async () => {
+          await api("/api/restore", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ backup: backupObj, confirm: true }),
+          });
+          box.innerHTML = `<div class="note">Restore completed.</div>`;
+          await refreshLedger();
+        };
+      } catch (err) {
+        box.classList.remove("hidden");
+        box.innerHTML = `<div class="note" style="color:#f87171">${escapeHtml(err.message || "Invalid backup file")}</div>`;
+      }
+    };
+  }
+
   renderLedger();
   renderCollectFirst();
 }
@@ -1289,6 +1365,44 @@ document.getElementById("remindAllBtn")?.addEventListener("click", async () => {
 els.langToggleBtn.addEventListener("click", () => {
   state.lang = state.lang === "ta" ? "en" : "ta";
   updateLangUI();
+  const rf = document.getElementById("restoreFileInput");
+  if (rf) {
+    rf.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const box = document.getElementById("restorePreviewBox");
+      try {
+        const backupObj = JSON.parse(await file.text());
+        const dry = await api("/api/restore", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ backup: backupObj, confirm: false }),
+        });
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="note">Dry-run: ${dry.counts.customers} customers, ${dry.counts.transactions} transactions, ${dry.counts.aliases} aliases. Replace current data?</div>
+          <div class="action-row">
+            <button type="button" class="btn-danger" id="confirmRestoreBtn">Confirm Replace</button>
+            <button type="button" class="btn-ghost" id="cancelRestoreBtn">Cancel</button>
+          </div>
+        `;
+        document.getElementById("cancelRestoreBtn").onclick = () => box.classList.add("hidden");
+        document.getElementById("confirmRestoreBtn").onclick = async () => {
+          await api("/api/restore", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ backup: backupObj, confirm: true }),
+          });
+          box.innerHTML = `<div class="note">Restore completed.</div>`;
+          await refreshLedger();
+        };
+      } catch (err) {
+        box.classList.remove("hidden");
+        box.innerHTML = `<div class="note" style="color:#f87171">${escapeHtml(err.message || "Invalid backup file")}</div>`;
+      }
+    };
+  }
+
   renderLedger();
   renderCollectFirst();
 }

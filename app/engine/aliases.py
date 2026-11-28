@@ -71,6 +71,7 @@ def phonetic_norm(name: str) -> str:
         ("ph", "f"),
         ("sh", "s"),
         ("w", "v"),
+        ("g", "k"),
         ("aa", "a"),
         ("ee", "i"),
         ("oo", "u"),
@@ -79,6 +80,9 @@ def phonetic_norm(name: str) -> str:
     ]
     for src, dst in replacements:
         latin = latin.replace(src, dst)
+    # Normalize spoken Tamil letter initials (e.g. எஸ் -> s, கே -> k)
+    latin = re.sub(r"\bes\b", "s", latin)
+    latin = re.sub(r"\bke\b", "k", latin)
     # Collapse repeated adjacent letters (e.g., murugann -> murugan)
     latin = re.sub(r"(.)\1+", r"\1", latin)
     return re.sub(r"\s+", " ", latin).strip()

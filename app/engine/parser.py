@@ -73,7 +73,11 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
             in_number = True
             matched_tokens.append(tok)
         elif tok in tens:
-            current += tens[tok]
+            if 1 <= current <= 9:
+                # e.g. "one fifty" -> 150, "two thirty" -> 230
+                current = current * 100 + tens[tok]
+            else:
+                current += tens[tok]
             in_number = True
             matched_tokens.append(tok)
         elif tok in hundreds:

@@ -91,6 +91,14 @@ def init_db() -> None:
             _seed_demo_data(conn)
 
 
+def reset_demo_data() -> list[dict[str, Any]]:
+    """Restore the clearly labelled demo customers and their initial balances."""
+    with get_conn() as conn:
+        conn.execute("DELETE FROM customers WHERE is_demo = 1")
+        _seed_demo_data(conn)
+    return get_ledger()
+
+
 def _seed_demo_data(conn: sqlite3.Connection) -> None:
     """Insert clearly marked demo customers and sample transactions."""
     now = datetime.now(timezone.utc)

@@ -61,6 +61,7 @@ class SettingsUpdate(BaseModel):
 
 
 @app.get("/health")
+@app.get("/healthz")
 def health() -> dict[str, str]:
     """Health check endpoint for container and local verification."""
     return {"status": "ok", "service": "udhaar-voice"}
@@ -228,6 +229,12 @@ def api_get_settings() -> dict[str, object]:
 def api_update_settings(payload: SettingsUpdate) -> dict[str, object]:
     """Update shop settings."""
     return db.update_settings(payload.model_dump())
+
+
+@app.post("/api/demo/reset")
+def api_demo_reset() -> dict[str, object]:
+    """Restore the clearly labelled demo customers and return updated ledger."""
+    return {"status": "ok", "customers": db.reset_demo_data()}
 
 
 @app.get("/")

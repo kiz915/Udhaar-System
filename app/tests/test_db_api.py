@@ -21,6 +21,11 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
         yield c
 
 
+def test_healthz(client: TestClient) -> None:
+    assert client.get("/healthz").status_code == 200
+    assert client.get("/health").status_code == 200
+
+
 def test_seed_demo_customers_and_overdue_sort(client: TestClient) -> None:
     res = client.get("/api/ledger")
     assert res.status_code == 200
@@ -91,3 +96,15 @@ def test_alias_and_settings(client: TestClient) -> None:
     assert s_res.status_code == 200
     assert s_res.json()["shop_name"] == "Balaji Mart"
     assert s_res.json()["overdue_days"] == 5
+
+
+def test_demo_reset(client: TestClient) -> None:
+    ledger = client.get("/api/ledger").json()["customers"]
+    demo_cust = next(c for c in ledger if c["is_demo"])
+    client.post("/api/commit", json={"customer_id": demo_cust["id"], "type": "credit", "amount": 500})
+
+    reset_res = client.post("/api/demo/reset")
+    assert reset_res.status_code == 200
+    assert reset_res.json()["status"] == "ok"
+    restored = reset_res.json()["customers"]
+    assert any(c["name"] == "Murugan S" and c["balance"] == 450.0 and c["is_demo"] for c in restored)

@@ -7,6 +7,7 @@ const state = {
   lastTransactionId: null,
   recognition: null,
   listening: false,
+  interactionStartMs: null,
 };
 
 const els = {
@@ -28,6 +29,13 @@ const els = {
   settingsSheet: document.getElementById("settingsSheet"),
   closeSettingsBtn: document.getElementById("closeSettingsBtn"),
   settingsForm: document.getElementById("settingsForm"),
+  resetDemoBtn: document.getElementById("resetDemoBtn"),
+  resetDemoNote: document.getElementById("resetDemoNote"),
+  addCustomerSheet: document.getElementById("addCustomerSheet"),
+  closeAddCustBtn: document.getElementById("closeAddCustBtn"),
+  addCustomerForm: document.getElementById("addCustomerForm"),
+  contactPickerWrap: document.getElementById("contactPickerWrap"),
+  pickContactBtn: document.getElementById("pickContactBtn"),
 };
 
 async function api(url, opts = {}) {
@@ -188,10 +196,13 @@ function startAutoSaveCountdown(res, rawText) {
       }),
     });
     state.lastTransactionId = saved.transaction_id;
+    const elapsedSec = state.interactionStartMs
+      ? ((performance.now() - state.interactionStartMs) / 1000).toFixed(1)
+      : "0.0";
     await refreshLedger();
     els.resultCard.innerHTML = `
       <div class="result-ta">சேமிக்கப்பட்டது — புதிய பாக்கி ₹${formatAmt(saved.new_balance)}</div>
-      <div class="result-en">Saved! ${escapeHtml(saved.name)} new balance: ₹${formatAmt(saved.new_balance)}</div>
+      <div class="result-en">Saved in ${elapsedSec} s — ${escapeHtml(saved.name)} new balance: ₹${formatAmt(saved.new_balance)}</div>
       <div class="action-row">
         <button type="button" class="btn-danger" id="undoTxBtn">Undo</button>
         <button type="button" id="doneTxBtn">Done</button>
@@ -472,11 +483,13 @@ function setupSpeech() {
     } catch {
       state.listening = false;
       els.micBtn.classList.remove("listening");
-      updateLangUI();
+      els.micLabel.textContent = "🎤 Tap to speak";
+      els.micSub.textContent = "Browser blocked auto-start — tap this button to speak";
     }
   };
 
   els.micBtn.addEventListener("click", () => {
+    state.interactionStartMs = performance.now();
     if (state.listening && state.recognition) {
       state.recognition.stop();
     } else {
@@ -485,6 +498,7 @@ function setupSpeech() {
   });
 
   if (new URLSearchParams(window.location.search).get("listen") === "1") {
+    state.interactionStartMs = performance.now();
     startListening();
   }
 }
@@ -497,26 +511,61 @@ els.langToggleBtn.addEventListener("click", () => {
 
 els.commandForm.addEventListener("submit", (e) => {
   e.preventDefault();
+  state.interactionStartMs = performance.now();
   const text = els.commandInput.value.trim();
   submitText(text);
 });
 
 document.querySelectorAll(".sample-chip").forEach((chip) => {
   chip.addEventListener("click", () => {
+    state.interactionStartMs = performance.now();
     els.commandInput.value = chip.dataset.text;
     submitText(chip.dataset.text);
   });
 });
 
-els.addCustBtn.addEventListener("click", async () => {
-  const name = prompt("Customer name:");
-  if (!name || !name.trim()) return;
-  const phone = prompt("Phone (optional):") || null;
+els.addCustBtn.addEventListener("click", () => {
+  document.getElementById("newCustName").value = "";
+  document.getElementById("newCustPhone").value = "";
+  if ("contacts" in navigator && "ContactsManager" in window) {
+    els.contactPickerWrap.classList.remove("hidden");
+  } else {
+    els.contactPickerWrap.classList.add("hidden");
+  }
+  els.addCustomerSheet.classList.remove("hidden");
+});
+
+els.closeAddCustBtn.addEventListener("click", () => els.addCustomerSheet.classList.add("hidden"));
+
+els.pickContactBtn.addEventListener("click", async () => {
+  try {
+    const picked = await navigator.contacts.select(["name", "tel"], { multiple: false });
+    if (picked && picked.length) {
+      if (picked[0].name?.length) document.getElementById("newCustName").value = picked[0].name[0];
+      if (picked[0].tel?.length) document.getElementById("newCustPhone").value = picked[0].tel[0];
+    }
+  } catch {
+    // Graceful fallback: user can type manually
+  }
+});
+
+els.addCustomerForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("newCustName").value.trim();
+  const phone = document.getElementById("newCustPhone").value.trim() || null;
+  if (!name) return;
   await api("/api/customers", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: name.trim(), phone }),
+    body: JSON.stringify({ name, phone }),
   });
+  els.addCustomerSheet.classList.add("hidden");
+  await refreshLedger();
+});
+
+els.resetDemoBtn.addEventListener("click", async () => {
+  await api("/api/demo/reset", { method: "POST" });
+  els.resetDemoNote.textContent = "Demo customers restored.";
   await refreshLedger();
 });
 

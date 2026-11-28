@@ -29,6 +29,23 @@ def test_tamil_and_english_number_words() -> None:
     assert extract_amount("aayiram")[0] == 1000.0
     assert extract_amount("ஐநூறு ரூபாய்")[0] == 500.0
     assert extract_amount("one hundred fifty")[0] == 150.0
+    assert extract_amount("1200")[0] == 1200.0
+    assert extract_amount("2500")[0] == 2500.0
+    assert extract_amount("one fifty")[0] == 150.0
+    assert extract_amount("aayiram irunooru")[0] == 1200.0
+
+
+def test_amount_over_2000_requires_explicit_confirm(client: TestClient) -> None:
+    res = client.post("/api/ingest", json={"text": "Selvi-kku 2500 kadan", "lang": "ta"}).json()
+    assert res["intent"] == "credit"
+    assert res["amount"] == 2500.0
+    assert res["needs_question"] is True
+    assert res["question_type"] == "high_amount"
+
+    res_1200 = client.post("/api/ingest", json={"text": "Selvi-kku aayiram irunooru kadan", "lang": "ta"}).json()
+    assert res_1200["intent"] == "credit"
+    assert res_1200["amount"] == 1200.0
+    assert res_1200["needs_question"] is False
 
 
 def test_four_intents_in_three_scripts() -> None:

@@ -1,6 +1,9 @@
 const state = {
   lang: "ta",
   settings: null,
+  asrEngine: "browser",
+  mediaRecorder: null,
+  audioChunks: [],
   customers: [],
   countdownTimer: null,
   pendingAction: null,
@@ -153,6 +156,7 @@ async function loadInitial() {
   try {
     state.settings = await api("/api/settings");
     state.lang = state.settings.default_lang || "ta";
+    state.asrEngine = state.settings.asr_engine || "browser";
     els.shopTitle.textContent = state.settings.shop_name || "உதார் வாய்ஸ்";
   } catch (e) {
     console.warn(e);
@@ -595,14 +599,73 @@ async function openCustomerDetail(cid, autoRemind = false) {
   if (autoRemind) loadReminder();
 }
 
+async function submitAudioBlob(blob) {
+  clearCountdown();
+  const form = new FormData();
+  form.append("file", blob, "recording.webm");
+  form.append("lang", state.lang);
+  const res = await fetch("/api/ingest", {
+    method: "POST",
+    headers: { "X-Session-Id": state.sessionId },
+    body: form,
+  });
+  if (!res.ok) {
+    throw new Error("Audio upload failed");
+  }
+  const payload = await res.json();
+  handleIngestResult(payload, payload.spoken_name || "[voice audio]");
+}
+
 function setupSpeech() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) {
-    els.speechNote.textContent = "Browser speech recognition unavailable here — use the text/Wispr Flow box or sample buttons.";
+  const hasMediaRecorder = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+
+  const startLocalAudioRecording = async () => {
+    if (state.listening && state.mediaRecorder) {
+      state.mediaRecorder.stop();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      state.audioChunks = [];
+      state.mediaRecorder = rec;
+      state.listening = true;
+      els.micBtn.classList.add("listening");
+      updateLangUI();
+      els.speechNote.textContent = "Recording local audio (tap mic again to send to ASR)...";
+
+      rec.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) state.audioChunks.push(ev.data);
+      };
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        state.listening = false;
+        els.micBtn.classList.remove("listening");
+        updateLangUI();
+        const blob = new Blob(state.audioChunks, { type: rec.mimeType || "audio/webm" });
+        els.speechNote.textContent = "Transcribing via local ASR...";
+        try {
+          await submitAudioBlob(blob);
+          els.speechNote.textContent = "";
+        } catch (err) {
+          els.speechNote.textContent = `Local ASR error: ${err.message}`;
+        }
+      };
+      rec.start();
+    } catch (err) {
+      state.listening = false;
+      els.micBtn.classList.remove("listening");
+      els.speechNote.textContent = `Microphone error (${err.message}) — use the text box.`;
+    }
+  };
+
+  if (!SpeechRec && !hasMediaRecorder) {
+    els.speechNote.textContent = "Speech capture unavailable here — use the text/Wispr Flow box or sample buttons.";
     return;
   }
 
-  const startListening = () => {
+  const startBrowserSpeech = () => {
     if (state.listening) return;
     const rec = new SpeechRec();
     rec.lang = state.lang === "ta" ? "ta-IN" : "en-IN";
@@ -638,16 +701,25 @@ function setupSpeech() {
 
   els.micBtn.addEventListener("click", () => {
     state.interactionStartMs = performance.now();
+    // Use browser-independent MediaRecorder -> /api/ingest when ASR_ENGINE=local or SpeechRecognition is absent
+    if ((state.asrEngine === "local" || !SpeechRec) && hasMediaRecorder) {
+      startLocalAudioRecording();
+      return;
+    }
     if (state.listening && state.recognition) {
       state.recognition.stop();
-    } else {
-      startListening();
+    } else if (SpeechRec) {
+      startBrowserSpeech();
     }
   });
 
   if (new URLSearchParams(window.location.search).get("listen") === "1") {
     state.interactionStartMs = performance.now();
-    startListening();
+    if ((state.asrEngine === "local" || !SpeechRec) && hasMediaRecorder) {
+      startLocalAudioRecording();
+    } else if (SpeechRec) {
+      startBrowserSpeech();
+    }
   }
 }
 

@@ -6,7 +6,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+.venv-nlp/
 venv/
+models/
 *.egg-info/
 .DS_Store
 Thumbs.db

@@ -316,8 +316,9 @@ def api_nlp_predict(payload: NLPPredictRequest) -> dict[str, object]:
 
 @app.get("/api/settings")
 def api_get_settings() -> dict[str, object]:
-    """Return current shop settings and optional LLM/NLP status."""
+    """Return current shop settings and optional LLM/NLP/ASR status."""
     settings = db.get_settings()
+    settings["asr_engine"] = asr.get_asr_engine()
     settings["llm_status"] = llm_repair.get_llm_status()
     settings["nlp_status"] = indicbert.get_status()
     return settings

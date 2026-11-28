@@ -192,30 +192,20 @@ def parse_utterance(text: str) -> dict[str, Any]:
         }
 
     intents = detect_intents(norm)
-    primary_intent = intents[0] if intents else None
-    secondary_intent = intents[1] if len(intents) > 1 else None
-
     amount, amount_conf, num_tokens = extract_amount(norm)
     name = extract_name(norm, num_tokens)
 
-    # Disambiguate: "baaki" alone with a person + amount + credit verb vs query
-    if "query" in intents and "credit" in intents and amount is not None:
-        primary_intent = "credit"
-        secondary_intent = None
-
+    primary_intent: str | None = None
+    secondary_intent: str | None = intents[1] if len(intents) > 1 else None
     nlp_used = False
-    nlp_backend = "rules" if primary_intent else "none"
-    intent_6 = {
-        "credit": "CREDIT",
-        "payment": "PAYMENT",
-        "query": "BALANCE_QUERY",
-        "remind": "REMINDER",
-    }.get(primary_intent or "", "OTHER")
-    intent_conf = 0.9 if primary_intent else 0.0
+    nlp_backend = "none"
+    intent_6 = "OTHER"
+    intent_conf = 0.0
 
-    # Try fine-tuned IndicBERT v2 first when configured/available
     backend_mode = indicbert.get_backend_mode()
     indicbert_is_other = False
+
+    # 1. Primary ML: Fine-tuned IndicBERT v2 (when weights + torch are present)
     if backend_mode in ("auto", "indicbert") and len(norm.split()) >= 1:
         ib = indicbert.predict_intent(norm)
         if ib is not None:
@@ -233,14 +223,12 @@ def parse_utterance(text: str) -> dict[str, Any]:
                 nlp_used = True
                 nlp_backend = "indicbert"
             elif backend_mode == "indicbert" and ib["confidence"] < indicbert.get_conf_threshold():
-                # Low-confidence IndicBERT -> do not silently accept
                 intent_conf = float(ib["confidence"])
                 intent_6 = ib["intent"]
                 nlp_backend = "indicbert"
 
-    if not primary_intent and backend_mode != "rules" and not indicbert_is_other:
-        # Only invoke CPU N-gram classifier if there are >= 2 non-number, non-filler tokens
-        # (so bare "Selvi 150" or "Selvi-kku 300" always asks Credit vs Payment instead of guessing)
+    # 2. Primary CPU ML (when IndicBERT weights are not loaded): N-gram NLP classifier
+    if not primary_intent and backend_mode in ("auto", "ngram") and not indicbert_is_other:
         num_set = {nt.lower() for nt in num_tokens}
         content_tokens = [
             t for t in norm.lower().split()
@@ -261,6 +249,22 @@ def parse_utterance(text: str) -> dict[str, Any]:
                 intent_conf = float(nlp_res["confidence"])
                 nlp_used = True
                 nlp_backend = "ngram"
+
+    # 3. Rule-based fallback (or when NLP_BACKEND=rules, or single-token commands)
+    if not primary_intent and not indicbert_is_other and backend_mode != "indicbert":
+        if intents:
+            primary_intent = intents[0]
+            if "query" in intents and "credit" in intents and amount is not None:
+                primary_intent = "credit"
+                secondary_intent = None
+            intent_6 = {
+                "credit": "CREDIT",
+                "payment": "PAYMENT",
+                "query": "BALANCE_QUERY",
+                "remind": "REMINDER",
+            }.get(primary_intent, "OTHER")
+            intent_conf = 0.9
+            nlp_backend = "rules"
 
     if not primary_intent and name and amount is not None:
         # Do not guess intent silently; surface low confidence for gate

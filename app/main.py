@@ -79,6 +79,30 @@ class SettingsUpdate(BaseModel):
     upi_id: str | None = None
     overdue_days: int | None = Field(default=None, ge=1, le=365)
     default_lang: Literal["ta", "en"] | None = None
+    onboarding_completed: bool | None = None
+    show_demo_data: bool | None = None
+    feature_onboarding: bool | None = None
+    feature_voice_cancel_promise: bool | None = None
+    feature_payment_receipt: bool | None = None
+    feature_duplicate_guard: bool | None = None
+    duplicate_window_sec: int | None = Field(default=None, ge=10, le=3600)
+    feature_customer_prefs: bool | None = None
+    feature_collect_priority: bool | None = None
+    feature_backup_restore: bool | None = None
+    feature_item_notes_history: bool | None = None
+    feature_pin_lock: bool | None = None
+    pin_idle_minutes: int | None = Field(default=None, ge=1, le=120)
+    feature_daily_summary: bool | None = None
+
+
+_UPI_RE = re.compile(r"^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9.-]{2,}$")
+
+
+def validate_upi_id(upi_id: str) -> str:
+    cleaned = (upi_id or "").strip()
+    if not _UPI_RE.fullmatch(cleaned):
+        raise ValueError("Invalid UPI ID format (expected name@handle)")
+    return cleaned
 
 
 class BenchSaveRequest(BaseModel):
@@ -229,16 +253,23 @@ def api_customer_detail(customer_id: int) -> dict[str, object]:
 @app.post("/api/customers", status_code=201)
 def api_create_customer(payload: CustomerCreate) -> dict[str, object]:
     """Add a new customer."""
-    return db.add_customer(payload.name, payload.phone, is_demo=False, credit_limit=payload.credit_limit)
+    try:
+        return db.add_customer(payload.name, payload.phone, is_demo=False, credit_limit=payload.credit_limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.patch("/api/customers/{customer_id}")
 def api_update_customer(customer_id: int, payload: CustomerUpdate) -> dict[str, object]:
     """Edit customer name, phone, or credit limit."""
+    try:
+        clean_phone = db.normalize_indian_phone(payload.phone) if payload.phone is not None else None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     updated = db.update_customer(
         customer_id,
         name=payload.name,
-        phone=payload.phone,
+        phone=clean_phone if payload.phone is not None else None,
         credit_limit=payload.credit_limit,
     )
     if not updated:
@@ -523,9 +554,29 @@ def api_get_settings() -> dict[str, object]:
 
 
 @app.post("/api/settings")
+@app.patch("/api/settings")
 def api_update_settings(payload: SettingsUpdate) -> dict[str, object]:
     """Update shop settings."""
-    return db.update_settings(payload.model_dump())
+    updates = payload.model_dump(exclude_none=True)
+    if "upi_id" in updates:
+        try:
+            updates["upi_id"] = validate_upi_id(updates["upi_id"])
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return db.update_settings(updates)
+
+
+@app.post("/api/onboarding/skip")
+def api_onboarding_skip() -> dict[str, object]:
+    """Mark first-run onboarding as skipped/completed without enabling demo customers."""
+    return db.update_settings({"onboarding_completed": True})
+
+
+@app.post("/api/onboarding/try-demo")
+def api_onboarding_try_demo() -> dict[str, object]:
+    """Enable and show demo customers when the owner taps Try demo data."""
+    db.update_settings({"onboarding_completed": True, "show_demo_data": True})
+    return {"customers": db.reset_demo_data()}
 
 
 @app.post("/api/demo/reset")

@@ -168,6 +168,7 @@ async function loadInitial() {
       const asrLabel = state.asrEngine === "local" ? "Custom ASR (faster-whisper)" : "Browser Speech + Custom Audio";
       pEl.textContent = `ASR: ${asrLabel} • Primary NLP: ${nlpLabel}`;
     }
+    initOnboardingUI();
   } catch (e) {
     console.warn(e);
   }
@@ -203,9 +204,98 @@ function speakText(text) {
   }
 }
 
+function initOnboardingUI() {
+  const card = document.getElementById("onboardingCard");
+  if (!card || !state.settings) return;
+  if (!state.settings.feature_onboarding || state.settings.onboarding_completed) {
+    card.classList.add("hidden");
+    return;
+  }
+  card.classList.remove("hidden");
+  let step = 1;
+  const stepLabel = document.getElementById("onbStepLabel");
+  const promptEl = document.getElementById("onbPrompt");
+  const inputEl = document.getElementById("onbInput");
+  const errEl = document.getElementById("onbError");
+  const nextBtn = document.getElementById("onbNextBtn");
+
+  const renderStep = () => {
+    errEl.textContent = "";
+    inputEl.value = "";
+    stepLabel.textContent = state.lang === "ta" ? `படி ${step} / 3` : `Step ${step} of 3`;
+    if (step === 1) {
+      promptEl.textContent = state.lang === "ta" ? "1. உங்கள் கடை பெயரைச் சொல்லுங்கள் அல்லது தட்டச்சு செய்யவும்:" : "1. Speak or type your shop name:";
+      inputEl.placeholder = "e.g. Sri Murugan Stores";
+      nextBtn.textContent = state.lang === "ta" ? "அடுத்து" : "Next";
+    } else if (step === 2) {
+      promptEl.textContent = state.lang === "ta" ? "2. UPI ID (name@handle):" : "2. Enter your UPI ID (name@handle):";
+      inputEl.placeholder = "e.g. muruganstores@okicici";
+      nextBtn.textContent = state.lang === "ta" ? "அடுத்து" : "Next";
+    } else {
+      promptEl.textContent = state.lang === "ta" ? "3. முதல் வாடிக்கையாளர் பெயர் மற்றும் 10 இலக்க எண்:" : "3. Add first customer (Name, 10-digit phone optional):";
+      inputEl.placeholder = "e.g. Selvi 9876543210";
+      nextBtn.textContent = state.lang === "ta" ? "முடி" : "Finish";
+    }
+  };
+  renderStep();
+
+  state.onbCapture = (text) => {
+    if (card.classList.contains("hidden")) return false;
+    inputEl.value = text;
+    nextBtn.click();
+    return true;
+  };
+
+  document.getElementById("skipOnbBtn").onclick = async () => {
+    await api("/api/onboarding/skip", { method: "POST" });
+    state.settings.onboarding_completed = true;
+    card.classList.add("hidden");
+    await refreshLedger();
+  };
+  document.getElementById("tryDemoBtn").onclick = async () => {
+    await api("/api/onboarding/try-demo", { method: "POST" });
+    state.settings.onboarding_completed = true;
+    state.settings.show_demo_data = true;
+    card.classList.add("hidden");
+    await refreshLedger();
+  };
+  nextBtn.onclick = async () => {
+    const val = inputEl.value.trim();
+    errEl.textContent = "";
+    try {
+      if (step === 1) {
+        if (!val) { errEl.textContent = "Enter shop name"; return; }
+        state.settings = await api("/api/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shop_name: val }) });
+        els.shopTitle.textContent = state.settings.shop_name;
+        step = 2;
+        renderStep();
+      } else if (step === 2) {
+        state.settings = await api("/api/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ upi_id: val }) });
+        step = 3;
+        renderStep();
+      } else {
+        if (val) {
+          const m = val.match(/^(.*?)\s*(\+?\d[\d\s-]{8,})$/);
+          const cname = m ? m[1].trim() : val;
+          const cphone = m ? m[2].trim() : null;
+          await api("/api/customers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: cname, phone: cphone }) });
+        }
+        await api("/api/onboarding/skip", { method: "POST" });
+        state.settings.onboarding_completed = true;
+        card.classList.add("hidden");
+        await refreshLedger();
+      }
+    } catch (e) {
+      errEl.textContent = e.message || "Invalid input";
+    }
+  };
+}
+
 function renderLedger() {
   const q = state.ledgerSearch.trim().toLowerCase();
+  const hideDemo = state.settings?.feature_onboarding && !state.settings?.show_demo_data;
   const filtered = state.customers.filter((c) => {
+    if (hideDemo && c.is_demo) return false;
     if (state.ledgerFilter === "overdue" && !c.overdue) return false;
     if (state.ledgerFilter === "settled" && c.balance > 0) return false;
     if (q && !c.name.toLowerCase().includes(q) && !(c.phone || "").includes(q)) return false;
@@ -258,6 +348,7 @@ function clearCountdown() {
 }
 
 async function submitText(text, alternatives = null) {
+  if (state.onbCapture && state.onbCapture(text)) return;
   clearCountdown();
   const isMultiBoundary = /\b(?:kadan|baaki|baki|credit|kuduthaar|koduthaar|kuduthanga|koduthanga|varavu|paid|payment|received|gave|settled|கடன்|பாக்கி|வரவு|கொடுத்தார்|கொடுத்தாங்க)\s+[A-Za-z\u0B80-\u0BFF]/i.test(text);
   const segments = text.split(/[\r\n;]+|,(?!\d)/).map((s) => s.trim()).filter(Boolean);

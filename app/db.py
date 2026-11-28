@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -165,21 +166,69 @@ def get_settings() -> dict[str, Any]:
         "upi_id": data.get("upi_id", "kaveristores@upi"),
         "overdue_days": int(data.get("overdue_days", "7")),
         "default_lang": data.get("default_lang", "ta"),
+        "onboarding_completed": data.get("onboarding_completed", "0") == "1",
+        "show_demo_data": data.get("show_demo_data", "0") == "1",
+        "feature_onboarding": data.get("feature_onboarding", "1") == "1",
+        "feature_voice_cancel_promise": data.get("feature_voice_cancel_promise", "1") == "1",
+        "feature_payment_receipt": data.get("feature_payment_receipt", "1") == "1",
+        "feature_duplicate_guard": data.get("feature_duplicate_guard", "1") == "1",
+        "duplicate_window_sec": int(data.get("duplicate_window_sec", "120")),
+        "feature_customer_prefs": data.get("feature_customer_prefs", "1") == "1",
+        "feature_collect_priority": data.get("feature_collect_priority", "1") == "1",
+        "feature_backup_restore": data.get("feature_backup_restore", "1") == "1",
+        "feature_item_notes_history": data.get("feature_item_notes_history", "1") == "1",
+        "feature_pin_lock": data.get("feature_pin_lock", "0") == "1",
+        "pin_idle_minutes": int(data.get("pin_idle_minutes", "5")),
+        "feature_daily_summary": data.get("feature_daily_summary", "1") == "1",
     }
 
 
 def update_settings(updates: dict[str, Any]) -> dict[str, Any]:
     """Persist provided settings keys and return updated settings."""
-    allowed = {"shop_name", "upi_id", "overdue_days", "default_lang"}
+    allowed = {
+        "shop_name",
+        "upi_id",
+        "overdue_days",
+        "default_lang",
+        "onboarding_completed",
+        "show_demo_data",
+        "feature_onboarding",
+        "feature_voice_cancel_promise",
+        "feature_payment_receipt",
+        "feature_duplicate_guard",
+        "duplicate_window_sec",
+        "feature_customer_prefs",
+        "feature_collect_priority",
+        "feature_backup_restore",
+        "feature_item_notes_history",
+        "feature_pin_lock",
+        "pin_idle_minutes",
+        "feature_daily_summary",
+    }
+    bool_keys = {
+        "onboarding_completed",
+        "show_demo_data",
+        "feature_onboarding",
+        "feature_voice_cancel_promise",
+        "feature_payment_receipt",
+        "feature_duplicate_guard",
+        "feature_customer_prefs",
+        "feature_collect_priority",
+        "feature_backup_restore",
+        "feature_item_notes_history",
+        "feature_pin_lock",
+        "feature_daily_summary",
+    }
     with get_conn() as conn:
         for key, val in updates.items():
             if key in allowed and val is not None:
+                store_val = ("1" if val else "0") if (key in bool_keys and isinstance(val, bool)) else str(val)
                 conn.execute(
                     """
                     INSERT INTO settings (key, value) VALUES (?, ?)
                     ON CONFLICT(key) DO UPDATE SET value = excluded.value
                     """,
-                    (key, str(val)),
+                    (key, store_val),
                 )
     return get_settings()
 
@@ -330,6 +379,22 @@ def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
     }
 
 
+def normalize_indian_phone(phone: str | None) -> str | None:
+    """Validate and normalize Indian phone numbers to +91XXXXXXXXXX."""
+    if phone is None or not str(phone).strip():
+        return None
+    digits = re.sub(r"[\s\-()]+", "", str(phone).strip())
+    if digits.startswith("+91"):
+        digits = digits[3:]
+    elif digits.startswith("91") and len(digits) == 12:
+        digits = digits[2:]
+    elif digits.startswith("0") and len(digits) == 11:
+        digits = digits[1:]
+    if not re.fullmatch(r"\d{10}", digits):
+        raise ValueError("Phone number must be 10 digits (optional +91)")
+    return f"+91{digits}"
+
+
 def add_customer(
     name: str,
     phone: str | None = None,
@@ -338,7 +403,7 @@ def add_customer(
 ) -> dict[str, Any]:
     """Create a new customer and return its record."""
     clean_name = name.strip()
-    clean_phone = phone.strip() if phone and phone.strip() else None
+    clean_phone = normalize_indian_phone(phone)
     now = datetime.now(timezone.utc).isoformat()
     with get_conn() as conn:
         cur = conn.execute(

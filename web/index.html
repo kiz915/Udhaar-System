@@ -48,6 +48,25 @@
       <div id="pipelineStatus" class="cust-meta" style="margin-top:6px">Pipeline: loading...</div>
     </section>
 
+    <section id="onboardingCard" class="card hidden" style="margin-bottom:12px">
+      <div class="section-header">
+        <div>
+          <h2 id="onbTitle" style="margin:0">கடை அமைப்பு / Shop Setup</h2>
+          <div class="cust-meta" id="onbStepLabel">Step 1 of 3</div>
+        </div>
+        <div class="action-row">
+          <button type="button" id="tryDemoBtn" class="btn-ghost">Try demo data</button>
+          <button type="button" id="skipOnbBtn" class="btn-ghost">Skip</button>
+        </div>
+      </div>
+      <div id="onbPrompt" class="note" style="margin:8px 0">Speak or type your shop name in the bar above, or enter below:</div>
+      <div class="command-form">
+        <input id="onbInput" type="text" placeholder="e.g. Sri Murugan Stores" />
+        <button type="button" id="onbNextBtn" class="btn-primary">Next</button>
+      </div>
+      <div id="onbError" class="note" style="color:#f87171;margin-top:6px"></div>
+    </section>
+
     <section id="resultCard" class="card hidden"></section>
 
     <details id="moreToolsSection" class="card" style="margin-bottom:12px">

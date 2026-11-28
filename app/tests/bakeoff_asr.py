@@ -57,20 +57,18 @@ def _top_mistakes(pairs: list[tuple[str, str]], n: int = 15) -> list[str]:
     return [f"{ref!r} -> {got!r} (x{cnt})" for (ref, got), cnt in counter.most_common(n)]
 
 
-def _not_run_row(engine: str, model: str, licence: str = "not run") -> dict[str, object]:
+def _not_run_row(engine: str, model: str) -> dict[str, object]:
     return {
         "engine": engine,
         "model": model,
         "n_clips": "not run",
         "n_speakers": "not run",
+        "noisy_clips": "not run",
         "intent_acc": "not run",
         "name_acc": "not run",
         "amount_acc": "not run",
         "avg_latency_s": "not run",
         "p95_latency_s": "not run",
-        "licence": licence,
-        "wer": "not run",
-        "cer": "not run",
     }
 
 
@@ -89,12 +87,12 @@ def _edit_distance(a: list[str], b: list[str]) -> int:
 def run_browser_mode() -> dict[str, object]:
     if not BROWSER_CSV.exists():
         print(f"[browser] {BROWSER_CSV} not found — recording 'not run'. Use /bench to collect browser transcripts.")
-        return _not_run_row("browser", "Web Speech API", "browser built-in")
+        return _not_run_row("browser", "Web Speech API")
 
     with BROWSER_CSV.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     if not rows:
-        return _not_run_row("browser", "Web Speech API", "browser built-in")
+        return _not_run_row("browser", "Web Speech API")
 
     sentences = {r.get("id", ""): r for r in _load_sentences()}
     results, latencies, mistakes = [], [], []
@@ -139,19 +137,18 @@ def run_browser_mode() -> dict[str, object]:
             print(f"  {m}")
 
     n = len(results)
+    noisy_count = sum(1 for r in rows if "noise" in str(r.get("noise", "")).lower() or "noisy" in str(r.get("noise", "")).lower())
     return {
         "engine": "browser",
         "model": "Web Speech API",
         "n_clips": n,
         "n_speakers": len({r.get("speaker", "speaker1") for r in rows}),
+        "noisy_clips": noisy_count,
         "intent_acc": f"{sum(1 for r in results if (r['expected_intent'] or None) == (r['got_intent'] or None)) / n:.3f}",
         "name_acc": "not measured",
         "amount_acc": f"{_amount_accuracy(results):.3f}",
         "avg_latency_s": f"{statistics.mean(latencies):.3f}",
         "p95_latency_s": f"{sorted(latencies)[min(n - 1, int(0.95 * n))]:.3f}",
-        "licence": "browser built-in",
-        "wer": f"{wer_total / wer_count:.3f}" if wer_count else "n/a",
-        "cer": f"{cer_total / cer_count:.3f}" if cer_count else "n/a",
     }
 
 
@@ -216,19 +213,18 @@ def run_local_asr_mode(model_name: str, engine_label: str) -> dict[str, object]:
 
     n = len(results)
     speakers = {c.stem.split("_")[1] if len(c.stem.split("_")) > 1 else "unknown" for c in clips}
+    noisy_count = sum(1 for c in clips if len(c.stem.split("_")) > 2 and "noise" in c.stem.split("_")[2].lower())
     return {
         "engine": engine_label,
         "model": model_name,
         "n_clips": n,
         "n_speakers": len(speakers),
+        "noisy_clips": noisy_count,
         "intent_acc": f"{sum(1 for r in results if (r['expected_intent'] or None) == (r['got_intent'] or None)) / n:.3f}",
         "name_acc": "not measured",
         "amount_acc": f"{_amount_accuracy(results):.3f}",
         "avg_latency_s": f"{statistics.mean(latencies):.3f}",
         "p95_latency_s": f"{sorted(latencies)[min(n - 1, int(0.95 * n))]:.3f}",
-        "licence": licence,
-        "wer": f"{wer_total / wer_count:.3f}" if wer_count else "n/a",
-        "cer": f"{cer_total / cer_count:.3f}" if cer_count else "n/a",
     }
 
 
@@ -251,9 +247,9 @@ def main() -> None:
 
     OUT_PATH.parent.mkdir(exist_ok=True)
     fieldnames = [
-        "engine", "model", "n_clips", "n_speakers",
+        "engine", "model", "n_clips", "n_speakers", "noisy_clips",
         "intent_acc", "name_acc", "amount_acc",
-        "avg_latency_s", "p95_latency_s", "licence", "wer", "cer",
+        "avg_latency_s", "p95_latency_s",
     ]
     with OUT_PATH.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -262,7 +258,9 @@ def main() -> None:
 
     print(f"\n=== ASR Bake-off -> {OUT_PATH} ===")
     for r in rows:
-        print(f"  {r['engine']} ({r['model']}): clips={r['n_clips']} intent={r['intent_acc']} amt={r['amount_acc']} licence={r['licence']}")
+        print(f"  {r['engine']} ({r['model']}): clips={r['n_clips']} noisy={r['noisy_clips']} intent={r['intent_acc']} amt={r['amount_acc']}")
+    if all(r["n_clips"] == "not run" for r in rows):
+        print("N-best reranking comparison: not run (0 clips / 0 browser transcripts)")
 
 
 if __name__ == "__main__":

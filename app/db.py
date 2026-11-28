@@ -336,6 +336,51 @@ def get_ledger() -> list[dict[str, Any]]:
     return items
 
 
+def get_collect_priority(limit: int = 5) -> list[dict[str, Any]]:
+    """Return top N customers by deterministic score: balance * (1 + days_overdue / 30)."""
+    from app.engine.promise import ist_today
+
+    today_iso = ist_today().isoformat()
+    now_utc = datetime.now(timezone.utc)
+    ledger = get_ledger()
+    scored: list[dict[str, Any]] = []
+    for c in ledger:
+        if c["balance"] <= 0:
+            continue
+        if c.get("do_not_remind") or c.get("is_snoozed"):
+            continue
+        if c.get("promised_date") and c["promised_date"] > today_iso:
+            continue
+        days_overdue = 0
+        last_act = c.get("last_activity") or ""
+        if last_act:
+            try:
+                last_dt = datetime.fromisoformat(last_act)
+                if last_dt.tzinfo is None:
+                    last_dt = last_dt.replace(tzinfo=timezone.utc)
+                days_overdue = max(0, (now_utc - last_dt).days)
+            except ValueError:
+                days_overdue = 0
+        score = round(c["balance"] * (1.0 + days_overdue / 30.0), 2)
+        amt_str = f"{int(c['balance']):,}" if float(c["balance"]).is_integer() else f"{c['balance']:,.2f}"
+        scored.append(
+            {
+                "id": c["id"],
+                "name": c["name"],
+                "balance": c["balance"],
+                "days_overdue": days_overdue,
+                "score": score,
+                "last_activity": last_act,
+                "explanation_en": f"Rs {amt_str}, {days_overdue} days overdue",
+                "explanation_ta": f"₹{amt_str}, {days_overdue} நாட்கள் பாக்கி",
+            }
+        )
+
+    # Sort by highest score, tie-break by older last_activity (ascending)
+    scored.sort(key=lambda x: (-x["score"], x["last_activity"] or "", x["name"].lower()))
+    return scored[:limit]
+
+
 def get_daily_summary() -> dict[str, Any]:
     """Compute today's credit/payment totals and overall shop pending summary."""
     today_prefix = datetime.now(timezone.utc).date().isoformat()

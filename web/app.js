@@ -189,6 +189,40 @@ async function refreshLedger() {
     if (st) st.textContent = `₹${formatAmt(data.summary.total_pending || 0)}`;
   }
   renderLedger();
+  renderCollectFirst();
+}
+
+async function renderCollectFirst() {
+  const el = document.getElementById("collectFirstCard");
+  if (!el || !state.settings?.feature_collect_priority) {
+    if (el) el.classList.add("hidden");
+    return;
+  }
+  const hideDemo = state.settings?.feature_onboarding && !state.settings?.show_demo_data;
+  if (hideDemo) {
+    el.classList.add("hidden");
+    return;
+  }
+  try {
+    const data = await api("/api/collect-priority?limit=5");
+    const items = data.items || [];
+    if (!items.length) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    el.innerHTML = `
+      <div style="font-weight:600;margin-bottom:6px">${state.lang === "ta" ? "முதலில் வசூலிக்க (Collect first)" : "Collect first (Top 5)"}</div>
+      ${items.map((it) => `
+        <div class="cust-meta" style="display:flex;justify-content:space-between;padding:2px 0">
+          <span><strong>${escapeHtml(it.name)}</strong> — ${escapeHtml(state.lang === "ta" ? it.explanation_ta : it.explanation_en)}</span>
+          <span>Score: ${it.score}</span>
+        </div>
+      `).join("")}
+    `;
+  } catch {
+    el.classList.add("hidden");
+  }
 }
 
 function speakText(text) {
@@ -1163,6 +1197,40 @@ els.ttsToggleBtn.addEventListener("click", () => {
 document.getElementById("ledgerSearchInput")?.addEventListener("input", (e) => {
   state.ledgerSearch = e.target.value || "";
   renderLedger();
+  renderCollectFirst();
+}
+
+async function renderCollectFirst() {
+  const el = document.getElementById("collectFirstCard");
+  if (!el || !state.settings?.feature_collect_priority) {
+    if (el) el.classList.add("hidden");
+    return;
+  }
+  const hideDemo = state.settings?.feature_onboarding && !state.settings?.show_demo_data;
+  if (hideDemo) {
+    el.classList.add("hidden");
+    return;
+  }
+  try {
+    const data = await api("/api/collect-priority?limit=5");
+    const items = data.items || [];
+    if (!items.length) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    el.innerHTML = `
+      <div style="font-weight:600;margin-bottom:6px">${state.lang === "ta" ? "முதலில் வசூலிக்க (Collect first)" : "Collect first (Top 5)"}</div>
+      ${items.map((it) => `
+        <div class="cust-meta" style="display:flex;justify-content:space-between;padding:2px 0">
+          <span><strong>${escapeHtml(it.name)}</strong> — ${escapeHtml(state.lang === "ta" ? it.explanation_ta : it.explanation_en)}</span>
+          <span>Score: ${it.score}</span>
+        </div>
+      `).join("")}
+    `;
+  } catch {
+    el.classList.add("hidden");
+  }
 });
 
 document.querySelectorAll(".filter-pill").forEach((pill) => {
@@ -1222,6 +1290,40 @@ els.langToggleBtn.addEventListener("click", () => {
   state.lang = state.lang === "ta" ? "en" : "ta";
   updateLangUI();
   renderLedger();
+  renderCollectFirst();
+}
+
+async function renderCollectFirst() {
+  const el = document.getElementById("collectFirstCard");
+  if (!el || !state.settings?.feature_collect_priority) {
+    if (el) el.classList.add("hidden");
+    return;
+  }
+  const hideDemo = state.settings?.feature_onboarding && !state.settings?.show_demo_data;
+  if (hideDemo) {
+    el.classList.add("hidden");
+    return;
+  }
+  try {
+    const data = await api("/api/collect-priority?limit=5");
+    const items = data.items || [];
+    if (!items.length) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    el.innerHTML = `
+      <div style="font-weight:600;margin-bottom:6px">${state.lang === "ta" ? "முதலில் வசூலிக்க (Collect first)" : "Collect first (Top 5)"}</div>
+      ${items.map((it) => `
+        <div class="cust-meta" style="display:flex;justify-content:space-between;padding:2px 0">
+          <span><strong>${escapeHtml(it.name)}</strong> — ${escapeHtml(state.lang === "ta" ? it.explanation_ta : it.explanation_en)}</span>
+          <span>Score: ${it.score}</span>
+        </div>
+      `).join("")}
+    `;
+  } catch {
+    el.classList.add("hidden");
+  }
 });
 
 els.commandForm.addEventListener("submit", (e) => {

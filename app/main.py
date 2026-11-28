@@ -567,6 +567,15 @@ def api_remind_queue() -> dict[str, object]:
     return {"customers": queue}
 
 
+@app.get("/api/collect-priority")
+def api_collect_priority(limit: int = Query(default=5, ge=1, le=20)) -> dict[str, object]:
+    """Return top N customers to collect first by deterministic score."""
+    settings = db.get_settings()
+    if not settings.get("feature_collect_priority", True):
+        return {"enabled": False, "items": []}
+    return {"enabled": True, "items": db.get_collect_priority(limit=limit)}
+
+
 @app.get("/api/receipt/{customer_id}")
 def api_receipt(
     customer_id: int,

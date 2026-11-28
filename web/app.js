@@ -297,6 +297,7 @@ function renderLedger() {
   const filtered = state.customers.filter((c) => {
     if (hideDemo && c.is_demo) return false;
     if (state.ledgerFilter === "overdue" && !c.overdue) return false;
+    if (state.ledgerFilter === "due_today" && !c.promise_due_today) return false;
     if (state.ledgerFilter === "settled" && c.balance > 0) return false;
     if (q && !c.name.toLowerCase().includes(q) && !(c.phone || "").includes(q)) return false;
     return true;
@@ -438,6 +439,53 @@ function renderBatchCard(items) {
 
 function handleIngestResult(res, rawText) {
   els.resultCard.classList.remove("hidden");
+
+  if (res.intent === "cancel") {
+    (async () => {
+      try {
+        const undone = await api("/api/undo-latest", { method: "POST" });
+        await refreshLedger();
+        els.resultCard.innerHTML = `
+          <div class="result-ta">கடைசி பதிவு ரத்து செய்யப்பட்டது</div>
+          <div class="result-en">Undid ${escapeHtml(undone.name)} ₹${formatAmt(undone.amount)}</div>
+          <div class="action-row"><button type="button" class="btn-primary" id="redoBtn">Undo-of-undo (10s)</button></div>
+        `;
+        const timer = setTimeout(() => {
+          const btn = document.getElementById("redoBtn");
+          if (btn) btn.disabled = true;
+        }, 10000);
+        document.getElementById("redoBtn").onclick = async () => {
+          clearTimeout(timer);
+          await api("/api/redo", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ transaction_id: undone.transaction_id }),
+          });
+          await refreshLedger();
+          els.resultCard.innerHTML = `<div class="result-en">Restored entry.</div>`;
+        };
+      } catch {
+        els.resultCard.innerHTML = `<div class="result-en">No recent entry within 10 minutes to undo.</div>`;
+      }
+    })();
+    return;
+  }
+
+  if (res.intent === "promise" && !res.needs_question && res.customer_id && res.promised_date) {
+    (async () => {
+      await api(`/api/customers/${res.customer_id}/promise`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ promised_date: res.promised_date }),
+      });
+      await refreshLedger();
+      els.resultCard.innerHTML = `
+        <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
+        <div class="result-en">${escapeHtml(res.caption_en)}</div>
+      `;
+    })();
+    return;
+  }
 
   if (res.needs_question) {
     renderQuestionCard(res, rawText);
@@ -620,6 +668,13 @@ function renderQuestionCard(res, rawText) {
       <button type="button" class="btn-primary intent-pick-btn" data-intent="credit">Credit (கடன்)</button>
       <button type="button" class="btn-accent intent-pick-btn" data-intent="payment">Payment (வரவு)</button>
     `;
+  } else if (res.question_type === "promise_date") {
+    buttonsHtml = `
+      <button type="button" class="btn-primary promise-pick-btn" data-phrase="today">Today</button>
+      <button type="button" class="btn-primary promise-pick-btn" data-phrase="tomorrow">Tomorrow</button>
+      <button type="button" class="btn-primary promise-pick-btn" data-phrase="next week">Next Week</button>
+      <button type="button" class="btn-primary promise-pick-btn" data-phrase="month end">Month End</button>
+    `;
   } else if (res.question_type === "missing_amount") {
     buttonsHtml = `
       <div class="command-form" style="width:100%">
@@ -643,6 +698,11 @@ function renderQuestionCard(res, rawText) {
   els.resultCard.querySelectorAll(".intent-pick-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       submitText(`${rawText} ${btn.dataset.intent}`);
+    });
+  });
+  els.resultCard.querySelectorAll(".promise-pick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      submitText(`${res.name} ${btn.dataset.phrase} kudupen`);
     });
   });
 

@@ -106,6 +106,8 @@ def init_db() -> None:
         cust_cols = {r[1] for r in conn.execute("PRAGMA table_info(customers)").fetchall()}
         if "credit_limit" not in cust_cols:
             conn.execute("ALTER TABLE customers ADD COLUMN credit_limit REAL NOT NULL DEFAULT 0.0")
+        if "promised_date" not in cust_cols:
+            conn.execute("ALTER TABLE customers ADD COLUMN promised_date TEXT")
 
         # Safe migration: add idempotency_key column + unique partial index on transactions
         tx_cols = {r[1] for r in conn.execute("PRAGMA table_info(transactions)").fetchall()}
@@ -259,6 +261,7 @@ def get_ledger() -> list[dict[str, Any]]:
                 c.name,
                 c.phone,
                 COALESCE(c.credit_limit, 0.0) AS credit_limit,
+                c.promised_date,
                 c.is_demo,
                 c.created_at,
                 {_compute_balance_expr()} AS balance,
@@ -270,10 +273,14 @@ def get_ledger() -> list[dict[str, Any]]:
             """
         ).fetchall()
 
+    from app.engine.promise import ist_today
+
+    today_iso = ist_today().isoformat()
     items: list[dict[str, Any]] = []
     for r in rows:
         balance = round(float(r["balance"]), 2)
         last_act = r["last_activity"] or r["created_at"]
+        promised_date = r["promised_date"]
         overdue = False
         if balance > 0 and last_act:
             try:
@@ -283,12 +290,19 @@ def get_ledger() -> list[dict[str, Any]]:
                 overdue = last_dt <= cutoff
             except ValueError:
                 overdue = False
+        promise_due_today = bool(promised_date and balance > 0 and promised_date == today_iso)
+        promise_broken = bool(promised_date and balance > 0 and promised_date < today_iso)
+        if promised_date and promised_date > today_iso:
+            overdue = False
         items.append(
             {
                 "id": r["id"],
                 "name": r["name"],
                 "phone": r["phone"],
                 "credit_limit": float(r["credit_limit"]),
+                "promised_date": promised_date,
+                "promise_due_today": promise_due_today,
+                "promise_broken": promise_broken,
                 "is_demo": bool(r["is_demo"]),
                 "balance": balance,
                 "overdue": overdue,
@@ -296,8 +310,8 @@ def get_ledger() -> list[dict[str, Any]]:
             }
         )
 
-    # Sort overdue first, then highest balance, then name
-    items.sort(key=lambda x: (not x["overdue"], -x["balance"], x["name"].lower()))
+    # Sort broken promises first, then overdue, then highest balance, then name
+    items.sort(key=lambda x: (not x["promise_broken"], not x["overdue"], -x["balance"], x["name"].lower()))
     return items
 
 
@@ -514,6 +528,87 @@ def undo_transaction(transaction_id: int) -> dict[str, Any] | None:
         "is_undone": True,
         "new_balance": round(float(bal_row["balance"]), 2),
     }
+
+
+def undo_latest_transaction(within_seconds: int = 600) -> dict[str, Any] | None:
+    """Undo the most recent non-undone transaction if within `within_seconds`."""
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            SELECT t.id, t.customer_id, t.type, t.amount, t.created_at, c.name
+            FROM transactions t
+            JOIN customers c ON c.id = t.customer_id
+            WHERE t.is_undone = 0
+            ORDER BY t.id DESC
+            LIMIT 1
+            """
+        ).fetchone()
+        if not row:
+            return None
+        try:
+            created = datetime.fromisoformat(row["created_at"])
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+            age = (datetime.now(timezone.utc) - created).total_seconds()
+            if age > within_seconds:
+                return None
+        except ValueError:
+            return None
+
+        conn.execute("UPDATE transactions SET is_undone = 1 WHERE id = ?", (row["id"],))
+        bal_row = conn.execute(
+            f"SELECT {_compute_balance_expr()} AS balance FROM transactions t WHERE t.customer_id = ?",
+            (row["customer_id"],),
+        ).fetchone()
+    return {
+        "transaction_id": row["id"],
+        "customer_id": row["customer_id"],
+        "name": row["name"],
+        "type": row["type"],
+        "amount": float(row["amount"]),
+        "is_undone": True,
+        "new_balance": round(float(bal_row["balance"]), 2),
+    }
+
+
+def redo_transaction(transaction_id: int) -> dict[str, Any] | None:
+    """Restore an undone transaction (Undo-of-undo)."""
+    with get_conn() as conn:
+        tx = conn.execute(
+            "SELECT id, customer_id FROM transactions WHERE id = ?",
+            (transaction_id,),
+        ).fetchone()
+        if not tx:
+            return None
+        conn.execute("UPDATE transactions SET is_undone = 0 WHERE id = ?", (transaction_id,))
+        bal_row = conn.execute(
+            f"SELECT {_compute_balance_expr()} AS balance FROM transactions t WHERE t.customer_id = ?",
+            (tx["customer_id"],),
+        ).fetchone()
+    return {
+        "transaction_id": transaction_id,
+        "customer_id": tx["customer_id"],
+        "is_undone": False,
+        "new_balance": round(float(bal_row["balance"]), 2),
+    }
+
+
+def set_promised_date(customer_id: int, promised_date: str | None) -> dict[str, Any] | None:
+    """Set or clear a customer's promise-to-pay date (rejects past dates)."""
+    from app.engine.promise import ist_today
+
+    if promised_date is not None:
+        parsed = datetime.fromisoformat(promised_date).date()
+        if parsed < ist_today():
+            raise ValueError("Promised date cannot be in the past")
+        promised_date = parsed.isoformat()
+
+    with get_conn() as conn:
+        cust = conn.execute("SELECT id, name FROM customers WHERE id = ?", (customer_id,)).fetchone()
+        if not cust:
+            return None
+        conn.execute("UPDATE customers SET promised_date = ? WHERE id = ?", (promised_date, customer_id))
+    return {"customer_id": customer_id, "name": cust["name"], "promised_date": promised_date}
 
 
 def update_customer(

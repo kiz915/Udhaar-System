@@ -434,6 +434,40 @@ def api_undo(payload: UndoRequest) -> dict[str, object]:
     return result
 
 
+@app.post("/api/undo-latest")
+def api_undo_latest() -> dict[str, object]:
+    """Undo the most recent transaction within the last 10 minutes."""
+    result = db.undo_latest_transaction(within_seconds=600)
+    if not result:
+        raise HTTPException(status_code=404, detail="No recent transaction within 10 minutes to undo")
+    return result
+
+
+@app.post("/api/redo")
+def api_redo(payload: UndoRequest) -> dict[str, object]:
+    """Restore an undone transaction (Undo-of-undo)."""
+    result = db.redo_transaction(payload.transaction_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    return result
+
+
+class PromiseRequest(BaseModel):
+    promised_date: str | None = None
+
+
+@app.post("/api/customers/{customer_id}/promise")
+def api_set_promise(customer_id: int, payload: PromiseRequest) -> dict[str, object]:
+    """Store or clear a promise-to-pay date for a customer."""
+    try:
+        res = db.set_promised_date(customer_id, payload.promised_date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if not res:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    return res
+
+
 @app.post("/api/alias")
 def api_alias(payload: AliasRequest) -> dict[str, object]:
     """Attach a spoken name variant to a customer."""

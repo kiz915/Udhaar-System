@@ -20,8 +20,12 @@
       "remind", "reminder", "ninaivootu", "reminder pannu", "remind pannu",
       "whatsapp", "message anuppu", "anuppu",
       "நினைவூட்டு", "ரிமைண்ட்", "அனுப்பு"
+    ],
+    "cancel": [
+      "cancel", "undo", "cancel that", "last one cancel pannu", "வேண்டாம்"
     ]
   },
+  "_cancel_note": "New cancel phrases (last one cancel pannu, வேண்டாம்) need native speaker review.",
   "fillers": [
     "rupai", "rupees", "rupay", "rs", "inr", "anna", "akka", "thambi",
     "sir", "ji", "please", "pls", "pannu", "pannungo", "sollu", "me", "to", "for", "from", "of",

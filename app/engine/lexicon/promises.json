@@ -1,0 +1,20 @@
+{
+  "_note": "All Tamil and Tanglish promise & date phrases marked as needing native speaker review.",
+  "promise_keywords": [
+    "kudupen", "kodupen", "tharuven", "tharren", "promise", "will pay",
+    "கொடுப்பேன்", "தருவேன்", "வாக்கு"
+  ],
+  "today": ["today", "innikki", "innaikku", "இன்று", "இன்னைக்கு"],
+  "tomorrow": ["tomorrow", "naalaikku", "naleikku", "nalikku", "நாளை", "நாளைக்கு"],
+  "next_week": ["next week", "adutha vaaram", "அடுத்த வாரம்"],
+  "month_end": ["month end", "maasa kadaisi", "மாத கடைசி"],
+  "weekdays": {
+    "monday": 0, "thingal": 0, "திங்கள்": 0,
+    "tuesday": 1, "sevvaai": 1, "செவ்வாய்": 1,
+    "wednesday": 2, "budhan": 2, "புதன்": 2,
+    "thursday": 3, "viyazhan": 3, "வியாழன்": 3,
+    "friday": 4, "velli": 4, "வெள்ளி": 4,
+    "saturday": 5, "sani": 5, "சனி": 5,
+    "sunday": 6, "nyayiru": 6, "ஞாயிறு": 6
+  }
+}

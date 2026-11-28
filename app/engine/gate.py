@@ -113,6 +113,80 @@ def evaluate_utterance(
     amount_conf = parsed["amount_confidence"]
     intent_conf = parsed["intent_confidence"]
 
+    from app.engine import promise as promise_mod
+
+    settings = db.get_settings()
+    if settings.get("feature_voice_cancel_promise", True):
+        if intent == "cancel":
+            return {
+                "intent": "cancel",
+                "customer_id": None,
+                "name": None,
+                "spoken_name": None,
+                "amount": None,
+                "confidence": 0.95,
+                "needs_question": False,
+                "question_type": None,
+                "question": None,
+                "candidates": [],
+                "secondary_intent": None,
+                "caption_ta": "கடைசி பதிவை ரத்து செய்யவா?",
+                "caption_en": "Undo the last entry?",
+                "session_id": session_id,
+            }
+        if promise_mod.has_promise_intent(text):
+            p_date, p_err = promise_mod.resolve_promise_date(text)
+            customers = db.list_customers_with_aliases()
+            # Try matching customer from text
+            matched_c = None
+
+            cand_name = spoken_name or text.split()[0] if text.strip() else ""
+            if cand_name:
+                m_res = match_customer(cand_name, customers)
+                if m_res["status"] == "matched":
+                    matched_c = m_res["customer"]
+            if matched_c and p_date:
+                return {
+                    "intent": "promise",
+                    "customer_id": matched_c["id"],
+                    "name": matched_c["name"],
+                    "spoken_name": spoken_name or cand_name,
+                    "amount": None,
+                    "promised_date": p_date,
+                    "confidence": 0.9,
+                    "needs_question": False,
+                    "question_type": None,
+                    "question": None,
+                    "candidates": [],
+                    "secondary_intent": None,
+                    "caption_ta": f"{matched_c['name']} — {p_date} அன்று தருவதாக வாக்கு",
+                    "caption_en": f"{matched_c['name']} promised to pay on {p_date}",
+                    "session_id": session_id,
+                }
+            if matched_c and p_err in ("unclear_date", "past_date"):
+                q_msg = (
+                    "Past date cannot be promised. Pick a date:"
+                    if p_err == "past_date"
+                    else f"When will {matched_c['name']} pay?"
+                )
+                return {
+                    "intent": "promise",
+                    "customer_id": matched_c["id"],
+                    "name": matched_c["name"],
+                    "spoken_name": spoken_name or cand_name,
+                    "amount": None,
+                    "promised_date": None,
+                    "confidence": 0.7,
+                    "needs_question": True,
+                    "question_type": "promise_date",
+                    "question": q_msg,
+                    "candidates": [],
+                    "secondary_intent": None,
+                    "caption_ta": f"{matched_c['name']} எப்போது கொடுப்பார்?",
+                    "caption_en": q_msg,
+                    "session_id": session_id,
+                }
+
     # --- Optional LLM repair (only when rules + statistical NLP are below threshold) ---
     llm_used = False
     if text.strip() and (intent is None or intent_conf < 0.65):

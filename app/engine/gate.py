@@ -96,6 +96,7 @@ def evaluate_utterance(
     text: str,
     lang: str = "ta",
     session_id: str | None = None,
+    *, preview: bool = False,
 ) -> dict[str, Any]:
     """Run parser + customer matching + safety rules without saving to DB.
 
@@ -105,6 +106,11 @@ def evaluate_utterance(
     - Sessions expire after SESSION_TTL_SECONDS seconds.
     - Sessions are keyed ONLY by X-Session-Id (never by IP).
     """
+    ctx = _SESSION.get(session_id) if session_id else None
+    if ctx and ctx["expires"] < time.time():
+        ctx = None
+    if preview:
+        session_id = None  # Candidates may read context but cannot save or clear it.
     parsed = parse_utterance(text)
     intent = parsed["intent"]
     secondary_intent = parsed["secondary_intent"]
@@ -228,7 +234,7 @@ def evaluate_utterance(
 
     # --- Optional LLM repair (only when rules + statistical NLP are below threshold) ---
     llm_used = False
-    if text.strip() and (intent is None or intent_conf < 0.65):
+    if text.strip() and not parsed.get("amount_choices") and (intent is None or intent_conf < 0.65):
         customers_for_llm = db.list_customers_with_aliases()
         repaired = llm_repair.repair_utterance(
             transcript=text,
@@ -245,14 +251,15 @@ def evaluate_utterance(
             llm_used = True
 
     # --- 2-turn dialogue: merge missing fields from previous turn ---
-    ctx = _session_get(session_id)
+    if not preview:
+        ctx = _session_get(session_id)
     if ctx:
         if intent is None and ctx.get("intent"):
             intent = ctx["intent"]
             intent_conf = 0.9
         if spoken_name is None and ctx.get("spoken_name"):
             spoken_name = ctx["spoken_name"]
-        if amount is None and ctx.get("amount") is not None:
+        if amount is None and not parsed.get("amount_choices") and ctx.get("amount") is not None:
             amount = ctx["amount"]
             amount_conf = ctx.get("amount_conf", 0.85)
 
@@ -407,6 +414,17 @@ def evaluate_utterance(
 
     # 4. Amount validation for credit/payment
     if intent in ("credit", "payment"):
+        if parsed.get("amount_choices"):
+            options = parsed["amount_choices"]
+            labels = " / ".join(f"₹{value:g}" for value in options)
+            return {
+                "intent": intent, "name": resolved_name, "customer_id": customer_id,
+                "amount": None, "confidence": 0, "needs_question": True,
+                "question_type": "entry_choice", "candidates": [], "secondary_intent": None,
+                "caption_en": f"{resolved_name}: which amount, {labels}?",
+                "caption_ta": f"{resolved_name} — எந்தத் தொகை, {labels}?",
+                "choices": [{"label": f"₹{value:g}", "text": f"{resolved_name} {value:g} {intent}"} for value in options],
+            }
         if amount is None or amount <= 0:
             _session_save(
                 session_id,

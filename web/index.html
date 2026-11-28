@@ -9,11 +9,12 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <main class="app-shell ledger-home">
     <header class="topbar">
-      <div class="brand">
+      <div class="shop-brand"><span class="book-mark" aria-hidden="true"></span><div class="brand">
         <h1 id="shopTitle">உதார் வாய்ஸ்</h1>
         <div class="live-datetime" id="liveDateTime"></div>
+      </div>
       </div>
       <div class="topbar-actions">
         <div class="lang-switch" role="group" aria-label="Language">
@@ -30,14 +31,22 @@
       </div>
     </header>
 
+    <section id="dailySummaryStrip" class="balance-strip" aria-label="Ledger totals">
+      <div class="outstanding"><span data-i18n="total_pending">Outstanding balance</span><strong id="sumPending">₹0</strong><small id="demoTotalsNote" class="hidden" data-i18n="includes_demo">Includes demo accounts</small></div>
+      <div><span data-i18n="today_credit">Credit given today</span><strong id="sumCredit">₹0</strong></div>
+      <div><span data-i18n="today_paid">Collected today</span><strong id="sumPaid">₹0</strong></div>
+    </section>
+    <div class="ledger-workspace">
+    <div class="entry-column">
     <section class="mic-zone">
+      <h2 data-i18n="new_entry">New entry</h2>
       <button id="micBtn" class="mic-btn" type="button">
         <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         <span id="micLabel">பேச அழுத்துங்கள்</span>
       </button>
 
       <form id="commandForm" class="command-form">
-        <input id="commandInput" type="text" autocomplete="off" />
+        <label class="sr-only" for="commandInput" data-i18n="new_entry">New entry</label><input id="commandInput" type="text" autocomplete="off" />
         <button class="btn-primary" type="submit" id="sendBtn" data-i18n="add_btn">Add</button>
       </form>
 
@@ -47,6 +56,8 @@
       </div>
       <div id="speechNote" class="note"></div>
     </section>
+
+    <section id="resultCard" class="card hidden" aria-live="polite"></section>
 
     <section id="onboardingCard" class="card hidden">
       <div class="section-header">
@@ -67,15 +78,10 @@
       <div id="onbError" class="note" style="color:var(--red-ink)"></div>
     </section>
 
-    <section id="resultCard" class="card hidden"></section>
+
 
     <details id="moreToolsSection" class="card">
-      <summary style="cursor:pointer;font-weight:600" data-i18n="more_tools">More tools</summary>
-      <div id="dailySummaryStrip" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:12px 0;padding:8px 0">
-        <div><div class="cust-meta" data-i18n="today_credit">Today Credit</div><strong id="sumCredit">₹0</strong></div>
-        <div><div class="cust-meta" data-i18n="today_paid">Today Paid</div><strong id="sumPaid" style="color:var(--accent)">₹0</strong></div>
-        <div><div class="cust-meta" data-i18n="total_pending">Total Pending</div><strong id="sumPending">₹0</strong></div>
-      </div>
+      <summary data-i18n="more_tools">More tools</summary>
       <div class="action-row">
         <button id="todaySummaryBtn" type="button" class="btn-primary" data-i18n="today_summary">Today Summary</button>
         <button id="eodBtn" type="button" class="btn-ghost" data-i18n="day_close">Day-Close</button>
@@ -89,7 +95,8 @@
       <div id="restorePreviewBox" class="hidden" style="margin-top:8px"></div>
     </details>
 
-    <section>
+    </div>
+    <section class="accounts-panel">
       <div class="section-header">
         <h2 id="ledgerHeading" data-i18n="ledger_heading">Ledger</h2>
         <span id="retryQueueBadge" class="overdue-days hidden" title="Commit retry queue"></span>
@@ -99,19 +106,21 @@
           <button id="addCustBtn" type="button" class="btn-primary" data-i18n="add_customer">+ Customer</button>
         </div>
       </div>
-      <div class="command-form" style="margin-bottom:8px">
+      <div class="command-form ledger-search">
+        <label for="ledgerSearchInput" class="sr-only" data-i18n="search_placeholder">Search customers</label>
         <input id="ledgerSearchInput" type="search" />
       </div>
-      <div class="filter-tabs" role="tablist">
+      <div class="filter-tabs" role="group" aria-label="Filter customers">
         <button type="button" class="filter-tab active" data-filter="all" data-i18n="tab_all">All</button>
         <button type="button" class="filter-tab" data-filter="overdue" data-i18n="tab_overdue">Overdue</button>
         <button type="button" class="filter-tab" data-filter="due_today" data-i18n="tab_due_today">Due today</button>
         <button type="button" class="filter-tab" data-filter="settled" data-i18n="tab_settled">Settled</button>
       </div>
-      <div id="collectFirstCard" class="card hidden"></div>
       <div id="ledgerList" class="ledger-list"></div>
+      <div id="collectFirstCard" class="card hidden"></div>
     </section>
-  </div>
+    </div>
+  </main>
 
   <!-- Customer Detail & Reminder Sheet -->
   <div id="detailSheet" class="sheet-backdrop hidden">

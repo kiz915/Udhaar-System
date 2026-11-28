@@ -45,7 +45,11 @@ def load_jsonl_dataset(path: Path) -> list[dict[str, str]]:
                 continue
             obj = json.loads(line)
             if obj.get("text") and obj.get("intent") in LABELS:
-                rows.append({"text": str(obj["text"]).strip(), "intent": str(obj["intent"]).strip()})
+                row = {"text": str(obj["text"]).strip(), "intent": str(obj["intent"]).strip()}
+                for key in ("speaker", "template", "split"):
+                    if key in obj:
+                        row[key] = str(obj[key] or "").strip()
+                rows.append(row)
     return rows
 
 
@@ -53,6 +57,21 @@ def stratified_split(
     rows: list[dict[str, str]], seed: int = 42
 ) -> tuple[list[dict[str, str]], list[dict[str, str]], list[dict[str, str]]]:
     """Deterministic 80/10/10 stratified train/val/test split."""
+    if any(any(k in row for k in ("speaker", "template", "split")) for row in rows):
+        partitions = {"train": [], "val": [], "test": []}
+        membership = {}
+        for row in rows:
+            split = row.get("split")
+            if split not in partitions or not row.get("speaker") or not row.get("template"):
+                raise ValueError("Each spoken example requires speaker, template and split (train/val/test)")
+            for key in ("speaker", "template"):
+                group = (key, row[key].casefold())
+                if membership.setdefault(group, split) != split:
+                    raise ValueError(f"{key} {row[key]!r} appears in multiple splits")
+            partitions[split].append(row)
+        if not all(partitions.values()):
+            raise ValueError("Provide examples for all three splits")
+        return partitions["train"], partitions["val"], partitions["test"]
     rng = random.Random(seed)
     by_label: dict[str, list[dict[str, str]]] = {lbl: [] for lbl in LABELS}
     for r in rows:

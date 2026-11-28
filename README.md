@@ -133,3 +133,9 @@ The core demo flow is **speak -> confirm -> save -> remind**. Secondary shop-man
 - **Tamil templates awaiting native review:** All Tamil reminder templates in `app/engine/lexicon/templates.json` are marked as needing review by a native Tamil speaker.
 - **Docker build check:** `docker compose up --build` could not be executed on the local dev machine (`DOCKER_NOT_FOUND`); verified via fresh `git clone` + `pytest` instead.
 - **`/?listen=1` & Contact Picker:** Auto-start falls back to a **"Tap to speak"** button when blocked; Contact Picker (`navigator.contacts`) is only supported on compatible mobile browsers.
+
+### Paired spoken-entry trial
+
+Collect ten natural credit or payment commands from each of five Tamil/Tanglish speakers using fictional customer accounts. For each recording, label the intended transaction before looking at the app output. Use a CSV with columns `speaker,customer,intent,amount,asr_text,corrected_text`. Use `credit` or `payment` for intent. Preserve the recognizer's actual text and the speaker's corrected wording separately.
+
+Run `python -m app.tests.evaluate_spoken_entries trial.csv` from the repository root. It uses a temporary ledger, reports correct first previews, wrong previews and clarifications for each transcript source, and leaves the shop ledger alone. For a later IndicBERT experiment on collected data, include `speaker`, `template` and `split` (`train`, `val` or `test`) in each JSONL record. The trainer checks that neither a speaker nor a phrase template crosses partitions. Untagged synthetic data retains its original stratified baseline split.

@@ -17,3 +17,19 @@ def test_heldout_audio_scoring_excludes_unknown_prompts(tmp_path, monkeypatch):
     assert (score["n_clips"], score["n_speakers"]) == (1, 1)
     assert score["name_acc"] == "1.000"
     assert score["amount_acc"] == "0.000"
+
+
+def test_paired_preview_scoring_and_speaker_splits(client):
+    import pytest
+    from app.tests.evaluate_spoken_entries import score
+    from nlp.train_indicbert import stratified_split
+
+    row = {"speaker": "test", "customer": "Selvi", "intent": "credit", "amount": "50",
+           "asr_text": "Selvi 15 kadan", "corrected_text": "Selvi 50 kadan"}
+    results = score(client, [row])
+    assert results["asr_text"]["wrong"] == results["corrected_text"]["correct"] == 1
+    groups = [{"speaker": s, "template": s, "split": s} for s in ("train", "val", "test")]
+    assert all(len(part) == 1 for part in stratified_split(groups))
+    for key in ("template", "speaker"):
+        with pytest.raises(ValueError, match="multiple splits"):
+            stratified_split([*groups, {**groups[0], key: "val"}])

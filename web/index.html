@@ -60,7 +60,19 @@
       <div class="section-header">
         <h2 id="ledgerHeading">பாக்கி பட்டியல் / Ledger</h2>
         <span id="retryQueueBadge" class="badge-overdue hidden" title="Commit retry queue"></span>
-        <button id="addCustBtn" type="button">+ Customer</button>
+        <div class="action-row">
+          <button id="remindAllBtn" type="button" class="btn-ghost">📲 Remind Overdue</button>
+          <button id="eodBtn" type="button" class="btn-ghost">📤 Day-Close</button>
+          <button id="addCustBtn" type="button">+ Customer</button>
+        </div>
+      </div>
+      <div class="command-form" style="margin-bottom:10px">
+        <input id="ledgerSearchInput" type="search" placeholder="Search customer name or phone..." />
+      </div>
+      <div class="samples" style="margin-bottom:10px">
+        <button type="button" class="sample-chip filter-pill" data-filter="all">All</button>
+        <button type="button" class="sample-chip filter-pill" data-filter="overdue">Overdue 🔴</button>
+        <button type="button" class="sample-chip filter-pill" data-filter="settled">Settled ✅</button>
       </div>
       <div id="ledgerList" class="ledger-list"></div>
     </section>

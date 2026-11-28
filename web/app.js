@@ -5,6 +5,8 @@ const state = {
   mediaRecorder: null,
   audioChunks: [],
   ttsEnabled: true,
+  ledgerFilter: "all",
+  ledgerSearch: "",
   customers: [],
   countdownTimer: null,
   pendingAction: null,
@@ -202,11 +204,18 @@ function speakText(text) {
 }
 
 function renderLedger() {
-  if (!state.customers.length) {
-    els.ledgerList.innerHTML = `<div class="card">No customers yet.</div>`;
+  const q = state.ledgerSearch.trim().toLowerCase();
+  const filtered = state.customers.filter((c) => {
+    if (state.ledgerFilter === "overdue" && !c.overdue) return false;
+    if (state.ledgerFilter === "settled" && c.balance > 0) return false;
+    if (q && !c.name.toLowerCase().includes(q) && !(c.phone || "").includes(q)) return false;
+    return true;
+  });
+  if (!filtered.length) {
+    els.ledgerList.innerHTML = `<div class="card">No matching customers.</div>`;
     return;
   }
-  els.ledgerList.innerHTML = state.customers
+  els.ledgerList.innerHTML = filtered
     .map((c) => {
       const overdueBadge = c.overdue
         ? `<span class="badge-overdue">${state.lang === "ta" ? "தாமதம் / OVERDUE" : "OVERDUE"}</span>`
@@ -495,7 +504,7 @@ function renderQuestionCard(res, rawText) {
         )
         .join("")}
     `;
-  } else if (res.question_type === "high_amount" || res.question_type === "confirm_amount") {
+  } else if (res.question_type === "high_amount" || res.question_type === "confirm_amount" || res.question_type === "credit_limit") {
     buttonsHtml = `
       <button type="button" class="btn-accent" id="confirmAmtBtn">Yes, ₹${formatAmt(res.amount)}</button>
     `;
@@ -642,7 +651,7 @@ async function openCustomerDetail(cid, autoRemind = false) {
     </div>
     <div class="action-row" style="margin-bottom:12px">
       <button type="button" class="btn-accent" id="remindBtn">📲 Remind (WhatsApp)</button>
-      ${detail.balance > 0 ? `<button type="button" class="btn-primary" id="upiQrBtn">📱 Counter UPI QR</button><button type="button" class="btn-accent" id="markPaidBtn">✅ Mark Paid (₹${formatAmt(detail.balance)})</button>` : ""}
+      ${detail.balance > 0 ? `<button type="button" class="btn-primary" id="upiQrBtn">📱 Counter UPI QR</button><button type="button" class="btn-accent" id="markPaidBtn">✅ Mark Paid (₹${formatAmt(detail.balance)})</button><button type="button" class="btn-ghost" id="settleCustBtn">🤝 Waive / Settle</button>` : ""}
     </div>
     <div id="upiQrArea"></div>
     <div id="remindArea"></div>
@@ -721,6 +730,15 @@ async function openCustomerDetail(cid, autoRemind = false) {
       });
       await refreshLedger();
       speakText(state.lang === "ta" ? `${detail.name} முழு பாக்கி செலுத்தப்பட்டது` : `${detail.name} marked paid`);
+      openCustomerDetail(cid);
+    };
+  }
+  const settleBtn = document.getElementById("settleCustBtn");
+  if (settleBtn) {
+    settleBtn.onclick = async () => {
+      await api(`/api/customers/${cid}/settle`, { method: "POST" });
+      await refreshLedger();
+      speakText(state.lang === "ta" ? `${detail.name} கணக்கு முடிக்கப்பட்டது` : `${detail.name} settled`);
       openCustomerDetail(cid);
     };
   }
@@ -861,6 +879,64 @@ function setupSpeech() {
 els.ttsToggleBtn.addEventListener("click", () => {
   state.ttsEnabled = !state.ttsEnabled;
   els.ttsToggleBtn.textContent = state.ttsEnabled ? "🔊" : "🔇";
+});
+
+document.getElementById("ledgerSearchInput")?.addEventListener("input", (e) => {
+  state.ledgerSearch = e.target.value || "";
+  renderLedger();
+});
+
+document.querySelectorAll(".filter-pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    state.ledgerFilter = pill.dataset.filter || "all";
+    renderLedger();
+  });
+});
+
+document.getElementById("eodBtn")?.addEventListener("click", async () => {
+  const rep = await api(`/api/eod-report?lang=${state.lang}`);
+  els.resultCard.classList.remove("hidden");
+  els.resultCard.innerHTML = `
+    <div class="result-ta">இன்றைய கணக்கு / Day-Close Report</div>
+    <pre class="reminder-box" style="white-space:pre-wrap;font-family:inherit">${escapeHtml(rep.text)}</pre>
+    <div class="action-row">
+      <button type="button" class="btn-primary" id="copyEodBtn">📋 Copy Summary</button>
+      <a href="/api/export/csv" download="udhaar_ledger.csv"><button type="button" class="btn-accent">⬇️ Download CSV</button></a>
+      <button type="button" class="btn-ghost" id="closeEodBtn">Close</button>
+    </div>
+  `;
+  document.getElementById("copyEodBtn").onclick = () => navigator.clipboard?.writeText(rep.text);
+  document.getElementById("closeEodBtn").onclick = () => els.resultCard.classList.add("hidden");
+});
+
+document.getElementById("remindAllBtn")?.addEventListener("click", async () => {
+  const overdueList = state.customers.filter((c) => c.overdue && c.balance > 0);
+  if (!overdueList.length) {
+    els.resultCard.classList.remove("hidden");
+    els.resultCard.innerHTML = `<div class="result-en">No overdue customers right now.</div>`;
+    return;
+  }
+  let idx = 0;
+  const showStep = async () => {
+    if (idx >= overdueList.length) {
+      els.resultCard.innerHTML = `<div class="result-ta">அனைத்தும் முடிந்தது</div><div class="result-en">All overdue reminders reviewed.</div>`;
+      return;
+    }
+    const cust = overdueList[idx];
+    const rem = await api(`/api/remind/${cust.id}?lang=${state.lang}`);
+    els.resultCard.classList.remove("hidden");
+    els.resultCard.innerHTML = `
+      <div class="result-ta">Overdue ${idx + 1}/${overdueList.length}: ${escapeHtml(cust.name)} (₹${formatAmt(cust.balance)})</div>
+      <div class="reminder-box">${escapeHtml(rem.message)}</div>
+      <div class="action-row">
+        ${rem.wa_me_url ? `<a href="${rem.wa_me_url}" target="_blank" rel="noopener"><button type="button" class="btn-accent">📲 Open WhatsApp</button></a>` : `<button type="button" class="btn-primary" id="copyQueueRemBtn">Copy Message</button>`}
+        <button type="button" class="btn-ghost" id="nextOverdueBtn">Next →</button>
+      </div>
+    `;
+    document.getElementById("copyQueueRemBtn")?.addEventListener("click", () => navigator.clipboard?.writeText(rem.message));
+    document.getElementById("nextOverdueBtn").onclick = () => { idx += 1; showStep(); };
+  };
+  showStep();
 });
 
 els.langToggleBtn.addEventListener("click", () => {

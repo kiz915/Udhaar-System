@@ -45,6 +45,7 @@ def init_db() -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
                 phone TEXT,
+                credit_limit REAL NOT NULL DEFAULT 5000.0,
                 is_demo INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL
             );
@@ -99,6 +100,11 @@ def init_db() -> None:
         cols = {r[1] for r in conn.execute("PRAGMA table_info(aliases)").fetchall()}
         if "source_heard" not in cols:
             conn.execute("ALTER TABLE aliases ADD COLUMN source_heard TEXT")
+
+        # Safe migration: add credit_limit column on customers
+        cust_cols = {r[1] for r in conn.execute("PRAGMA table_info(customers)").fetchall()}
+        if "credit_limit" not in cust_cols:
+            conn.execute("ALTER TABLE customers ADD COLUMN credit_limit REAL NOT NULL DEFAULT 5000.0")
 
         # Safe migration: add idempotency_key column + unique partial index on transactions
         tx_cols = {r[1] for r in conn.execute("PRAGMA table_info(transactions)").fetchall()}
@@ -203,6 +209,7 @@ def get_ledger() -> list[dict[str, Any]]:
                 c.id,
                 c.name,
                 c.phone,
+                COALESCE(c.credit_limit, 5000.0) AS credit_limit,
                 c.is_demo,
                 c.created_at,
                 {_compute_balance_expr()} AS balance,
@@ -232,6 +239,7 @@ def get_ledger() -> list[dict[str, Any]]:
                 "id": r["id"],
                 "name": r["name"],
                 "phone": r["phone"],
+                "credit_limit": float(r["credit_limit"]),
                 "is_demo": bool(r["is_demo"]),
                 "balance": balance,
                 "overdue": overdue,
@@ -272,7 +280,7 @@ def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
     """Return customer metadata, balance, aliases, and transaction history."""
     with get_conn() as conn:
         cust = conn.execute(
-            "SELECT id, name, phone, is_demo, created_at FROM customers WHERE id = ?",
+            "SELECT id, name, phone, COALESCE(credit_limit, 5000.0) AS credit_limit, is_demo, created_at FROM customers WHERE id = ?",
             (customer_id,),
         ).fetchone()
         if not cust:
@@ -314,6 +322,7 @@ def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
         "id": cust["id"],
         "name": cust["name"],
         "phone": cust["phone"],
+        "credit_limit": float(cust["credit_limit"]),
         "is_demo": bool(cust["is_demo"]),
         "balance": round(balance, 2),
         "aliases": [a["alias"] for a in alias_rows],
@@ -321,21 +330,27 @@ def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
     }
 
 
-def add_customer(name: str, phone: str | None = None, is_demo: bool = False) -> dict[str, Any]:
+def add_customer(
+    name: str,
+    phone: str | None = None,
+    is_demo: bool = False,
+    credit_limit: float = 5000.0,
+) -> dict[str, Any]:
     """Create a new customer and return its record."""
     clean_name = name.strip()
     clean_phone = phone.strip() if phone and phone.strip() else None
     now = datetime.now(timezone.utc).isoformat()
     with get_conn() as conn:
         cur = conn.execute(
-            "INSERT INTO customers (name, phone, is_demo, created_at) VALUES (?, ?, ?, ?)",
-            (clean_name, clean_phone, 1 if is_demo else 0, now),
+            "INSERT INTO customers (name, phone, credit_limit, is_demo, created_at) VALUES (?, ?, ?, ?, ?)",
+            (clean_name, clean_phone, float(credit_limit), 1 if is_demo else 0, now),
         )
         cid = cur.lastrowid
     return {
         "id": cid,
         "name": clean_name,
         "phone": clean_phone,
+        "credit_limit": float(credit_limit),
         "is_demo": is_demo,
         "balance": 0.0,
     }

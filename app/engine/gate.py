@@ -330,6 +330,28 @@ def evaluate_utterance(
                 "caption_en": q_text,
                 "session_id": session_id,
             }
+        if intent == "credit" and customer_id is not None:
+            detail = db.get_customer_detail(customer_id)
+            if detail and (detail["balance"] + amount) > detail.get("credit_limit", 5000.0):
+                projected = round(detail["balance"] + amount, 2)
+                limit_val = detail.get("credit_limit", 5000.0)
+                q_text = f"Credit limit alert: {resolved_name} balance will reach Rs {int(projected) if float(projected).is_integer() else projected} (limit Rs {int(limit_val)}). Confirm?"
+                return {
+                    "intent": intent,
+                    "customer_id": customer_id,
+                    "name": resolved_name,
+                    "spoken_name": spoken_name,
+                    "amount": amount,
+                    "confidence": round(min(intent_conf, amount_conf, match_score), 2),
+                    "needs_question": True,
+                    "question_type": "credit_limit",
+                    "question": q_text,
+                    "candidates": candidates,
+                    "secondary_intent": secondary_intent,
+                    "caption_ta": f"கடன் வரம்பு எச்சரிக்கை: {resolved_name} மொத்த பாக்கி ₹{int(projected) if float(projected).is_integer() else projected} (வரம்பு ₹{int(limit_val)})",
+                    "caption_en": q_text,
+                    "session_id": session_id,
+                }
 
     # 5. Two intents in one sentence -> handle first, ask about second
     overall_conf = round(

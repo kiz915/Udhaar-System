@@ -65,3 +65,27 @@ def test_nbest_alternatives_reranking(client: TestClient) -> None:
     assert data["amount"] == 150.0
     assert data["intent"] == "credit"
     assert data["needs_question"] is False
+
+
+def test_credit_limit_guard_eod_csv_and_settle(client: TestClient) -> None:
+    """Verify credit limit alert, EOD report, CSV export, and 1-tap settle."""
+    cust = client.post("/api/customers", json={"name": "LimitTest", "credit_limit": 1000}).json()
+    client.post("/api/commit", json={"customer_id": cust["id"], "type": "credit", "amount": 800})
+
+    # Adding 400 pushes balance to 1200 > 1000 limit -> triggers credit_limit gate
+    gated = client.post("/api/ingest", json={"text": "LimitTest 400 kadan", "lang": "en"}).json()
+    assert gated["needs_question"] is True
+    assert gated["question_type"] == "credit_limit"
+
+    # 1-tap settle zeroes balance
+    settled = client.post(f"/api/customers/{cust['id']}/settle").json()
+    assert settled["status"] == "settled"
+    assert settled["new_balance"] == 0.0
+
+    # CSV export & EOD report
+    csv_res = client.get("/api/export/csv")
+    assert csv_res.status_code == 200
+    assert "LimitTest" in csv_res.text
+
+    eod_res = client.get("/api/eod-report?lang=en").json()
+    assert "Daily Closing Report" in eod_res["text"]

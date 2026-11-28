@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 import re
 from contextlib import asynccontextmanager
@@ -12,7 +13,7 @@ from typing import Literal
 from urllib.parse import quote
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -39,6 +40,7 @@ app = FastAPI(title="Udhaar Voice", version="0.2.0", lifespan=lifespan)
 class CustomerCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     phone: str | None = None
+    credit_limit: float = Field(default=5000.0, gt=0)
 
 
 class CommitRequest(BaseModel):
@@ -201,7 +203,68 @@ def api_customer_detail(customer_id: int) -> dict[str, object]:
 @app.post("/api/customers", status_code=201)
 def api_create_customer(payload: CustomerCreate) -> dict[str, object]:
     """Add a new customer."""
-    return db.add_customer(payload.name, payload.phone, is_demo=False)
+    return db.add_customer(payload.name, payload.phone, is_demo=False, credit_limit=payload.credit_limit)
+
+
+@app.post("/api/customers/{customer_id}/settle")
+def api_settle_customer(customer_id: int) -> dict[str, object]:
+    """Settle / waive remaining balance to 0 as a round-off settlement payment."""
+    detail = db.get_customer_detail(customer_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    bal = float(detail["balance"])
+    if bal <= 0:
+        return {"status": "already_settled", "customer_id": customer_id, "new_balance": bal}
+    result = db.commit_transaction(
+        customer_id=customer_id,
+        tx_type="payment",
+        amount=bal,
+        raw_text="[Round-off / Settlement]",
+    )
+    return {"status": "settled", **(result or {})}
+
+
+@app.get("/api/export/csv")
+def api_export_csv() -> Response:
+    """Download full customer ledger as CSV."""
+    rows = db.get_ledger()
+    buf = io.StringIO()
+    writer = csv.DictWriter(
+        buf,
+        fieldnames=["id", "name", "phone", "balance", "overdue", "credit_limit", "last_activity"],
+    )
+    writer.writeheader()
+    for r in rows:
+        writer.writerow({k: r.get(k, "") for k in writer.fieldnames})
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="udhaar_ledger.csv"'},
+    )
+
+
+@app.get("/api/eod-report")
+def api_eod_report(lang: Literal["ta", "en"] = Query(default="ta")) -> dict[str, object]:
+    """Generate a copyable End-of-Day shop closing summary."""
+    settings = db.get_settings()
+    summary = db.get_daily_summary()
+    if lang == "ta":
+        text = (
+            f"{settings['shop_name']} — இன்றைய கணக்கு\n"
+            f"இன்றைய கடன்: ₹{int(summary['today_credit'])}\n"
+            f"இன்றைய வரவு: ₹{int(summary['today_payment'])}\n"
+            f"மொத்த பாக்கி: ₹{int(summary['total_pending'])}\n"
+            f"தாமதம்: {summary['overdue_count']} வாடிக்கையாளர்கள்"
+        )
+    else:
+        text = (
+            f"{settings['shop_name']} — Daily Closing Report\n"
+            f"Today's Credit: Rs {int(summary['today_credit'])}\n"
+            f"Today's Collected: Rs {int(summary['today_payment'])}\n"
+            f"Total Pending: Rs {int(summary['total_pending'])}\n"
+            f"Overdue Customers: {summary['overdue_count']}"
+        )
+    return {"summary": summary, "text": text}
 
 
 @app.post("/api/commit")

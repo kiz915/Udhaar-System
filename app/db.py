@@ -435,6 +435,33 @@ def add_customer(
     }
 
 
+def has_recent_duplicate(
+    customer_id: int,
+    tx_type: str,
+    amount: float,
+    window_seconds: int = 120,
+) -> bool:
+    """Return True if an identical non-undone transaction was saved within window_seconds."""
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            SELECT created_at FROM transactions
+            WHERE customer_id = ? AND type = ? AND ABS(amount - ?) < 0.005 AND is_undone = 0
+            ORDER BY id DESC LIMIT 1
+            """,
+            (customer_id, tx_type, float(amount)),
+        ).fetchone()
+        if not row:
+            return False
+        try:
+            created = datetime.fromisoformat(row["created_at"])
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - created).total_seconds() <= window_seconds
+        except ValueError:
+            return False
+
+
 def commit_transaction(
     customer_id: int,
     tx_type: str,

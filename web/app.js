@@ -671,6 +671,10 @@ function renderQuestionCard(res, rawText) {
         )
         .join("")}
     `;
+  } else if (res.question_type === "duplicate_entry") {
+    buttonsHtml = `
+      <button type="button" class="btn-accent" id="confirmAmtBtn">Save again</button>
+    `;
   } else if (res.question_type === "credit_limit") {
     buttonsHtml = `
       <button type="button" class="btn-accent" id="confirmAmtBtn">Allow</button>
@@ -705,7 +709,7 @@ function renderQuestionCard(res, rawText) {
     <div class="result-en">${escapeHtml(res.caption_en)}</div>
       <div class="action-row">
       ${buttonsHtml}
-      <button type="button" class="btn-ghost" id="dismissQBtn">${res.question_type === "credit_limit" ? "Cancel" : "Dismiss"}</button>
+      <button type="button" class="btn-ghost" id="dismissQBtn">${res.question_type === "credit_limit" || res.question_type === "duplicate_entry" ? "Cancel" : "Dismiss"}</button>
     </div>
   `;
 

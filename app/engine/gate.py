@@ -427,6 +427,34 @@ def evaluate_utterance(
                     "session_id": session_id,
                 }
 
+        if (
+            customer_id is not None
+            and settings.get("feature_duplicate_guard", True)
+            and db.has_recent_duplicate(
+                customer_id,
+                intent,
+                amount,
+                int(settings.get("duplicate_window_sec", 120)),
+            )
+        ):
+            q_text = "Same entry saved just now. Save again?"
+            return {
+                "intent": intent,
+                "customer_id": customer_id,
+                "name": resolved_name,
+                "spoken_name": spoken_name,
+                "amount": amount,
+                "confidence": round(min(intent_conf, amount_conf, match_score), 2),
+                "needs_question": True,
+                "question_type": "duplicate_entry",
+                "question": q_text,
+                "candidates": candidates,
+                "secondary_intent": secondary_intent,
+                "caption_ta": "இதே பதிவு சற்று முன் சேமிக்கப்பட்டது. மீண்டும் சேமிக்கவா?",
+                "caption_en": q_text,
+                "session_id": session_id,
+            }
+
     # 5. Two intents in one sentence -> handle first, ask about second
     overall_conf = round(
         min(intent_conf, amount_conf if intent in ("credit", "payment") else 1.0, match_score or 1.0),

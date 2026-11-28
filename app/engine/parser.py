@@ -146,9 +146,9 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
 
 
 def detect_intents(text: str) -> list[str]:
-    """Detect all matching intents in order of appearance."""
+    """Detect all matching intents in order of appearance (longest phrase wins at same index)."""
     lowered = normalize_text(text).lower()
-    hits: list[tuple[int, str]] = []
+    hits: list[tuple[int, int, str]] = []
 
     for intent, phrases in KEYWORDS_DATA["intents"].items():
         # Sort longest phrase first so multi-word phrases win over single words
@@ -161,12 +161,12 @@ def detect_intents(text: str) -> list[str]:
                 m = re.search(rf"\b{re.escape(p_low)}\b", lowered)
                 idx = m.start() if m else -1
             if idx != -1:
-                hits.append((idx, intent))
+                hits.append((idx, -len(p_low), intent))
                 break
 
-    hits.sort(key=lambda item: item[0])
+    hits.sort(key=lambda item: (item[0], item[1]))
     ordered: list[str] = []
-    for _, intent in hits:
+    for _, _, intent in hits:
         if intent not in ordered:
             ordered.append(intent)
     return ordered

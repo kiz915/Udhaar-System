@@ -77,8 +77,11 @@ def test_unseen_natural_utterances_generalization() -> None:
         ("கார்த்திக் கடன் அடைச்சிட்டார் 500", "payment"),
     ]
     correct = 0
+    misses = []
     for text, exp in unseen:
         pred = parser.parse_utterance(text)["intent"]
         if pred == exp:
             correct += 1
-    assert correct >= 7, f"Expected >=7/8 unseen natural utterances right, got {correct}/8"
+        else:
+            misses.append((text, exp, pred))
+    assert correct >= 7, f"Expected >=7/8 unseen natural utterances right, got {correct}/8. Misses: {misses}"

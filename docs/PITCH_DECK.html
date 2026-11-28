@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Udhaar Voice — Hackathon Pitch Deck</title>
+  <style>
+    @page { size: A4 landscape; margin: 18mm; }
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; line-height: 1.5; margin: 0; }
+    .slide { page-break-after: always; padding: 12px 0; }
+    .slide:last-child { page-break-after: auto; }
+    h1 { font-size: 26px; margin: 0 0 6px; color: #0f172a; border-bottom: 3px solid #16a34a; padding-bottom: 6px; }
+    h2 { font-size: 20px; margin: 0 0 12px; color: #15803d; }
+    ul, ol { margin: 8px 0 12px 22px; }
+    li { margin-bottom: 6px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+    th { background: #f1f5f9; }
+    code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+    .tag { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <span class="tag">Scaler × Wispr Flow Hackathon</span>
+    <h1>Udhaar Voice (உதார் வாய்ஸ்)</h1>
+    <h2>Slide 1 — Problem &amp; Target Users</h2>
+    <ul>
+      <li><strong>Who:</strong> Neighbourhood <em>kirana</em> and provision shopkeepers in Tamil Nadu managing daily customer credit (<em>udhaar / kadan</em>) in paper notebooks or scattered WhatsApp chats.</li>
+      <li><strong>Pain:</strong> At a busy counter, typing names and amounts on a phone is too slow; missed entries mean lost revenue, and awkward follow-ups delay collections.</li>
+      <li><strong>Solution:</strong> Speak naturally in Tamil, Tanglish, or English → verify in 1 glance → save safely → send tiered WhatsApp reminders.</li>
+      <li><strong>Zero-key default:</strong> <code>docker compose up --build</code> starts FastAPI + SQLite + PWA with no <code>.env</code> and no paid API keys.</li>
+    </ul>
+  </div>
+
+  <div class="slide">
+    <h2>Slide 2 — Voice Input &amp; Zero-Friction Counter UX</h2>
+    <ul>
+      <li><strong>Three voice/text paths:</strong> Browser Web Speech API (<code>ta-IN</code> / <code>en-IN</code>), <strong>Wispr Flow</strong> dictation command bar, and browser-independent <code>MediaRecorder</code> audio upload → <code>ffmpeg</code> → optional <code>faster-whisper</code> (<code>asr</code> profile).</li>
+      <li><strong>Bilingual confirmation:</strong> Large Tamil primary card + English caption, 3-second auto-save countdown, instant <strong>Undo</strong>, and <code>Saved in X.X s</code> timing.</li>
+      <li><strong>Resilient writes:</strong> IndexedDB <strong>commit retry queue</strong> (<code>N pending</code> badge) + <code>idempotency_key</code> duplicate protection on <code>POST /api/commit</code>.</li>
+      <li><strong>Tiered WhatsApp reminders:</strong> <code>GET /api/remind/{id}</code> builds a prefilled <code>wa.me</code> link (1–7d polite, 8–14d gentle, &gt;14d direct; owner sends manually, no paid WhatsApp API required).</li>
+    </ul>
+  </div>
+
+  <div class="slide">
+    <h2>Slide 3 — NLP &amp; Financial Safety Architecture</h2>
+    <ol>
+      <li><strong>Morphological Normalizer (<code>aliases.py</code>):</strong> Strips fused Tamil sandhi suffixes (<code>முருகனுக்கு</code> → <code>முருகன்</code>, <code>கார்த்திக்கிட்ட</code> → <code>கார்த்திக்</code>) + <code>confusions.json</code> + fuzzy alias matching.</li>
+      <li><strong>ML-First Intent Pipeline (<code>parser.py</code>):</strong>
+        <ul>
+          <li>Primary (when fine-tuned weights exist): <code>ai4bharat/IndicBERTv2-MLM-only</code> (6 intents: <code>CREDIT</code>, <code>PAYMENT</code>, <code>BALANCE_QUERY</code>, <code>REMINDER</code>, <code>CUSTOMER_QUERY</code>, <code>OTHER</code>) via <code>indicbert.py</code>.</li>
+          <li>Primary CPU fallback: Zero-dependency char 3–5 gram + word 1–2 gram classifier (<code>nlp_classifier.py</code>) with <strong>live owner intent-correction learning</strong> and <em>Forget this</em> support.</li>
+          <li>Optional LLM repair (<code>llm_repair.py</code>): Provider-agnostic, called only below <code>0.65</code> confidence; strictly rejects invented amounts.</li>
+        </ul>
+      </li>
+      <li><strong>Zero-Guess Safety Gate (<code>gate.py</code>):</strong> Never saves ambiguous names (<em>"Which Murugan?"</em>), unknown customers, missing amounts, or entries <code>&gt; ₹2000</code>. Supports 2-turn dialogue (<code>X-Session-Id</code>, <code>60s</code> TTL).</li>
+    </ol>
+  </div>
+
+  <div class="slide">
+    <h2>Slide 4 — Measured Engineering Evidence &amp; Honest Limits</h2>
+    <ul>
+      <li><strong>Automated Test Suite:</strong> <strong>48/48 pytest tests passing</strong> in <code>1.75s</code> (unit, API, safety gate, idempotency, mocked IndicBERT, mocked LLM repair, live intent correction).</li>
+    </ul>
+    <table>
+      <thead>
+        <tr><th>Config</th><th>Set</th><th>N</th><th>Intent Acc</th><th>Name Acc</th><th>Amount Acc</th><th>Avg Latency</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>rules</code></td><td><code>sentences</code></td><td>35</td><td>1.0</td><td>1.0</td><td>1.0</td><td>0.231 ms</td></tr>
+        <tr><td><code>rules+nlp</code></td><td><code>sentences</code></td><td>35</td><td>1.0</td><td>1.0</td><td>1.0</td><td>0.247 ms</td></tr>
+        <tr><td><code>rules+nlp+llm</code></td><td><code>sentences</code></td><td>not run</td><td>not run</td><td>not run</td><td>not run</td><td>not run</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>Honest Limits:</strong> <code>heldout.csv</code> (<code>0</code> rows) and <code>docs/asr_bakeoff.csv</code> (<code>not run</code>) await live speaker recordings; <code>IndicBERTv2</code> fine-tuning script + Colab notebook are ready and not yet run locally; Tamil reminder templates are marked for native speaker review.</li>
+    </ul>
+  </div>
+
+  <div class="slide">
+    <h2>Slide 5 — Market, Go-To-Market &amp; Roadmap</h2>
+    <ul>
+      <li><strong>Market (Assumptions):</strong> ~12M+ kirana/micro-retail stores in India; ~1M+ in Tamil Nadu. A ₹99/month Pro tier (cloud backup + multi-staff sync) at 1% TN penetration = ~₹1 Cr ARR potential.</li>
+      <li><strong>Go-To-Market:</strong> Pilot with 10 local provision shops in Chennai/Coimbatore using <code>/bench</code> → capture real shop-noise Tamil/Tanglish audio → fine-tune <code>IndicBERTv2</code> and expand <code>confusions.json</code>.</li>
+      <li><strong>Built vs. Next:</strong>
+        <ul>
+          <li><strong>Built:</strong> Full FastAPI + SQLite + PWA stack, ML-first parser, safety gate, 2-turn dialogue, commit retry queue, idempotent commits, tiered <code>wa.me</code> reminders, optional <code>asr</code> / <code>bot</code> / <code>nlp</code> Docker profiles.</li>
+          <li><strong>Next:</strong> Record 20+ human held-out &amp; <code>/bench</code> samples, run Colab IndicBERT training, native Tamil speaker review of <code>templates.json</code>.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</body>
+</html>

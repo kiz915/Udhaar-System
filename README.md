@@ -7,18 +7,20 @@ A Tamil-first voice ledger for neighbourhood shopkeepers: capture credit, record
 ```mermaid
 flowchart LR
     S[1. ASR: Browser Web Speech / Wispr Flow / Optional faster-whisper] --> N[2. Normalizer: Tamil Sandhi + confusions.json]
-    N --> R[3. Rule Parser: keywords.json + numbers_ta.json]
-    R -->|No keyword match| C[4. CPU N-Gram NLP Classifier + Live Owner Corrections]
-    C -->|Low confidence| L[5. Optional LLM Repair: strict JSON + amount check]
-    R --> G[6. Zero-Guess Safety Gate + 60s 2-Turn Dialogue]
-    C --> G
+    N --> IB[3. Primary ML: Fine-tuned IndicBERT v2 - nlp profile]
+    IB -->|Not loaded / fallback| C[3b. CPU N-Gram ML + Live Owner Corrections]
+    C -->|Rule match / single-token| R[4. Rule Parser: keywords.json + numbers_ta.json + promises.json]
+    IB -->|Low confidence| L[5. Optional LLM Repair: strict JSON + amount check]
+    C -->|Low confidence| L
+    IB --> G[6. Zero-Guess Safety Gate + 60s 2-Turn Dialogue]
+    R --> G
     L --> G
-    G -->|Ambiguous / >2000| Q[Tap-to-Confirm Question Card]
+    G -->|Ambiguous / >2000 / Dup| Q[Tap-to-Confirm Question Card]
     G -->|Clear| CM[3s Countdown + Undo -> POST /api/commit]
     CM -->|Network error| RQ[IndexedDB Commit Retry Queue]
     Q --> AL[aliases.py + intent_corrections]
     CM --> DB[(SQLite: udhaar_data volume)]
-    DB --> RM[GET /api/remind -> tiered wa.me link]
+    DB --> RM[GET /api/remind & /api/receipt -> wa.me link]
 ```
 
 1. **ASR:** Browser Web Speech API (`ta-IN` / `en-IN`), Wispr Flow dictation bar, sample chips, or optional `asr` profile (`faster-whisper`).

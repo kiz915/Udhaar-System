@@ -18,6 +18,15 @@ from typing import Any
 LEXICON_DIR = Path(__file__).resolve().parent / "lexicon"
 TRAIN_PATH = LEXICON_DIR / "training_utterances.json"
 KEYWORDS_PATH = LEXICON_DIR / "keywords.json"
+JSONL_DATASET_PATH = Path(__file__).resolve().parent.parent.parent / "nlp" / "dataset_udhaar.jsonl"
+
+_JSONL_TO_INTENT = {
+    "CREDIT": "credit",
+    "PAYMENT": "payment",
+    "BALANCE_QUERY": "query",
+    "CUSTOMER_QUERY": "query",
+    "REMINDER": "remind",
+}
 
 
 def _mask_entities(text: str) -> str:
@@ -149,6 +158,20 @@ def _build_training_samples(corrections: list[dict[str, Any]] | None = None) -> 
         for intent, phrases in kw.get("intents", {}).items():
             for p in phrases:
                 samples.append((p, intent))
+    if JSONL_DATASET_PATH.exists():
+        with JSONL_DATASET_PATH.open(encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    obj = json.loads(line)
+                    mapped = _JSONL_TO_INTENT.get(str(obj.get("intent", "")).strip())
+                    text = str(obj.get("text", "")).strip()
+                    if mapped and text:
+                        samples.append((text, mapped))
+                except Exception:
+                    continue
     if corrections:
         for c in corrections:
             utt = (c.get("utterance") or "").strip()

@@ -244,6 +244,30 @@ def get_ledger() -> list[dict[str, Any]]:
     return items
 
 
+def get_daily_summary() -> dict[str, Any]:
+    """Compute today's credit/payment totals and overall shop pending summary."""
+    today_prefix = datetime.now(timezone.utc).date().isoformat()
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            SELECT
+                COALESCE(SUM(CASE WHEN is_undone = 0 AND type = 'credit' AND created_at LIKE ? THEN amount ELSE 0 END), 0) AS today_credit,
+                COALESCE(SUM(CASE WHEN is_undone = 0 AND type = 'payment' AND created_at LIKE ? THEN amount ELSE 0 END), 0) AS today_payment
+            FROM transactions
+            """,
+            (f"{today_prefix}%", f"{today_prefix}%"),
+        ).fetchone()
+    ledger = get_ledger()
+    total_pending = sum(max(0.0, c["balance"]) for c in ledger)
+    overdue_count = sum(1 for c in ledger if c["overdue"])
+    return {
+        "today_credit": round(float(row["today_credit"]), 2),
+        "today_payment": round(float(row["today_payment"]), 2),
+        "total_pending": round(float(total_pending), 2),
+        "overdue_count": overdue_count,
+    }
+
+
 def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
     """Return customer metadata, balance, aliases, and transaction history."""
     with get_conn() as conn:

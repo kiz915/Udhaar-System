@@ -4,6 +4,7 @@ const state = {
   asrEngine: "browser",
   mediaRecorder: null,
   audioChunks: [],
+  ttsEnabled: true,
   customers: [],
   countdownTimer: null,
   pendingAction: null,
@@ -16,6 +17,7 @@ const state = {
 
 const els = {
   shopTitle: document.getElementById("shopTitle"),
+  ttsToggleBtn: document.getElementById("ttsToggleBtn"),
   langToggleBtn: document.getElementById("langToggleBtn"),
   settingsBtn: document.getElementById("settingsBtn"),
   micBtn: document.getElementById("micBtn"),
@@ -169,7 +171,28 @@ async function loadInitial() {
 async function refreshLedger() {
   const data = await api("/api/ledger");
   state.customers = data.customers || [];
+  if (data.summary) {
+    const sc = document.getElementById("sumCredit");
+    const sp = document.getElementById("sumPaid");
+    const st = document.getElementById("sumPending");
+    if (sc) sc.textContent = `₹${formatAmt(data.summary.today_credit || 0)}`;
+    if (sp) sp.textContent = `₹${formatAmt(data.summary.today_payment || 0)}`;
+    if (st) st.textContent = `₹${formatAmt(data.summary.total_pending || 0)}`;
+  }
   renderLedger();
+}
+
+function speakText(text) {
+  if (!state.ttsEnabled || !("speechSynthesis" in window) || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = state.lang === "ta" ? "ta-IN" : "en-IN";
+    u.rate = 1.05;
+    window.speechSynthesis.speak(u);
+  } catch {
+    // Ignore TTS errors on unsupported browsers
+  }
 }
 
 function renderLedger() {
@@ -221,6 +244,19 @@ function clearCountdown() {
 
 async function submitText(text) {
   clearCountdown();
+  const segments = text.split(/[\r\n;]+|,(?!\d)/).map((s) => s.trim()).filter(Boolean);
+  if (segments.length >= 2) {
+    const batch = await api("/api/ingest/batch", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Session-Id": state.sessionId,
+      },
+      body: JSON.stringify({ text, lang: state.lang }),
+    });
+    renderBatchCard(batch.items || []);
+    return;
+  }
   const payload = await api("/api/ingest", {
     method: "POST",
     headers: {
@@ -230,6 +266,52 @@ async function submitText(text) {
     body: JSON.stringify({ text, lang: state.lang }),
   });
   handleIngestResult(payload, text);
+}
+
+function renderBatchCard(items) {
+  els.resultCard.classList.remove("hidden");
+  const clearItems = items.filter((it) => !it.needs_question && (it.intent === "credit" || it.intent === "payment") && it.customer_id);
+  els.resultCard.innerHTML = `
+    <div class="result-ta">தொகுப்பு பதிவு (${items.length} items)</div>
+    <div class="result-en">Wispr Flow Batch Dictation — ${clearItems.length} ready to save</div>
+    <div style="margin:10px 0">
+      ${items.map((it) => `
+        <div class="tx-item">
+          <div>
+            <strong>${escapeHtml(it.name || it.raw_text)}</strong> — ₹${formatAmt(it.amount || 0)} (${escapeHtml(it.intent || "?")})
+            <div class="cust-meta">${it.needs_question ? escapeHtml(it.question || "Needs review") : "Ready"}</div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    <div class="action-row">
+      ${clearItems.length ? `<button type="button" class="btn-accent" id="commitBatchBtn">Save All Clear (${clearItems.length})</button>` : ""}
+      <button type="button" class="btn-ghost" id="dismissBatchBtn">Dismiss</button>
+    </div>
+  `;
+  document.getElementById("dismissBatchBtn").onclick = () => els.resultCard.classList.add("hidden");
+  const commitBtn = document.getElementById("commitBatchBtn");
+  if (commitBtn) {
+    commitBtn.onclick = async () => {
+      for (const it of clearItems) {
+        await api("/api/commit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer_id: it.customer_id,
+            type: it.intent,
+            amount: it.amount,
+            raw_text: it.raw_text || "",
+            heard_name: it.spoken_name || null,
+            idempotency_key: (crypto?.randomUUID ? crypto.randomUUID() : `batch-${Date.now()}-${Math.random()}`),
+          }),
+        });
+      }
+      await refreshLedger();
+      speakText(state.lang === "ta" ? `${clearItems.length} பதிவுகள் சேமிக்கப்பட்டது` : `Saved ${clearItems.length} entries`);
+      els.resultCard.innerHTML = `<div class="result-ta">சேமிக்கப்பட்டது (${clearItems.length})</div><div class="result-en">Batch committed.</div>`;
+    };
+  }
 }
 
 function handleIngestResult(res, rawText) {
@@ -318,6 +400,7 @@ function startAutoSaveCountdown(res, rawText) {
       ? ((performance.now() - state.interactionStartMs) / 1000).toFixed(1)
       : "0.0";
     await refreshLedger();
+    speakText(state.lang === "ta" ? `${saved.name} புதிய பாக்கி ${formatAmt(saved.new_balance)} ரூபாய்` : `Saved. ${saved.name} balance ${formatAmt(saved.new_balance)} rupees`);
     els.resultCard.innerHTML = `
       <div class="result-ta">சேமிக்கப்பட்டது — புதிய பாக்கி ₹${formatAmt(saved.new_balance)}</div>
       <div class="result-en">Saved in ${elapsedSec} s — ${escapeHtml(saved.name)} new balance: ₹${formatAmt(saved.new_balance)}</div>
@@ -549,7 +632,9 @@ async function openCustomerDetail(cid, autoRemind = false) {
     </div>
     <div class="action-row" style="margin-bottom:12px">
       <button type="button" class="btn-accent" id="remindBtn">📲 Remind (WhatsApp)</button>
+      ${detail.balance > 0 ? `<button type="button" class="btn-primary" id="upiQrBtn">📱 Counter UPI QR</button><button type="button" class="btn-accent" id="markPaidBtn">✅ Mark Paid (₹${formatAmt(detail.balance)})</button>` : ""}
     </div>
+    <div id="upiQrArea"></div>
     <div id="remindArea"></div>
     <h3>History</h3>
     ${txHtml}
@@ -596,6 +681,39 @@ async function openCustomerDetail(cid, autoRemind = false) {
   };
 
   document.getElementById("remindBtn").onclick = loadReminder;
+  const upiQrBtn = document.getElementById("upiQrBtn");
+  if (upiQrBtn) {
+    upiQrBtn.onclick = async () => {
+      const s = state.settings || await api("/api/settings");
+      const upiUri = `upi://pay?pa=${encodeURIComponent(s.upi_id)}&pn=${encodeURIComponent(s.shop_name)}&am=${encodeURIComponent(detail.balance)}&cu=INR`;
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+      document.getElementById("upiQrArea").innerHTML = `
+        <div class="card" style="text-align:center;margin-bottom:12px">
+          <img src="${qrSrc}" alt="UPI QR" width="180" height="180" style="border-radius:8px;background:#fff;padding:6px" />
+          <div class="cust-meta" style="margin-top:6px;word-break:break-all">${escapeHtml(upiUri)}</div>
+        </div>
+      `;
+    };
+  }
+  const markPaidBtn = document.getElementById("markPaidBtn");
+  if (markPaidBtn) {
+    markPaidBtn.onclick = async () => {
+      await api("/api/commit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_id: cid,
+          type: "payment",
+          amount: detail.balance,
+          raw_text: "[Counter Mark Paid]",
+          idempotency_key: (crypto?.randomUUID ? crypto.randomUUID() : `paid-${Date.now()}`),
+        }),
+      });
+      await refreshLedger();
+      speakText(state.lang === "ta" ? `${detail.name} முழு பாக்கி செலுத்தப்பட்டது` : `${detail.name} marked paid`);
+      openCustomerDetail(cid);
+    };
+  }
   if (autoRemind) loadReminder();
 }
 
@@ -722,6 +840,11 @@ function setupSpeech() {
     }
   }
 }
+
+els.ttsToggleBtn.addEventListener("click", () => {
+  state.ttsEnabled = !state.ttsEnabled;
+  els.ttsToggleBtn.textContent = state.ttsEnabled ? "🔊" : "🔇";
+});
 
 els.langToggleBtn.addEventListener("click", () => {
   state.lang = state.lang === "ta" ? "en" : "ta";

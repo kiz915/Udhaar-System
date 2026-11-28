@@ -83,6 +83,11 @@ class NLPPredictRequest(BaseModel):
     transcript: str = Field(..., min_length=1, max_length=500)
 
 
+class BatchIngestRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=2000)
+    lang: str = Field(default="ta")
+
+
 @app.get("/health")
 @app.get("/healthz")
 def health() -> dict[str, str]:
@@ -148,10 +153,22 @@ async def api_ingest(
     return gate.evaluate_utterance(text=text, lang=active_lang, session_id=request.headers.get("x-session-id"))
 
 
+@app.post("/api/ingest/batch")
+def api_ingest_batch(payload: BatchIngestRequest, request: Request) -> dict[str, object]:
+    """Parse multi-line or comma/semicolon-separated Wispr Flow dictation into multiple items."""
+    parts = [p.strip() for p in re.split(r"[\r\n;]+|,(?!\d)", payload.text) if p.strip()]
+    sid = request.headers.get("x-session-id")
+    items = []
+    for part in parts:
+        res = gate.evaluate_utterance(text=part, lang=payload.lang, session_id=sid)
+        items.append({"raw_text": part, **res})
+    return {"items": items}
+
+
 @app.get("/api/ledger")
 def api_ledger() -> dict[str, object]:
-    """Return customers with balances, overdue flags, and last activity."""
-    return {"customers": db.get_ledger()}
+    """Return customers with balances, overdue flags, last activity, and daily summary."""
+    return {"customers": db.get_ledger(), "summary": db.get_daily_summary()}
 
 
 @app.get("/api/customers/{customer_id}")

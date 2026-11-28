@@ -46,17 +46,39 @@ def normalize_text(text: str) -> str:
     return cleaned.strip()
 
 
+_QUANTITY_UNITS = {
+    "litre", "liter", "litres", "liters", "l", "ml",
+    "kg", "kilo", "kilos", "g", "gm", "gram", "grams",
+    "packet", "packets", "pkt", "pcs", "pc", "piece", "pieces", "dozen", "box", "boxes",
+    "லிட்டர்", "கிலோ", "கிராம்", "பாக்கெட்", "எண்ணம்",
+}
+
+
 def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
     """Extract numeric amount from digits or Tamil/English number words.
 
+    Ignores numbers immediately followed by quantity units (e.g. '2 litre milk 120' -> 120).
+    Sums multiple item prices when several non-quantity prices appear (e.g. 'milk 120 bread 40' -> 160).
     Returns (amount, confidence, matched_tokens).
     """
     norm = normalize_text(text)
-    digit_matches = re.findall(r"\b\d+(?:\.\d+)?\b", norm)
-    if digit_matches:
-        val = float(digit_matches[0])
-        conf = 0.95 if len(digit_matches) == 1 else 0.55
-        return val, conf, [digit_matches[0]]
+    tokens_raw = norm.split()
+    price_digits: list[str] = []
+    ignored_qty_tokens: set[str] = set()
+
+    for idx, tok in enumerate(tokens_raw):
+        if re.fullmatch(r"\d+(?:\.\d+)?", tok):
+            next_tok = tokens_raw[idx + 1].lower() if idx + 1 < len(tokens_raw) else ""
+            if next_tok in _QUANTITY_UNITS:
+                ignored_qty_tokens.add(tok)
+                continue
+            price_digits.append(tok)
+
+    if price_digits:
+        if len(price_digits) == 1:
+            return float(price_digits[0]), 0.95, [price_digits[0]]
+        total_val = sum(float(d) for d in price_digits)
+        return round(total_val, 2), 0.80, price_digits
 
     tokens = norm.lower().split()
     matched_tokens: list[str] = []
@@ -169,6 +191,8 @@ def extract_name(text: str, number_tokens: list[str]) -> str | None:
         if not stripped:
             continue
         if tok in num_set or re.fullmatch(r"\d+(?:\.\d+)?", tok):
+            continue
+        if tok in _QUANTITY_UNITS or stripped in _QUANTITY_UNITS:
             continue
         if tok in NUMBER_WORDS or stripped in NUMBER_WORDS:
             continue

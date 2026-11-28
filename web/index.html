@@ -16,6 +16,7 @@
         <div class="subtitle" id="subTitle">Udhaar Voice Ledger</div>
       </div>
       <div class="topbar-actions">
+        <button id="ttsToggleBtn" type="button" title="Voice Readback">🔊</button>
         <button id="langToggleBtn" type="button">தமிழ் / EN</button>
         <button id="settingsBtn" type="button" aria-label="Settings">⚙️</button>
       </div>
@@ -47,6 +48,12 @@
     </section>
 
     <section id="resultCard" class="card hidden"></section>
+
+    <section id="dailySummaryStrip" class="card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:12px;padding:10px">
+      <div><div class="cust-meta">Today Credit</div><strong id="sumCredit">₹0</strong></div>
+      <div><div class="cust-meta">Today Paid</div><strong id="sumPaid" style="color:#4ade80">₹0</strong></div>
+      <div><div class="cust-meta">Total Pending</div><strong id="sumPending">₹0</strong></div>
+    </section>
 
     <section>
       <div class="section-header">

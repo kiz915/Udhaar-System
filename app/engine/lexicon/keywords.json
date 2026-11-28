@@ -3,13 +3,15 @@
     "credit": [
       "kadan", "udhaar", "udhar", "credit", "baaki ezhudhu", "ezhudhu",
       "podu", "pottudu", "kadan podu", "credit podu", "owes",
-      "கடன்", "உதார்", "பாக்கி எழுது", "எழுது", "போடு", "கடன் போடு"
+      "கடன்", "கட", "உதார்", "பாக்கி எழுது", "எழுது", "போடு", "கடன் போடு",
+      "வச்சிருக்கான்", "வெச்சிருக்கான்", "வைத்திருக்கிறான்"
     ],
     "payment": [
       "kuduthaar", "kuduthanga", "kuduthaan", "kuduthuttaan", "kuduthu",
       "koduthaar", "koduthaan", "paid", "received", "vandhuchu", "vandhadhu",
       "tharu", "vaangiyachu", "payment", "varavu", "paid off",
-      "கொடுத்தார்", "கொடுத்தாங்க", "கொடுத்தான்", "கொடுத்துட்டான்", "வந்துச்சு", "வந்தது", "வாங்கியாச்சு", "வரவு", "கடன் அடைச்சிட்டார்"
+      "கொடுத்தார்", "கொடுத்தாங்க", "கொடுத்தான்", "கொடுத்துட்டான்", "வந்துச்சு", "வந்தது", "வாங்கியாச்சு", "வரவு", "கடன் அடைச்சிட்டார்",
+      "பேமெண்ட்", "பேமண்ட்"
     ],
     "query": [
       "yaar yaar", "who owes", "who has not paid", "balance", "evlo", "evvalavu", "baaki",

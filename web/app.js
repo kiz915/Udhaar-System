@@ -393,6 +393,7 @@ function initOnboardingUI() {
 
   state.onbCapture = (text) => {
     if (card.classList.contains("hidden")) return false;
+    if (document.activeElement !== inputEl) return false;
     inputEl.value = text;
     nextBtn.click();
     return true;

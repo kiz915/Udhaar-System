@@ -62,6 +62,16 @@ def test_number_tamil_script_irunooru() -> None:
     assert extract_amount("இருநூறு")[0] == 200.0
 
 
+def test_number_tamil_lakh_oru_latcha() -> None:
+    from app.engine.parser import extract_amount, parse_utterance
+    assert extract_amount("ஒரு லட்ச ரூபாய்")[0] == 100000.0
+    assert extract_amount("2 lakh")[0] == 2.0 or extract_amount("two lakh")[0] == 200000.0
+    parsed = parse_utterance("கிஷோர் ஒரு லட்ச ரூபாய் கடன்")
+    assert parsed["intent"] == "credit"
+    assert parsed["amount"] == 100000.0
+    assert parsed["name"] == "கிஷோர்"
+
+
 def test_amount_1200_no_confirm_required(client: TestClient) -> None:
     """1200 is below 2000 — must NOT fire high_amount question."""
     res = client.post("/api/ingest", json={"text": "Selvi-kku aayiram irunooru kadan", "lang": "ta"}).json()

@@ -20,8 +20,8 @@ def _load_json(filename: str) -> dict[str, Any]:
 def _build_number_lookup() -> tuple[dict[str, int], set[str]]:
     data = _load_json("numbers_ta.json")
     lookup: dict[str, int] = {}
-    for group in ("units", "tens", "hundreds", "thousands"):
-        for word, val in data[group].items():
+    for group in ("units", "tens", "hundreds", "thousands", "lakhs", "crores"):
+        for word, val in data.get(group, {}).items():
             lookup[word.lower()] = int(val)
     return lookup, set(lookup.keys())
 
@@ -69,6 +69,8 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
     tens = {k.lower(): v for k, v in num_data["tens"].items()}
     hundreds = {k.lower(): v for k, v in num_data["hundreds"].items()}
     thousands = {k.lower(): v for k, v in num_data["thousands"].items()}
+    lakhs = {k.lower(): v for k, v in num_data.get("lakhs", {}).items()}
+    crores = {k.lower(): v for k, v in num_data.get("crores", {}).items()}
 
     for tok in tokens:
         if tok in units:
@@ -92,10 +94,19 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
             in_number = True
             matched_tokens.append(tok)
         elif tok in thousands:
-            if current == 0:
-                current = 1000
-            else:
-                current = current * 1000
+            current = 1000 if current == 0 else current * 1000
+            total += current
+            current = 0
+            in_number = True
+            matched_tokens.append(tok)
+        elif tok in lakhs:
+            current = 100000 if current == 0 else current * 100000
+            total += current
+            current = 0
+            in_number = True
+            matched_tokens.append(tok)
+        elif tok in crores:
+            current = 10000000 if current == 0 else current * 10000000
             total += current
             current = 0
             in_number = True

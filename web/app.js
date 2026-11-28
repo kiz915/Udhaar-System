@@ -443,7 +443,37 @@ function initOnboardingUI() {
   };
 }
 
+function renderDynamicSamples() {
+  const wrap = document.getElementById("dynamicSamples");
+  if (!wrap) return;
+  const hideDemo = state.settings?.feature_onboarding && !state.settings?.show_demo_data;
+  const visible = state.customers.filter((c) => !(hideDemo && c.is_demo));
+  const firstCust = visible[0]?.name || (state.lang === "ta" ? "செல்வி" : "Selvi");
+  const chips = state.lang === "ta"
+    ? [
+        { label: `${firstCust} 150 கடன்`, text: `${firstCust} 150 kadan` },
+        { label: `${firstCust} 100 வரவு`, text: `${firstCust} 100 வரவு` },
+        { label: "யார் யார் பாக்கி?", text: "yaar yaar baaki?" },
+      ]
+    : [
+        { label: `${firstCust} 150 credit`, text: `${firstCust} 150 kadan` },
+        { label: `${firstCust} 100 paid`, text: `${firstCust} 100 paid` },
+        { label: "Who owes?", text: "yaar yaar baaki?" },
+      ];
+  wrap.innerHTML = chips
+    .map((ch) => `<button type="button" class="sample-chip quick-sample" data-text="${escapeHtml(ch.text)}">${escapeHtml(ch.label)}</button>`)
+    .join("");
+  wrap.querySelectorAll(".quick-sample").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      state.interactionStartMs = performance.now();
+      els.commandInput.value = chip.dataset.text;
+      submitText(chip.dataset.text);
+    });
+  });
+}
+
 function renderLedger() {
+  renderDynamicSamples();
   const q = state.ledgerSearch.trim().toLowerCase();
   const hideDemo = state.settings?.feature_onboarding && !state.settings?.show_demo_data;
   const filtered = state.customers.filter((c) => {
@@ -455,20 +485,22 @@ function renderLedger() {
     return true;
   });
   if (!filtered.length) {
-    els.ledgerList.innerHTML = `<div class="card">No matching customers.</div>`;
+    els.ledgerList.innerHTML = `<div class="card">${state.lang === "ta" ? "வாடிக்கையாளர்கள் இல்லை." : "No matching customers."}</div>`;
     return;
   }
   els.ledgerList.innerHTML = filtered
     .map((c) => {
-      const overdueBadge = c.overdue
-        ? `<span class="badge-overdue">${state.lang === "ta" ? "தாமதம் / OVERDUE" : "OVERDUE"}</span>`
-        : "";
+      const brokenBadge = c.promise_broken ? `<span class="badge-danger">${state.lang === "ta" ? "வாக்கு தவறியது" : "Broken Promise"}</span>` : "";
+      const dueBadge = c.promise_due_today ? `<span class="badge-info">${state.lang === "ta" ? "இன்று தருவார்" : "Due Today"}</span>` : "";
+      const overdueBadge = c.overdue ? `<span class="badge-overdue">${state.lang === "ta" ? "தாமதம்" : "OVERDUE"}</span>` : "";
+      const snoozeBadge = c.is_snoozed ? `<span class="badge-demo">Snoozed</span>` : "";
+      const dnrBadge = c.do_not_remind ? `<span class="badge-demo">Do Not Remind</span>` : "";
       const demoBadge = c.is_demo ? `<span class="badge-demo">DEMO</span>` : "";
       return `
         <button type="button" class="customer-row ${c.overdue ? "overdue" : ""}" data-cid="${c.id}">
           <div>
-            <div class="cust-name">${escapeHtml(c.name)}${overdueBadge}${demoBadge}</div>
-            <div class="cust-meta">${c.phone ? escapeHtml(c.phone) : "No phone"}</div>
+            <div class="cust-name">${escapeHtml(c.name)}${brokenBadge}${dueBadge}${overdueBadge}${snoozeBadge}${dnrBadge}${demoBadge}</div>
+            <div class="cust-meta">${c.phone ? escapeHtml(c.phone) : (state.lang === "ta" ? "எண் இல்லை" : "No phone")}${c.promised_date ? " • Promise: " + escapeHtml(c.promised_date) : ""}</div>
           </div>
           <div class="cust-balance">₹${formatAmt(c.balance)}</div>
         </button>
@@ -990,7 +1022,7 @@ async function openCustomerDetail(cid, autoRemind = false) {
       <div class="tx-item ${t.is_undone ? "tx-undone" : ""}">
         <div>
           <strong>${t.type.toUpperCase()}</strong> ₹${formatAmt(t.amount)}
-          <div class="cust-meta">${escapeHtml(t.raw_text || "")}</div>
+          <div class="cust-meta">${t.note ? `<strong>${escapeHtml(t.note)}</strong> • ` : ""}${escapeHtml(t.raw_text || "")}</div>
         </div>
         ${!t.is_undone ? `<div class="action-row"><button type="button" class="btn-ghost edit-tx-btn" data-tid="${t.id}" data-type="${t.type}" data-amt="${t.amount}" data-note="${escapeHtml(t.raw_text || "")}">✏️</button><button type="button" class="btn-ghost undo-item-btn" data-tid="${t.id}">Undo</button></div>` : ""}
       </div>
@@ -1025,9 +1057,13 @@ async function openCustomerDetail(cid, autoRemind = false) {
         <div class="field"><label>Name</label><input id="editCustName" value="${escapeHtml(detail.name)}" required /></div>
         <div class="field"><label>Phone</label><input id="editCustPhone" value="${escapeHtml(detail.phone || "")}" /></div>
         <div class="field"><label>Credit Limit (₹, 0 = off)</label><input id="editCustLimit" type="number" min="0" value="${formatAmt(detail.credit_limit || 0)}" required /></div>
-        <div class="action-row">
+        <div class="field"><label>Reminder Language</label><select id="editCustLang"><option value="ta" ${detail.reminder_language === "ta" ? "selected" : ""}>Tamil (தமிழ்)</option><option value="en" ${detail.reminder_language === "en" ? "selected" : ""}>English</option></select></div>
+        <div class="field"><label>Snooze Until</label><input id="editCustSnooze" type="date" value="${escapeHtml(detail.snooze_until || "")}" /></div>
+        <div class="field"><label>Promise Date</label><input id="editCustPromise" type="date" value="${escapeHtml(detail.promised_date || "")}" /></div>
+        <div class="flag-row"><span>Do Not Remind</span><input id="editCustDnr" type="checkbox" ${detail.do_not_remind ? "checked" : ""} /></div>
+        <div class="action-row" style="margin-top:10px">
           <button type="submit" class="btn-primary">Save Changes</button>
-          <button type="button" id="deleteCustBtn" class="btn-danger">🗑️ Delete</button>
+          <button type="button" id="deleteCustBtn" class="btn-danger">Delete</button>
         </div>
       </form>
     </details>
@@ -1051,8 +1087,19 @@ async function openCustomerDetail(cid, autoRemind = false) {
         name: document.getElementById("editCustName").value.trim(),
         phone: document.getElementById("editCustPhone").value.trim(),
         credit_limit: Number(document.getElementById("editCustLimit").value),
+        reminder_language: document.getElementById("editCustLang").value,
+        snooze_until: document.getElementById("editCustSnooze").value || "",
+        do_not_remind: document.getElementById("editCustDnr").checked,
       }),
     });
+    const promVal = document.getElementById("editCustPromise").value || null;
+    if (promVal !== (detail.promised_date || null)) {
+      await api(`/api/customers/${cid}/promise`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ promised_date: promVal }),
+      });
+    }
     await refreshLedger();
     openCustomerDetail(cid);
   };
@@ -1575,14 +1622,6 @@ els.commandForm.addEventListener("submit", (e) => {
   submitText(text);
 });
 
-document.querySelectorAll(".sample-chip").forEach((chip) => {
-  chip.addEventListener("click", () => {
-    state.interactionStartMs = performance.now();
-    els.commandInput.value = chip.dataset.text;
-    submitText(chip.dataset.text);
-  });
-});
-
 els.addCustBtn.addEventListener("click", () => {
   document.getElementById("newCustName").value = "";
   document.getElementById("newCustPhone").value = "";
@@ -1628,12 +1667,40 @@ els.resetDemoBtn.addEventListener("click", async () => {
   await refreshLedger();
 });
 
+const FEATURE_FLAG_META = [
+  { key: "feature_onboarding", label: "First-run voice onboarding" },
+  { key: "feature_voice_cancel_promise", label: "Voice cancel & promise-to-pay" },
+  { key: "feature_payment_receipt", label: "Payment receipt (Send thanks)" },
+  { key: "feature_duplicate_guard", label: "Duplicate-entry guard" },
+  { key: "feature_customer_prefs", label: "Per-customer reminder prefs" },
+  { key: "feature_collect_priority", label: "Collect first priority list" },
+  { key: "feature_backup_restore", label: "JSON backup & restore" },
+  { key: "feature_item_notes_history", label: "Item notes & history readback" },
+  { key: "feature_pin_lock", label: "Casual 4-digit PIN lock" },
+  { key: "feature_daily_summary", label: "Daily voice summary" },
+];
+
 els.settingsBtn.addEventListener("click", async () => {
   const s = await api("/api/settings");
+  state.settings = s;
   document.getElementById("setShopName").value = s.shop_name;
   document.getElementById("setUpi").value = s.upi_id;
   document.getElementById("setOverdue").value = s.overdue_days;
   document.getElementById("setLang").value = s.default_lang;
+  const fc = document.getElementById("featureFlagsContainer");
+  if (fc) {
+    fc.innerHTML = `
+      <div style="font-weight:600;margin-bottom:6px">Feature Flags</div>
+      ${FEATURE_FLAG_META.map((f) => `
+        <label class="flag-row">
+          <span>${escapeHtml(f.label)}</span>
+          <input type="checkbox" class="feat-flag-cb" data-key="${f.key}" ${s[f.key] ? "checked" : ""} />
+        </label>
+      `).join("")}
+      <div class="field" style="margin-top:8px"><label for="setDupWin">Duplicate Guard Window (sec)</label><input id="setDupWin" type="number" min="10" max="3600" value="${s.duplicate_window_sec || 120}" /></div>
+      <div class="field"><label for="setPinIdle">PIN Idle Timeout (min)</label><input id="setPinIdle" type="number" min="1" max="120" value="${s.pin_idle_minutes || 5}" /></div>
+    `;
+  }
   const llmNote = document.getElementById("llmStatusNote");
   if (llmNote) llmNote.textContent = `Optional LLM: ${s.llm_status || "LLM not set"}`;
   els.settingsSheet.classList.remove("hidden");
@@ -1643,15 +1710,21 @@ els.closeSettingsBtn.addEventListener("click", () => els.settingsSheet.classList
 
 els.settingsForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const payload = {
+    shop_name: document.getElementById("setShopName").value,
+    upi_id: document.getElementById("setUpi").value,
+    overdue_days: Number(document.getElementById("setOverdue").value),
+    default_lang: document.getElementById("setLang").value,
+    duplicate_window_sec: Number(document.getElementById("setDupWin")?.value || 120),
+    pin_idle_minutes: Number(document.getElementById("setPinIdle")?.value || 5),
+  };
+  document.querySelectorAll(".feat-flag-cb").forEach((cb) => {
+    payload[cb.dataset.key] = cb.checked;
+  });
   const updated = await api("/api/settings", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      shop_name: document.getElementById("setShopName").value,
-      upi_id: document.getElementById("setUpi").value,
-      overdue_days: Number(document.getElementById("setOverdue").value),
-      default_lang: document.getElementById("setLang").value,
-    }),
+    body: JSON.stringify(payload),
   });
   state.settings = updated;
   state.lang = updated.default_lang;

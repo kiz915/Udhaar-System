@@ -63,7 +63,9 @@ Open `http://localhost:8000` (`GET /healthz`, `GET /bench` for ASR bake-off capt
   ```bash
   python nlp/train_indicbert.py --dataset nlp/dataset_udhaar.jsonl --output-dir models/indicbert-udhaar
   ```
-- **Load locally for CPU/CUDA inference:** Place the saved `models/indicbert-udhaar/` folder in the project root (or set `INDICBERT_MODEL_DIR`), set `NLP_BACKEND=auto` (or `indicbert`), and start the app.
+- **Load locally for CPU/CUDA inference:** Place the saved `models/indicbert-udhaar/` folder in the project root (or run `bash scripts/download_model.sh`, or set `INDICBERT_MODEL_DIR`), set `NLP_BACKEND=auto` (or `indicbert`), and start the app. If the model folder is absent or the `nlp` profile is not enabled, the IndicBERT step is skipped cleanly. The base model licence is read from its model card at runtime and printed on startup.
+- **N-best reranking (`RERANK_NBEST`):** Enabled by default (`RERANK_NBEST=1`) to score Web Speech alternatives; set `RERANK_NBEST=0` to use top-1 only. (N-best vs. top-1 comparison on recorded clips is `not run` — `0` clips recorded so far.)
+- **Credit limit guard:** Off by default (`credit_limit = 0`). When enabled (`> 0`) for a customer and exceeded, shows a confirmation card with **Allow** and **Cancel**.
 - **Structured inference endpoint (`POST /api/nlp/predict`):**
   ```bash
   curl -X POST http://localhost:8000/api/nlp/predict \
@@ -80,24 +82,36 @@ python app/tests/bakeoff_asr.py --mode all
 python app/tests/run_heldout_eval.py
 ```
 
-### Measured Three-Way Benchmark (`docs/benchmark.csv`)
+### Measured Four-Way Benchmark (`docs/benchmark.csv`)
 
 | Config | Set | N | Intent Acc | Name Acc | Amount Acc | Avg Latency |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| `rules` | `sentences` | 35 | 1.0 | 1.0 | 1.0 | 0.243 ms |
-| `rules+nlp` | `sentences` | 35 | 1.0 | 1.0 | 1.0 | 0.344 ms |
-| `rules+nlp+llm` | `sentences` | not run | not run | not run | not run | not run |
+| `rules` | `sentences (written alongside the rules, not an accuracy estimate)` | 34 | 1.0 | 1.0 | 1.0 | 0.253 ms |
+| `rules+ngram` | `sentences (written alongside the rules, not an accuracy estimate)` | 34 | 1.0 | 1.0 | 1.0 | 0.282 ms |
+| `rules+ngram+indicbert` | `sentences (written alongside the rules, not an accuracy estimate)` | 34 | 1.0 | 1.0 | 1.0 | 1.924 ms |
+| `rules+ngram+indicbert+llm` | `sentences (written alongside the rules, not an accuracy estimate)` | not run | not run | not run | not run | not run |
 
-- `sentences.csv` was written alongside the rules (`0` overlaps with `training_utterances.json`).
-- `heldout.csv` currently has `0` filled rows (`>= 20` human rows required before held-out evaluation runs).
+- `sentences.csv` was written alongside the rules and is **not an accuracy estimate**.
+- `heldout.csv` currently has `0` of `30` filled rows (`>= 20` human-written rows required before held-out evaluation runs).
 
 ### Measured ASR Bake-off (`docs/asr_bakeoff.csv`)
 
-| Engine | Model | Clips | Speakers | Intent Acc | Amount Acc | Avg Latency | Licence |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
-| `browser` | `Web Speech API` | not run | not run | not run | not run | not run | `browser built-in` |
-| `local_whisper` | `small` | not run | not run | not run | not run | not run | `not run` |
-| `local_asr_model` | `ASR_MODEL unset` | not run | not run | not run | not run | not run | `not run` |
+| Engine | Model | Clips | Speakers | Noisy Clips | Intent Acc | Name Acc | Amount Acc | Avg Latency | P95 Latency |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `browser` | `Web Speech API` | not run | not run | not run | not run | not run | not run | not run | not run |
+| `local_whisper` | `small` | not run | not run | not run | not run | not run | not run | not run | not run |
+| `local_asr_model` | `ASR_MODEL unset` | not run | not run | not run | not run | not run | not run | not run | not run |
+
+## Extra tools (not part of the core flow)
+
+The core demo flow is **speak -> confirm -> save -> remind**. Secondary shop-management tools are collapsed under **More tools** in the UI:
+- Today's Hisaab (daily credit/paid/pending summary strip)
+- Day-Close report
+- CSV Export (`/api/export/csv`)
+- Customer Statement & Repeat Last Entry
+- Customer UPI QR
+- Waive / Settle balance
+- Edit / Delete customer details
 
 ## Privacy Note
 
@@ -108,7 +122,8 @@ python app/tests/run_heldout_eval.py
 ## Known Limits
 
 - **Browser speech needs internet and a secure context:** Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`) requires Chrome/Edge with internet access and `https://` or `localhost`. Because speech capture needs a connection, the IndexedDB queue is a **commit retry queue** only — the app is not claimed to work offline end-to-end.
-- **Tamil ASR accuracy & speakers tested:** `0` live speakers have been tested so far (`docs/asr_bakeoff.csv` shows `not run`). Accuracy on noisy Tamil/Tanglish shop audio is unmeasured until `/bench` or `app/tests/audio/` clips are recorded.
-- **Tamil templates awaiting review:** All Tamil reminder templates in `app/engine/lexicon/templates.json` are marked as needing review by a native Tamil speaker.
+- **Tamil accuracy limits & speakers tested:** `0` live speakers and `0` noisy clips have been tested so far (`docs/asr_bakeoff.csv` shows `not run`). Accuracy on diverse accents, dialects, and noisy Tamil/Tanglish shop audio is unmeasured until `/bench` or `app/tests/audio/` clips are recorded.
+- **`sentences.csv` is not an accuracy estimate:** The 34 rows in `app/tests/sentences.csv` were written alongside the rules; real accuracy requires `>= 20` independent human-written rows in `app/tests/heldout.csv`.
+- **Tamil templates awaiting native review:** All Tamil reminder templates in `app/engine/lexicon/templates.json` are marked as needing review by a native Tamil speaker.
 - **Docker build check:** `docker compose up --build` could not be executed on the local dev machine (`DOCKER_NOT_FOUND`); verified via fresh `git clone` + `pytest` instead.
 - **`/?listen=1` & Contact Picker:** Auto-start falls back to a **"Tap to speak"** button when blocked; Contact Picker (`navigator.contacts`) is only supported on compatible mobile browsers.

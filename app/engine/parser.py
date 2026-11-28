@@ -239,9 +239,21 @@ def parse_utterance(text: str) -> dict[str, Any]:
 
     backend_mode = indicbert.get_backend_mode()
     indicbert_is_other = False
+    num_set = {nt.lower() for nt in num_tokens}
+    content_tokens = [
+        t for t in norm.lower().split()
+        if t not in num_set
+        and not re.fullmatch(r"\d+(?:\.\d+)?", t)
+        and strip_case_suffix(t) not in FILLERS
+    ]
 
-    # 1. Primary ML: Fine-tuned IndicBERT v2 (when weights + torch are present)
-    if backend_mode in ("auto", "indicbert") and len(norm.split()) >= 1:
+    # 1. Primary ML: Fine-tuned IndicBERT v2 (when weights + torch are present,
+    #    >=2 content tokens exist so bare "Selvi 150" asks, and no unambiguous single keyword conflicts)
+    if (
+        backend_mode in ("auto", "indicbert")
+        and len(content_tokens) >= 2
+        and len(intents) != 1
+    ):
         ib = indicbert.predict_intent(norm)
         if ib is not None:
             if ib["intent"] == "OTHER" and ib["confidence"] >= indicbert.get_conf_threshold():
@@ -264,13 +276,6 @@ def parse_utterance(text: str) -> dict[str, Any]:
 
     # 2. Primary CPU ML (when IndicBERT weights are not loaded & no unambiguous rule match):
     if not primary_intent and not intents and backend_mode in ("auto", "ngram") and not indicbert_is_other:
-        num_set = {nt.lower() for nt in num_tokens}
-        content_tokens = [
-            t for t in norm.lower().split()
-            if t not in num_set
-            and not re.fullmatch(r"\d+(?:\.\d+)?", t)
-            and strip_case_suffix(t) not in FILLERS
-        ]
         if len(content_tokens) >= 2:
             nlp_res = nlp_classifier.predict_intent(norm)
             if nlp_res["intent"] and nlp_res["confidence"] >= 0.65:

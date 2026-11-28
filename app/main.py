@@ -168,10 +168,11 @@ def rerank_nbest_alternatives(
     from app.engine.parser import parse_utterance
 
     customers = db.list_customers_with_aliases()
-    best_res: dict[str, object] | None = None
+    best_text = ""
+    entries = {}
     best_rank = (-1.0, -1.0, -999)
     for idx, cand_text in enumerate([str(a) for a in alternatives[:5] if str(a).strip()]):
-        res = gate.evaluate_utterance(text=cand_text, lang=lang, session_id=session_id)
+        res = gate.evaluate_utterance(text=cand_text, lang=lang, session_id=session_id, preview=True)
         cust_score = 1.0 if res.get("customer_id") is not None else 0.0
         if cust_score == 0.0:
             parsed_name = parse_utterance(cand_text).get("name")
@@ -185,10 +186,35 @@ def rerank_nbest_alternatives(
         clean_score = 2.0 if not res.get("needs_question") else 0.0
         total_score = clean_score + cust_score + amt_score
         rank = (total_score, float(res.get("confidence") or 0.0), -idx)
+        if res.get("customer_id") and res.get("intent") in ("credit", "payment") and amt_score:
+            key = (res["customer_id"], res["intent"], res["amount"])
+            entries.setdefault(key, (cand_text, res))
         if rank > best_rank:
             best_rank = rank
-            best_res = res
-    return best_res
+            best_text = cand_text
+    if len(entries) > 1:
+        same_party = len({key[:2] for key in entries}) == 1
+        name = next(iter(entries.values()))[1]["name"]
+        choices = []
+        for transcript, entry in entries.values():
+            amount = f"₹{entry['amount']:g}"
+            if same_party:
+                label = amount
+            else:
+                action = ("கடன்" if entry["intent"] == "credit" else "வரவு") if lang == "ta" else entry["intent"]
+                label = f"{entry['name']} · {amount} · {action}"
+            choices.append({"label": label, "text": transcript})
+        return {
+            "intent": None, "customer_id": None, "amount": None, "name": name if same_party else None,
+            "needs_question": True, "question_type": "entry_choice", "choices": choices,
+            "caption_en": f"Which amount for {name}?" if same_party else "Which entry did you mean?",
+            "caption_ta": f"{name} — எந்தத் தொகை?" if same_party else "எந்தப் பதிவு சரியானது?",
+        }
+    if not best_text:
+        return None
+    result = gate.evaluate_utterance(text=best_text, lang=lang, session_id=session_id)
+    result["transcript"] = best_text
+    return result
 
 
 @app.post("/api/ingest")

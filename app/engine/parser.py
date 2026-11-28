@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,7 @@ def _load_json(filename: str) -> dict[str, Any]:
 
 
 def _build_number_lookup() -> tuple[dict[str, int], set[str]]:
-    data = _load_json("numbers_ta.json")
+    data = NUMBER_DATA
     lookup: dict[str, int] = {}
     for group in ("units", "tens", "hundreds", "thousands", "lakhs", "crores"):
         for word, val in data.get(group, {}).items():
@@ -26,6 +27,7 @@ def _build_number_lookup() -> tuple[dict[str, int], set[str]]:
     return lookup, set(lookup.keys())
 
 
+NUMBER_DATA = _load_json("numbers_ta.json")
 NUMBER_VALUES, NUMBER_WORDS = _build_number_lookup()
 KEYWORDS_DATA = _load_json("keywords.json")
 FILLERS = {w.lower() for w in KEYWORDS_DATA["fillers"]}
@@ -41,7 +43,8 @@ def normalize_text(text: str) -> str:
     cleaned = text.strip()
     # Join thousand-separator commas inside numbers (e.g. "1,250" -> "1250")
     cleaned = re.sub(r"(?<=\d),(?=\d)", "", cleaned)
-    cleaned = re.sub(r"[₹?!.,;:\"'()\[\]]+", " ", cleaned)
+    cleaned = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", cleaned)
+    cleaned = re.sub(r"[₹?!,;:\"'()\[\]]+", " ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned)
     return cleaned.strip()
 
@@ -54,16 +57,22 @@ _QUANTITY_UNITS = {
 }
 
 
-def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
+@dataclass
+class AmountGroup:
+    value: float
+    start: int
+    end: int
+
+
+def _amount_groups(text: str) -> tuple[list[AmountGroup], list[str], bool]:
     """Extract numeric amount from digits or Tamil/English number words.
 
     Unifies digit tokens and Tamil/English number words left-to-right so mixed
     phrases like 'ஒரு லட்சத்து 80 ஆயிரம்' (1,80,000) parse as a single amount.
     Ignores numbers immediately followed by quantity units (e.g. '2 litre milk 120' -> 120).
-    Sums multiple item prices when several non-quantity prices appear (e.g. 'milk 120 bread 40' -> 160).
-    Returns (amount, confidence, matched_tokens).
+    Tracks half-open token positions to distinguish corrections, balances and item prices.
     """
-    num_data = _load_json("numbers_ta.json")
+    num_data = NUMBER_DATA
     units = {k.lower(): v for k, v in num_data["units"].items()}
     tens = {k.lower(): v for k, v in num_data["tens"].items()}
     hundreds = {k.lower(): v for k, v in num_data["hundreds"].items()}
@@ -71,10 +80,10 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
     lakhs = {k.lower(): v for k, v in num_data.get("lakhs", {}).items()}
     crores = {k.lower(): v for k, v in num_data.get("crores", {}).items()}
 
-    norm = normalize_text(text)
-    tokens_raw = norm.split()
+    tokens_raw = text.split()
 
-    price_groups: list[float] = []
+    price_groups: list[AmountGroup] = []
+    start = 0
     matched_tokens: list[str] = []
     saw_digit = False
 
@@ -87,7 +96,7 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
         if in_number:
             val = total + current
             if val > 0:
-                price_groups.append(round(val, 2))
+                price_groups.append(AmountGroup(round(val, 2), start, i))
         total = 0.0
         current = 0.0
         in_number = False
@@ -98,7 +107,12 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
         tok = raw_tok.lower()
         next_tok = tokens_raw[i + 1].lower() if i + 1 < len(tokens_raw) else ""
 
+        if not in_number:
+            start = i
         if re.fullmatch(r"\d+(?:\.\d+)?", raw_tok):
+            if i and re.fullmatch(r"\d+(?:\.\d+)?", tokens_raw[i - 1]):
+                _flush_group()
+                start = i
             if next_tok in _QUANTITY_UNITS:
                 _flush_group()
                 i += 2
@@ -145,7 +159,7 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
             current = 0.0
             in_number = True
             matched_tokens.append(tok)
-        elif in_number and tok == "and":
+        elif in_number and tok == "and" and next_tok in NUMBER_WORDS:
             matched_tokens.append(tok)
         else:
             _flush_group()
@@ -154,14 +168,54 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
 
     _flush_group()
 
-    if price_groups:
-        if len(price_groups) == 1:
-            conf = 0.95 if saw_digit else 0.85
-            return price_groups[0], conf, matched_tokens
-        total_val = sum(price_groups)
-        return round(total_val, 2), 0.80, matched_tokens
+    return price_groups, matched_tokens, saw_digit
 
-    return None, 0.0, []
+
+def _read_amount(text: str) -> tuple[float | None, float, list[str], str, list[float]]:
+    """Return amount, confidence, matched tokens, interpreted text and alternatives."""
+    norm = normalize_text(text)
+    groups, matched, digit = _amount_groups(norm)
+    if not groups:
+        return None, 0.0, matched, norm, []
+    if len(groups) == 1:
+        return groups[0].value, 0.95 if digit else 0.85, matched, norm, []
+
+    words = norm.split()
+    balance = {"balance", "baaki", "baki", "பாக்கி"}
+    payment = set(KEYWORDS_DATA["intents"]["payment"]) | {"kuduthaanga"}
+    currency = {"rs", "rupees", "rupai", "ரூபாய்"}
+    first, second = groups[:2]
+    between = [w.lower() for w in words[first.end:second.start] if w.lower() not in currency]
+    before = words[:first.start]
+    after = words[second.end:]
+    if len(groups) == 2:
+        if between in (["illa"], ["illai"], ["இல்லை"], ["இல்ல"], ["sorry"]):
+            corrected = " ".join(before + words[second.start:])
+            return second.value, 0.9, matched, corrected, []
+        before_balance = before and before[-1].lower() in balance
+        payment_first = len(between) == 1 and between[0] in payment
+        balance_first = len(between) == 1 and between[0] in balance
+        payment_last = after and after[-1].lower() in payment
+        if (before_balance and payment_first and not after) or (balance_first and payment_last and len(after) == 1):
+            customer = before[:-1] if before_balance else before
+            interpreted = " ".join(customer + words[second.start:second.end] + ["paid"])
+            return second.value, 0.9, matched, interpreted, []
+
+    # Add explicitly joined amounts and itemized prices. Bare alternatives need a choice.
+    item_words = {"milk", "bread", "rice", "sugar", "oil", "tea", "பால்", "ரொட்டி", "அரிசி", "சர்க்கரை", "எண்ணெய்"}
+    itemized = all(g.start and words[g.start - 1].lower() in item_words for g in groups)
+    explicit_sum = all(
+        any(w.lower() in {"plus", "+", "and", "கூட்டி"} for w in words[a.end:b.start])
+        for a, b in zip(groups, groups[1:])
+    )
+    if itemized or explicit_sum:
+        return round(sum(g.value for g in groups), 2), 0.8, matched, norm, []
+    return None, 0.0, matched, norm, list(dict.fromkeys(g.value for g in groups))
+
+
+def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
+    amount, confidence, matched, _, _ = _read_amount(text)
+    return amount, confidence, matched
 
 
 def detect_intents(text: str) -> list[str]:
@@ -245,8 +299,8 @@ def parse_utterance(text: str) -> dict[str, Any]:
             "language": "en",
         }
 
+    amount, amount_conf, num_tokens, norm, amount_choices = _read_amount(norm)
     intents = detect_intents(norm)
-    amount, amount_conf, num_tokens = extract_amount(norm)
     name = extract_name(norm, num_tokens)
 
     primary_intent: str | None = None
@@ -350,6 +404,7 @@ def parse_utterance(text: str) -> dict[str, Any]:
         "secondary_intent": secondary_intent,
         "name": name,
         "amount": amount,
+        "amount_choices": amount_choices,
         "note": note,
         "amount_confidence": amount_conf,
         "intent_confidence": intent_conf,

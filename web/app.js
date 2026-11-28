@@ -81,9 +81,10 @@ function t(key, fallback = "") {
 function updateLangUI() {
   const isTa = state.lang === "ta";
   document.documentElement.lang = isTa ? "ta" : "en";
+  updateClock();
   if (els.langTaBtn) els.langTaBtn.classList.toggle("active", isTa);
   if (els.langEnBtn) els.langEnBtn.classList.toggle("active", !isTa);
-  els.micLabel.textContent = state.listening ? t("mic_listening", "Listening...") : t("mic_hold", "Hold to speak");
+  els.micLabel.textContent = state.listening ? t("mic_listening", "Listening...") : t("mic_tap", "Tap to speak");
   if (els.commandInput) els.commandInput.placeholder = t("cmd_placeholder", "Type name, amount, credit or paid");
   const searchIn = document.getElementById("ledgerSearchInput");
   if (searchIn) searchIn.placeholder = t("search_placeholder", "Search customer name or phone...");
@@ -235,6 +236,7 @@ async function loadInitial() {
 async function refreshLedger() {
   const data = await api("/api/ledger");
   state.customers = data.customers || [];
+  document.getElementById("demoTotalsNote").classList.toggle("hidden", !state.customers.some(c => c.is_demo));
   if (data.summary) {
     const sc = document.getElementById("sumCredit");
     const sp = document.getElementById("sumPaid");
@@ -282,13 +284,13 @@ async function renderCollectFirst() {
     }
     el.classList.remove("hidden");
     el.innerHTML = `
-      <div style="font-weight:600;margin-bottom:6px">${state.lang === "ta" ? "முதலில் வசூலிக்க (Collect first)" : "Collect first (Top 5)"}</div>
+      <details><summary>${escapeHtml(t("collect_first_heading"))}</summary>
       ${items.map((it) => `
         <div class="cust-meta" style="display:flex;justify-content:space-between;padding:2px 0">
           <span><strong>${escapeHtml(it.name)}</strong> — ${escapeHtml(state.lang === "ta" ? it.explanation_ta : it.explanation_en)}</span>
-          <span>Score: ${it.score}</span>
+
         </div>
-      `).join("")}
+      `).join("")}</details>
     `;
   } catch {
     el.classList.add("hidden");
@@ -503,6 +505,13 @@ function renderDynamicSamples() {
   });
 }
 
+function customerInitials(name) {
+  const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(state.lang) : null;
+  return name.trim().split(/\s+/).slice(0, 2).map(part =>
+    segmenter ? segmenter.segment(part)[Symbol.iterator]().next().value?.segment : Array.from(part)[0]
+  ).join("");
+}
+
 function renderLedger() {
   renderDynamicSamples();
   const q = state.ledgerSearch.trim().toLowerCase();
@@ -537,7 +546,8 @@ function renderLedger() {
       }
       return `
         <button type="button" class="ledger-row" data-cid="${c.id}">
-          <div>
+          <span class="account-mark" aria-hidden="true">${escapeHtml(customerInitials(c.name))}</span>
+          <div class="account-name">
             <div class="cust-name">${escapeHtml(c.name)}</div>
             ${subLine}
           </div>
@@ -578,11 +588,10 @@ function formatDateTime(isoStr) {
   }
 }
 
-function startLiveClock() {
+function updateClock() {
   const el = document.getElementById("liveDateTime");
   if (!el) return;
-  const tick = () => {
-    el.textContent = new Date().toLocaleString("en-IN", {
+  el.textContent = new Date().toLocaleString(state.lang === "ta" ? "ta-IN" : "en-IN", {
       timeZone: "Asia/Kolkata",
       weekday: "short",
       day: "2-digit",
@@ -591,10 +600,7 @@ function startLiveClock() {
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
-    });
-  };
-  tick();
-  setInterval(tick, 30000);
+  });
 }
 
 function escapeHtml(str) {
@@ -611,7 +617,7 @@ async function submitText(text, alternatives = null) {
   if (state.onbCapture && state.onbCapture(text)) return;
   const isMultiBoundary = /\b(?:kadan|baaki|baki|credit|kuduthaar|koduthaar|kuduthanga|koduthanga|varavu|paid|payment|received|gave|settled|கடன்|பாக்கி|வரவு|கொடுத்தார்|கொடுத்தாங்க)\s+[A-Za-z\u0B80-\u0BFF]/i.test(text);
   const segments = text.split(/[\r\n;]+|,(?!\d)/).map((s) => s.trim()).filter(Boolean);
-  if (segments.length >= 2 || isMultiBoundary) {
+  if ((!alternatives || alternatives.length < 2) && (segments.length >= 2 || isMultiBoundary)) {
     const batch = await api("/api/ingest/batch", {
       method: "POST",
       headers: {
@@ -635,7 +641,7 @@ async function submitText(text, alternatives = null) {
     },
     body: JSON.stringify(bodyObj),
   });
-  handleIngestResult(payload, text);
+  handleIngestResult(payload, payload.transcript || text);
 }
 
 function renderBatchCard(items) {
@@ -921,7 +927,11 @@ function showEntryConfirmation(res, rawText) {
 function renderQuestionCard(res, rawText) {
   let buttonsHtml = "";
 
-  if (res.question_type === "ambiguous_name" && res.candidates.length) {
+  if (res.question_type === "entry_choice") {
+    buttonsHtml = res.choices.map((choice, i) =>
+      `<button type="button" data-choice="${i}" class="btn-primary">${escapeHtml(choice.label)}</button>`
+    ).join("");
+  } else if (res.question_type === "ambiguous_name" && res.candidates.length) {
     buttonsHtml = res.candidates
       .map(
         (c) =>
@@ -993,6 +1003,9 @@ function renderQuestionCard(res, rawText) {
 
   document.getElementById("dismissQBtn").onclick = () => els.resultCard.classList.add("hidden");
 
+  els.resultCard.querySelectorAll("[data-choice]").forEach(button => {
+    button.onclick = () => submitText(res.choices[Number(button.dataset.choice)].text);
+  });
   els.resultCard.querySelectorAll(".intent-pick-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       submitText(`${rawText} ${btn.dataset.intent}`);
@@ -1556,13 +1569,13 @@ async function renderCollectFirst() {
     }
     el.classList.remove("hidden");
     el.innerHTML = `
-      <div style="font-weight:600;margin-bottom:6px">${state.lang === "ta" ? "முதலில் வசூலிக்க (Collect first)" : "Collect first (Top 5)"}</div>
+      <details><summary>${escapeHtml(t("collect_first_heading"))}</summary>
       ${items.map((it) => `
         <div class="cust-meta" style="display:flex;justify-content:space-between;padding:2px 0">
           <span><strong>${escapeHtml(it.name)}</strong> — ${escapeHtml(state.lang === "ta" ? it.explanation_ta : it.explanation_en)}</span>
-          <span>Score: ${it.score}</span>
+
         </div>
-      `).join("")}
+      `).join("")}</details>
     `;
   } catch {
     el.classList.add("hidden");
@@ -1770,6 +1783,6 @@ window.addEventListener("online", () => {
 });
 
 setupSpeech();
-startLiveClock();
+setInterval(updateClock, 30000);
 initPinLockUI();
 loadInitial();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "udhaar-voice-v2";
+const CACHE_NAME = "udhaar-voice-v3";
 const SHELL_ASSETS = [
   "/",
   "/static/styles.css",

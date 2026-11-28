@@ -266,14 +266,18 @@ function handleIngestResult(res, rawText) {
 
 function startAutoSaveCountdown(res, rawText) {
   let remainingMs = 3000;
+  const altIntent = res.intent === "credit" ? "payment" : "credit";
+  const altLabel = altIntent === "payment" ? "Switch to Payment (வரவு)" : "Switch to Credit (கடன்)";
   els.resultCard.innerHTML = `
     <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
     <div class="result-en">${escapeHtml(res.caption_en)}</div>
     <div class="countdown-bar"><div class="countdown-fill" id="cdFill"></div></div>
     <div class="action-row">
       <button type="button" class="btn-accent" id="saveNowBtn">Save Now</button>
+      <button type="button" class="btn-primary" id="switchIntentBtn">${altLabel}</button>
       <button type="button" class="btn-danger" id="cancelSaveBtn">Undo (Cancel)</button>
     </div>
+    <div id="learnStatusRow" class="note" style="margin-top:8px"></div>
   `;
 
   const fill = document.getElementById("cdFill");
@@ -333,6 +337,29 @@ function startAutoSaveCountdown(res, rawText) {
   };
 
   document.getElementById("saveNowBtn").onclick = commitNow;
+  document.getElementById("switchIntentBtn").onclick = async () => {
+    clearCountdown();
+    const corr = await api("/api/intent-correction", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ utterance: rawText, corrected_intent: altIntent }),
+    });
+    const updatedRes = {
+      ...res,
+      intent: altIntent,
+      caption_ta: `${res.name} — ₹${formatAmt(res.amount)} ${altIntent === "payment" ? "வரவு" : "கடன்"}`,
+      caption_en: `${res.name}, Rs ${formatAmt(res.amount)}, ${altIntent}`,
+    };
+    startAutoSaveCountdown(updatedRes, rawText);
+    const learnRow = document.getElementById("learnStatusRow");
+    if (learnRow) {
+      learnRow.innerHTML = `Learned "${escapeHtml(rawText)}" → ${altIntent} <button type="button" class="btn-ghost" id="forgetCorrBtn" style="padding:2px 8px;font-size:12px">Forget this</button>`;
+      document.getElementById("forgetCorrBtn").onclick = async () => {
+        await api(`/api/intent-corrections/${corr.id}`, { method: "DELETE" });
+        learnRow.textContent = "Forgotten.";
+      };
+    }
+  };
   document.getElementById("cancelSaveBtn").onclick = () => {
     clearCountdown();
     els.resultCard.innerHTML = `

@@ -72,6 +72,13 @@ def init_db() -> None:
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS intent_corrections (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                utterance TEXT NOT NULL,
+                corrected_intent TEXT NOT NULL CHECK (corrected_intent IN ('credit', 'payment', 'query', 'remind')),
+                created_at TEXT NOT NULL
+            );
             """
         )
 
@@ -408,3 +415,34 @@ def list_customers_with_aliases() -> list[dict[str, Any]]:
         }
         for c in custs
     ]
+
+
+def add_intent_correction(utterance: str, corrected_intent: str) -> dict[str, Any]:
+    """Store an owner intent correction for live classifier updates."""
+    clean = utterance.strip()
+    if not clean:
+        raise ValueError("utterance must not be empty")
+    now = datetime.now(timezone.utc).isoformat()
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO intent_corrections (utterance, corrected_intent, created_at) VALUES (?, ?, ?)",
+            (clean, corrected_intent, now),
+        )
+        cid = cur.lastrowid
+    return {"id": cid, "utterance": clean, "corrected_intent": corrected_intent, "created_at": now}
+
+
+def list_intent_corrections() -> list[dict[str, Any]]:
+    """Return all saved intent corrections."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT id, utterance, corrected_intent, created_at FROM intent_corrections ORDER BY id ASC"
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def delete_intent_correction(correction_id: int) -> bool:
+    """Delete a saved intent correction ('forget this')."""
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM intent_corrections WHERE id = ?", (correction_id,))
+        return cur.rowcount > 0

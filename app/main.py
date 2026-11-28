@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app import db
-from app.engine import asr, audio, gate, llm_repair
+from app.engine import asr, audio, gate, llm_repair, nlp_classifier
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
@@ -28,6 +28,7 @@ TEMPLATES_PATH = Path(__file__).resolve().parent / "engine" / "lexicon" / "templ
 async def lifespan(_: FastAPI):
     """Initialize SQLite schema and demo seed data on startup."""
     db.init_db()
+    nlp_classifier.reload_classifier(db.list_intent_corrections())
     yield
 
 
@@ -69,6 +70,11 @@ class BenchSaveRequest(BaseModel):
     transcript: str = Field(default="")
     lang: str = Field(default="ta-IN")
     latency_s: float = Field(default=0.0, ge=0.0)
+
+
+class IntentCorrectionRequest(BaseModel):
+    utterance: str = Field(..., min_length=1, max_length=300)
+    corrected_intent: Literal["credit", "payment", "query", "remind"]
 
 
 @app.get("/health")
@@ -290,6 +296,30 @@ def api_update_settings(payload: SettingsUpdate) -> dict[str, object]:
 def api_demo_reset() -> dict[str, object]:
     """Restore the clearly labelled demo customers and return updated ledger."""
     return {"status": "ok", "customers": db.reset_demo_data()}
+
+
+@app.post("/api/intent-correction", status_code=201)
+def api_add_intent_correction(payload: IntentCorrectionRequest) -> dict[str, object]:
+    """Save an owner intent correction and update the in-memory classifier live."""
+    saved = db.add_intent_correction(payload.utterance, payload.corrected_intent)
+    nlp_classifier.reload_classifier(db.list_intent_corrections())
+    return saved
+
+
+@app.get("/api/intent-corrections")
+def api_list_intent_corrections() -> dict[str, object]:
+    """List saved intent corrections."""
+    return {"corrections": db.list_intent_corrections()}
+
+
+@app.delete("/api/intent-corrections/{correction_id}")
+def api_delete_intent_correction(correction_id: int) -> dict[str, object]:
+    """Forget a saved intent correction and retrain the classifier live."""
+    deleted = db.delete_intent_correction(correction_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Correction not found")
+    nlp_classifier.reload_classifier(db.list_intent_corrections())
+    return {"status": "deleted", "id": correction_id}
 
 
 @app.get("/")

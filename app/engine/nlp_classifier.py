@@ -120,29 +120,49 @@ class NgramIntentClassifier:
 _CLASSIFIER: NgramIntentClassifier | None = None
 
 
-def _build_training_samples() -> list[tuple[str, str]]:
+def _build_training_samples(corrections: list[dict[str, Any]] | None = None) -> list[tuple[str, str]]:
     samples: list[tuple[str, str]] = []
     if TRAIN_PATH.exists():
         data = json.loads(TRAIN_PATH.read_text(encoding="utf-8"))
         for intent, phrases in data.get("intents", {}).items():
             for p in phrases:
                 samples.append((p, intent))
-                # Also add a version with "name" stripped
                 samples.append((p.replace("name", "").strip(), intent))
     if KEYWORDS_PATH.exists():
         kw = json.loads(KEYWORDS_PATH.read_text(encoding="utf-8"))
         for intent, phrases in kw.get("intents", {}).items():
             for p in phrases:
                 samples.append((p, intent))
+    if corrections:
+        for c in corrections:
+            utt = (c.get("utterance") or "").strip()
+            intent = (c.get("corrected_intent") or "").strip()
+            if utt and intent:
+                # Weight owner corrections so a single correction updates predictions immediately
+                for _ in range(6):
+                    samples.append((utt, intent))
     return samples
+
+
+def reload_classifier(corrections: list[dict[str, Any]] | None = None) -> NgramIntentClassifier:
+    """Rebuild and swap the in-memory classifier without restarting the server."""
+    global _CLASSIFIER
+    if corrections is None:
+        try:
+            from app import db
+            corrections = db.list_intent_corrections()
+        except Exception:
+            corrections = []
+    clf = NgramIntentClassifier()
+    clf.fit(_build_training_samples(corrections))
+    _CLASSIFIER = clf
+    return clf
 
 
 def get_classifier() -> NgramIntentClassifier:
     global _CLASSIFIER
     if _CLASSIFIER is None:
-        clf = NgramIntentClassifier()
-        clf.fit(_build_training_samples())
-        _CLASSIFIER = clf
+        return reload_classifier()
     return _CLASSIFIER
 
 

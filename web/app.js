@@ -169,6 +169,7 @@ async function loadInitial() {
       pEl.textContent = `ASR: ${asrLabel} • Primary NLP: ${nlpLabel}`;
     }
     initOnboardingUI();
+    initPinLockUI();
   } catch (e) {
     console.warn(e);
   }
@@ -274,6 +275,70 @@ function speakText(text) {
   } catch {
     // Ignore TTS errors on unsupported browsers
   }
+}
+
+function initPinLockUI() {
+  const overlay = document.getElementById("pinLockOverlay");
+  const setupBtn = document.getElementById("pinSetupBtn");
+  const setupBox = document.getElementById("pinSetupBox");
+  if (setupBtn && setupBox) {
+    setupBtn.onclick = () => {
+      setupBox.classList.toggle("hidden");
+      setupBox.innerHTML = `
+        <div class="note">Casual lock against family/staff (not database encryption). Idle lock: ${state.settings?.pin_idle_minutes || 5} min.</div>
+        <div class="command-form" style="margin:6px 0">
+          <input id="newPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="New 4-digit PIN" />
+          <button type="button" id="savePinBtn" class="btn-primary">Save PIN</button>
+        </div>
+        <div id="pinSetupMsg" class="note"></div>
+      `;
+      document.getElementById("savePinBtn").onclick = async () => {
+        const pin = document.getElementById("newPinInput").value.trim();
+        try {
+          await api("/api/pin/set", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
+          state.settings.feature_pin_lock = true;
+          state.settings.has_pin = true;
+          document.getElementById("pinSetupMsg").textContent = "PIN saved & enabled.";
+        } catch (err) {
+          document.getElementById("pinSetupMsg").textContent = err.message || "Invalid PIN";
+        }
+      };
+    };
+  }
+  if (!overlay) return;
+  const lockNow = () => {
+    if (state.settings?.feature_pin_lock && state.settings?.has_pin) {
+      overlay.classList.remove("hidden");
+    }
+  };
+  let idleTimer = null;
+  const resetIdle = () => {
+    if (idleTimer) clearTimeout(idleTimer);
+    const mins = state.settings?.pin_idle_minutes || 5;
+    idleTimer = setTimeout(lockNow, mins * 60 * 1000);
+  };
+  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, resetIdle));
+  resetIdle();
+  if (state.settings?.feature_pin_lock && state.settings?.has_pin) lockNow();
+
+  document.getElementById("pinUnlockBtn").onclick = async () => {
+    const pin = document.getElementById("pinUnlockInput").value.trim();
+    const res = await api("/api/pin/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
+    if (res.verified) {
+      overlay.classList.add("hidden");
+      document.getElementById("pinUnlockInput").value = "";
+      document.getElementById("pinUnlockErr").textContent = "";
+      resetIdle();
+    } else {
+      document.getElementById("pinUnlockErr").textContent = `Wrong PIN. Wait ${res.retry_after_sec}s.`;
+    }
+  };
+  document.getElementById("forgotPinBtn").onclick = async () => {
+    if (confirm("Forgot PIN: This will wipe all app data unless you restore from a backup JSON. Reset app data?")) {
+      await api("/api/pin/reset-app", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: true }) });
+      location.reload();
+    }
+  };
 }
 
 function initOnboardingUI() {

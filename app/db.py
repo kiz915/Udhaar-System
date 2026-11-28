@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import os
 import re
+import secrets
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -189,6 +192,7 @@ def get_settings() -> dict[str, Any]:
         "feature_item_notes_history": data.get("feature_item_notes_history", "1") == "1",
         "feature_pin_lock": data.get("feature_pin_lock", "0") == "1",
         "pin_idle_minutes": int(data.get("pin_idle_minutes", "5")),
+        "has_pin": bool(data.get("pin_hash")),
         "feature_daily_summary": data.get("feature_daily_summary", "1") == "1",
     }
 
@@ -493,6 +497,71 @@ def restore_backup(payload: dict[str, Any]) -> dict[str, int]:
             )
         conn.execute("PRAGMA foreign_keys = ON")
     return counts
+
+
+def _hash_pin(pin: str, salt_hex: str | None = None) -> str:
+    salt = bytes.fromhex(salt_hex) if salt_hex else secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", pin.encode("utf-8"), salt, 100_000)
+    return f"{salt.hex()}:{digest.hex()}"
+
+
+def set_pin(pin: str) -> dict[str, Any]:
+    """Validate 4-digit PIN, store salted PBKDF2-HMAC hash, and enable PIN lock."""
+    if not re.fullmatch(r"\d{4}", pin or ""):
+        raise ValueError("PIN must be exactly 4 digits")
+    hashed = _hash_pin(pin)
+    with get_conn() as conn:
+        for k, v in (("pin_hash", hashed), ("feature_pin_lock", "1"), ("pin_fail_count", "0"), ("pin_locked_until", "0")):
+            conn.execute(
+                "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                (k, v),
+            )
+    return {"enabled": True, "has_pin": True}
+
+
+def verify_pin(pin: str, now_ts: float | None = None) -> dict[str, Any]:
+    """Verify 4-digit PIN with growing delay on wrong attempts."""
+    import time as _time
+
+    now = now_ts if now_ts is not None else _time.time()
+    with get_conn() as conn:
+        rows = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings WHERE key IN ('pin_hash', 'pin_fail_count', 'pin_locked_until')").fetchall()}
+        locked_until = float(rows.get("pin_locked_until", "0") or "0")
+        if locked_until > now:
+            return {"verified": False, "retry_after_sec": int(locked_until - now) + 1, "locked": True}
+
+        stored = rows.get("pin_hash", "")
+        if ":" not in stored:
+            return {"verified": True, "retry_after_sec": 0, "locked": False}
+        salt_hex, expected_hex = stored.split(":", 1)
+        cand_hex = _hash_pin(pin or "", salt_hex=salt_hex).split(":", 1)[1]
+        if hmac.compare_digest(cand_hex, expected_hex):
+            conn.execute("INSERT INTO settings (key, value) VALUES ('pin_fail_count', '0') ON CONFLICT(key) DO UPDATE SET value = '0'")
+            conn.execute("INSERT INTO settings (key, value) VALUES ('pin_locked_until', '0') ON CONFLICT(key) DO UPDATE SET value = '0'")
+            return {"verified": True, "retry_after_sec": 0, "locked": False}
+
+        fails = int(rows.get("pin_fail_count", "0") or "0") + 1
+        delay = 2 ** min(fails - 1, 5)
+        new_locked = now + delay
+        conn.execute(
+            "INSERT INTO settings (key, value) VALUES ('pin_fail_count', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (str(fails),),
+        )
+        conn.execute(
+            "INSERT INTO settings (key, value) VALUES ('pin_locked_until', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (str(new_locked),),
+        )
+        return {"verified": False, "retry_after_sec": delay, "attempts": fails, "locked": True}
+
+
+def reset_app_data_and_pin() -> None:
+    """Reset all app data and clear PIN (used for Forgot PIN)."""
+    with get_conn() as conn:
+        conn.execute("DELETE FROM transactions")
+        conn.execute("DELETE FROM aliases")
+        conn.execute("DELETE FROM customers")
+        conn.execute("DELETE FROM settings")
+        conn.execute("DELETE FROM intent_corrections")
 
 
 def get_daily_summary() -> dict[str, Any]:

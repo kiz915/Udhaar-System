@@ -81,8 +81,10 @@
         <a href="/api/export/csv" download="udhaar_ledger.csv"><button type="button" class="btn-ghost">📥 CSV Export</button></a>
         <a href="/api/backup" download="udhaar_backup.json"><button type="button" id="backupBtn" class="btn-ghost">💾 Backup JSON</button></a>
         <label class="btn-ghost" style="cursor:pointer;padding:8px 12px;border-radius:8px;border:1px solid var(--border)">📂 Restore JSON<input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none" /></label>
+        <button type="button" id="pinSetupBtn" class="btn-ghost">🔒 PIN Lock</button>
       </div>
-      <div class="note" style="margin-top:6px">⚠️ Backup JSON is not encrypted and contains customer names and phone numbers.</div>
+      <div class="note" style="margin-top:6px">⚠️ Backup JSON is not encrypted and contains customer names and phone numbers. PIN lock is a casual lock against family/staff, not database encryption.</div>
+      <div id="pinSetupBox" class="hidden" style="margin-top:8px"></div>
       <div id="restorePreviewBox" class="hidden" style="margin-top:8px"></div>
     </details>
 
@@ -171,6 +173,20 @@
         </div>
         <button type="submit" class="btn-accent" style="width:100%">Save Customer</button>
       </form>
+    </div>
+  </div>
+
+  <!-- PIN Lock Overlay -->
+  <div id="pinLockOverlay" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <h2>🔒 Enter 4-digit PIN</h2>
+      <div class="note">Casual lock against family/staff (not database encryption).</div>
+      <div class="command-form" style="margin:10px 0">
+        <input id="pinUnlockInput" type="password" maxlength="4" inputmode="numeric" placeholder="4-digit PIN" />
+        <button type="button" id="pinUnlockBtn" class="btn-primary">Unlock</button>
+      </div>
+      <div id="pinUnlockErr" class="note" style="color:#f87171"></div>
+      <button type="button" id="forgotPinBtn" class="btn-danger" style="margin-top:8px">Forgot PIN (Restore Backup / Reset App)</button>
     </div>
   </div>
 

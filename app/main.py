@@ -614,6 +614,38 @@ def api_restore(payload: RestoreRequest) -> dict[str, object]:
         raise HTTPException(status_code=422, detail=f"Invalid backup: {exc}") from exc
 
 
+class PinRequest(BaseModel):
+    pin: str
+
+
+class PinResetRequest(BaseModel):
+    confirm: bool = False
+
+
+@app.post("/api/pin/set")
+def api_pin_set(payload: PinRequest) -> dict[str, object]:
+    """Set a 4-digit casual PIN lock (stored as salted PBKDF2 hash)."""
+    try:
+        return db.set_pin(payload.pin)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/pin/verify")
+def api_pin_verify(payload: PinRequest) -> dict[str, object]:
+    """Verify 4-digit PIN with growing delay on wrong attempts."""
+    return db.verify_pin(payload.pin)
+
+
+@app.post("/api/pin/reset-app")
+def api_pin_reset_app(payload: PinResetRequest) -> dict[str, object]:
+    """Forgot PIN: requires explicit confirm to wipe app data and reset PIN."""
+    if not payload.confirm:
+        raise HTTPException(status_code=400, detail="Explicit confirm=true required to reset app data")
+    db.reset_app_data_and_pin()
+    return {"reset": True}
+
+
 @app.get("/api/receipt/{customer_id}")
 def api_receipt(
     customer_id: int,

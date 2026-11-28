@@ -116,6 +116,45 @@ def evaluate_utterance(
     from app.engine import promise as promise_mod
 
     settings = db.get_settings()
+    if settings.get("feature_item_notes_history", True) and intent == "history_readback":
+        customers = db.list_customers_with_aliases()
+        cleaned_cand = text
+        for kw in ("last five entries", "last 5 entries", "history readback", "recent entries", "கடைசி ஐந்து பதிவு", "பட்டியல் படி"):
+            cleaned_cand = cleaned_cand.replace(kw, "").replace(kw.title(), "")
+        cand_name = cleaned_cand.strip() or spoken_name or (text.split()[0] if text.strip() else "")
+        m_res = match_customer(cand_name, customers) if cand_name else {"status": "none"}
+        if m_res.get("status") == "clear":
+            c_obj = m_res["customer"]
+            detail = db.get_customer_detail(c_obj["id"])
+            entries = [t for t in (detail["transactions"] if detail else []) if not t["is_undone"]][:5]
+            summary_en = "; ".join(
+                f"{e['type']} Rs {int(e['amount']) if float(e['amount']).is_integer() else e['amount']}"
+                + (f" ({e['note']})" if e.get("note") else "")
+                for e in entries
+            ) or "No entries"
+            summary_ta = "; ".join(
+                f"{'கடன்' if e['type']=='credit' else 'வரவு'} ₹{int(e['amount']) if float(e['amount']).is_integer() else e['amount']}"
+                + (f" ({e['note']})" if e.get("note") else "")
+                for e in entries
+            ) or "பதிவுகள் இல்லை"
+            return {
+                "intent": "history_readback",
+                "customer_id": c_obj["id"],
+                "name": c_obj["name"],
+                "spoken_name": spoken_name or cand_name,
+                "amount": None,
+                "entries": entries,
+                "confidence": 0.95,
+                "needs_question": False,
+                "question_type": None,
+                "question": None,
+                "candidates": [],
+                "secondary_intent": None,
+                "caption_ta": f"{c_obj['name']} கடைசி {len(entries)} பதிவுகள்: {summary_ta}",
+                "caption_en": f"{c_obj['name']} last {len(entries)} entries: {summary_en}",
+                "session_id": session_id,
+            }
+
     if settings.get("feature_voice_cancel_promise", True):
         if intent == "cancel":
             return {
@@ -143,7 +182,7 @@ def evaluate_utterance(
             cand_name = spoken_name or text.split()[0] if text.strip() else ""
             if cand_name:
                 m_res = match_customer(cand_name, customers)
-                if m_res["status"] == "matched":
+                if m_res["status"] == "clear":
                     matched_c = m_res["customer"]
             if matched_c and p_date:
                 return {
@@ -477,6 +516,7 @@ def evaluate_utterance(
         "name": resolved_name,
         "spoken_name": spoken_name,
         "amount": amount,
+        "note": parsed.get("note", "") if settings.get("feature_item_notes_history", True) else "",
         "confidence": overall_conf,
         "needs_question": needs_question,
         "question_type": question_type,

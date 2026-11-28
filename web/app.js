@@ -512,6 +512,22 @@ function renderBatchCard(items) {
 function handleIngestResult(res, rawText) {
   els.resultCard.classList.remove("hidden");
 
+  if (res.intent === "history_readback") {
+    const cap = state.lang === "ta" ? res.caption_ta : res.caption_en;
+    speakText(cap);
+    const rowsHtml = (res.entries || []).map((e) => `
+      <div class="tx-item"><span>${escapeHtml(e.type)} — ₹${formatAmt(e.amount)}${e.note ? " (" + escapeHtml(e.note) + ")" : ""}</span></div>
+    `).join("");
+    els.resultCard.innerHTML = `
+      <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
+      <div class="result-en">${escapeHtml(res.caption_en)}</div>
+      <div style="margin:8px 0">${rowsHtml}</div>
+      <button type="button" id="doneHistBtn">Close</button>
+    `;
+    document.getElementById("doneHistBtn").onclick = () => els.resultCard.classList.add("hidden");
+    return;
+  }
+
   if (res.intent === "cancel") {
     (async () => {
       try {
@@ -600,6 +616,7 @@ function startAutoSaveCountdown(res, rawText) {
     <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
     <div class="result-en">${escapeHtml(res.caption_en)}</div>
     <div class="countdown-bar"><div class="countdown-fill" id="cdFill"></div></div>
+    ${state.settings?.feature_item_notes_history ? `<div class="field" style="margin:8px 0"><input id="txNoteInput" type="text" placeholder="Item note (optional)" value="${escapeHtml(res.note || "")}" /></div>` : ""}
     <div class="action-row">
       <button type="button" class="btn-accent" id="saveNowBtn">Save Now</button>
       <button type="button" class="btn-primary" id="switchIntentBtn">${altLabel}</button>
@@ -616,6 +633,7 @@ function startAutoSaveCountdown(res, rawText) {
       type: res.intent,
       amount: res.amount,
       raw_text: rawText,
+      note: (document.getElementById("txNoteInput")?.value || res.note || "").trim(),
       heard_name: res.spoken_name || null,
       idempotency_key: (crypto?.randomUUID ? crypto.randomUUID() : `tx-${Date.now()}-${Math.random().toString(36).slice(2)}`),
     };

@@ -119,6 +119,8 @@ def init_db() -> None:
         tx_cols = {r[1] for r in conn.execute("PRAGMA table_info(transactions)").fetchall()}
         if "idempotency_key" not in tx_cols:
             conn.execute("ALTER TABLE transactions ADD COLUMN idempotency_key TEXT")
+        if "note" not in tx_cols:
+            conn.execute("ALTER TABLE transactions ADD COLUMN note TEXT NOT NULL DEFAULT ''")
         conn.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_idempotency "
             "ON transactions(idempotency_key) WHERE idempotency_key IS NOT NULL"
@@ -453,8 +455,8 @@ def restore_backup(payload: dict[str, Any]) -> dict[str, int]:
         for t in tables["transactions"]:
             conn.execute(
                 """
-                INSERT INTO transactions (id, customer_id, type, amount, raw_text, idempotency_key, is_undone, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO transactions (id, customer_id, type, amount, raw_text, note, idempotency_key, is_undone, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     t["id"],
@@ -462,6 +464,7 @@ def restore_backup(payload: dict[str, Any]) -> dict[str, int]:
                     t["type"],
                     float(t["amount"]),
                     t.get("raw_text", ""),
+                    t.get("note", ""),
                     t.get("idempotency_key"),
                     int(bool(t.get("is_undone", 0))),
                     t["created_at"],
@@ -528,7 +531,7 @@ def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
 
         tx_rows = conn.execute(
             """
-            SELECT id, customer_id, type, amount, raw_text, is_undone, created_at
+            SELECT id, customer_id, type, amount, raw_text, COALESCE(note, '') AS note, is_undone, created_at
             FROM transactions
             WHERE customer_id = ?
             ORDER BY id DESC
@@ -553,6 +556,7 @@ def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
                 "type": t["type"],
                 "amount": float(t["amount"]),
                 "raw_text": t["raw_text"],
+                "note": t["note"],
                 "is_undone": undone,
                 "created_at": t["created_at"],
             }
@@ -649,6 +653,7 @@ def commit_transaction(
     amount: float,
     raw_text: str = "",
     idempotency_key: str | None = None,
+    note: str = "",
 ) -> dict[str, Any] | None:
     """Record a confirmed credit or payment atomically, preventing duplicate retries."""
     if tx_type not in ("credit", "payment"):
@@ -688,10 +693,10 @@ def commit_transaction(
 
         cur = conn.execute(
             """
-            INSERT INTO transactions (customer_id, type, amount, raw_text, idempotency_key, is_undone, created_at)
-            VALUES (?, ?, ?, ?, ?, 0, ?)
+            INSERT INTO transactions (customer_id, type, amount, raw_text, note, idempotency_key, is_undone, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?)
             """,
-            (customer_id, tx_type, float(amount), raw_text, clean_key, now),
+            (customer_id, tx_type, float(amount), raw_text, (note or "").strip(), clean_key, now),
         )
         tx_id = cur.lastrowid
 

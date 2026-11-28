@@ -330,6 +330,24 @@ def parse_utterance(text: str) -> dict[str, Any]:
         # Do not guess intent silently; surface low confidence for gate
         intent_conf = 0.3
 
+    note = ""
+    if primary_intent in ("credit", "payment") or (name and amount is not None):
+        tokens = norm.split()
+        first_name_tok = strip_case_suffix((name or "").lower().split()[0]) if name and name.strip() else ""
+        num_lower = {nt.lower() for nt in num_tokens}
+        note_tokens: list[str] = []
+        skipped_name = False
+        for tok in tokens:
+            low = tok.lower()
+            if not skipped_name and first_name_tok and strip_case_suffix(low) == first_name_tok:
+                skipped_name = True
+                continue
+            if low in num_lower or low in FILLERS or low in ALL_INTENT_WORDS:
+                continue
+            note_tokens.append(tok)
+        if note_tokens:
+            note = " ".join(note_tokens)
+
     return {
         "raw_text": text,
         "normalized_text": norm,
@@ -338,6 +356,7 @@ def parse_utterance(text: str) -> dict[str, Any]:
         "secondary_intent": secondary_intent,
         "name": name,
         "amount": amount,
+        "note": note,
         "amount_confidence": amount_conf,
         "intent_confidence": intent_conf,
         "nlp_used": nlp_used,

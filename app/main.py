@@ -64,6 +64,7 @@ class CommitRequest(BaseModel):
     type: Literal["credit", "payment"]
     amount: float = Field(..., gt=0)
     raw_text: str = ""
+    note: str = ""
     heard_name: str | None = None  # spoken name the ASR heard; saved as alias automatically
     idempotency_key: str | None = None  # prevents duplicate writes on network/queue retries
 
@@ -320,7 +321,8 @@ def api_customer_statement(
     for t in active_txs:
         sign = "+" if t["type"] == "credit" else "-"
         amt = int(t["amount"]) if float(t["amount"]).is_integer() else t["amount"]
-        note = f" ({t['raw_text']})" if t.get("raw_text") and not t["raw_text"].startswith("[") else ""
+        note_val = t.get("note") or (t.get("raw_text") if t.get("raw_text") and not t["raw_text"].startswith("[") else "")
+        note = f" ({note_val})" if note_val else ""
         lines.append(f"• {sign}₹{amt} [{t['type']}]{note}")
     bal = int(detail["balance"]) if float(detail["balance"]).is_integer() else detail["balance"]
     header = (
@@ -417,6 +419,7 @@ def api_commit(payload: CommitRequest) -> dict[str, object]:
         amount=payload.amount,
         raw_text=payload.raw_text,
         idempotency_key=payload.idempotency_key,
+        note=payload.note,
     )
     if not result:
         raise HTTPException(status_code=404, detail="Customer not found")

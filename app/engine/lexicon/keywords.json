@@ -23,9 +23,14 @@
     ],
     "cancel": [
       "cancel", "undo", "cancel that", "last one cancel pannu", "வேண்டாம்"
+    ],
+    "history_readback": [
+      "last five entries", "last 5 entries", "history readback", "recent entries",
+      "கடைசி ஐந்து பதிவு", "பட்டியல் படி"
     ]
   },
   "_cancel_note": "New cancel phrases (last one cancel pannu, வேண்டாம்) need native speaker review.",
+  "_history_note": "New history_readback Tamil phrases (கடைசி ஐந்து பதிவு, பட்டியல் படி) need native speaker review.",
   "fillers": [
     "rupai", "rupees", "rupay", "rs", "inr", "anna", "akka", "thambi",
     "sir", "ji", "please", "pls", "pannu", "pannungo", "sollu", "me", "to", "for", "from", "of",

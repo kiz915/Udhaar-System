@@ -71,18 +71,48 @@ def get_model_license(model_name: str) -> str:
     return _cached_license[model_name]
 
 
-def _build_initial_prompt() -> str:
-    """Build a shop-domain hotword prompt with Tamil + Tanglish keywords and common names."""
+def is_asr_biasing_enabled() -> bool:
+    """Return True unless ASR_BIASING is explicitly disabled."""
+    return os.getenv("ASR_BIASING", "1").strip().lower() not in ("0", "false", "off")
+
+
+def _build_initial_prompt(customer_names: list[str] | None = None, max_chars: int = 400) -> str | None:
+    """Build a capped shop-domain hotword prompt with saved customer names and Tamil number lexicon."""
+    if not is_asr_biasing_enabled():
+        return None
     lexicon_dir = Path(__file__).resolve().parent.parent / "app" / "engine" / "lexicon"
+    names = [n.strip() for n in (customer_names or []) if n and n.strip()]
+    if not names:
+        try:
+            from app import db as _db
+            names = [c["name"] for c in _db.get_ledger()[:15]]
+        except Exception:
+            names = []
+
+    kw_words: list[str] = []
     kw_path = lexicon_dir / "keywords.json"
     if kw_path.exists():
         try:
             kw = json.loads(kw_path.read_text(encoding="utf-8"))
-            words = [w for lst in kw.get("intents", {}).values() for w in lst[:6]]
-            return "Tamil shop credit ledger: Murugan, Selvi, Karthik, Lakshmi, " + ", ".join(words[:24])
+            kw_words = [w for lst in kw.get("intents", {}).values() for w in lst[:4]]
         except Exception:
             pass
-    return "Tamil shop credit ledger: kadan, varavu, baaki, rupai, கடன், வரவு, பாக்கி, ரூபாய்."
+
+    num_words: list[str] = []
+    num_path = lexicon_dir / "numbers_ta.json"
+    if num_path.exists():
+        try:
+            nd = json.loads(num_path.read_text(encoding="utf-8"))
+            for grp in ("units", "tens", "hundreds", "thousands"):
+                num_words.extend(list(nd.get(grp, {}).keys())[:6])
+        except Exception:
+            pass
+
+    parts = names[:15] + kw_words[:16] + num_words[:20]
+    prompt = "Tamil shop credit ledger: " + ", ".join(dict.fromkeys(parts))
+    if len(prompt) > max_chars:
+        prompt = prompt[: max_chars - 3].rsplit(",", 1)[0] + "..."
+    return prompt
 
 
 def _load_model_if_configured() -> Any:

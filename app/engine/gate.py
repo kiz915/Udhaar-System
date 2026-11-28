@@ -332,9 +332,9 @@ def evaluate_utterance(
             }
         if intent == "credit" and customer_id is not None:
             detail = db.get_customer_detail(customer_id)
-            if detail and (detail["balance"] + amount) > detail.get("credit_limit", 5000.0):
+            limit_val = float(detail.get("credit_limit") or 0.0) if detail else 0.0
+            if detail and limit_val > 0 and (detail["balance"] + amount) > limit_val:
                 projected = round(detail["balance"] + amount, 2)
-                limit_val = detail.get("credit_limit", 5000.0)
                 q_text = f"Credit limit alert: {resolved_name} balance will reach Rs {int(projected) if float(projected).is_integer() else projected} (limit Rs {int(limit_val)}). Confirm?"
                 return {
                     "intent": intent,

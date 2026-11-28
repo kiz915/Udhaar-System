@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import re
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -40,13 +41,13 @@ app = FastAPI(title="Udhaar Voice", version="0.2.0", lifespan=lifespan)
 class CustomerCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     phone: str | None = None
-    credit_limit: float = Field(default=5000.0, gt=0)
+    credit_limit: float = Field(default=0.0, ge=0)
 
 
 class CustomerUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     phone: str | None = None
-    credit_limit: float | None = Field(default=None, gt=0)
+    credit_limit: float | None = Field(default=None, ge=0)
 
 
 class TransactionUpdate(BaseModel):
@@ -125,7 +126,8 @@ async def api_ingest(
         text = str(body.get("text", "") or "")
         active_lang = str(body.get("lang", "ta") or "ta")
         raw_alts = body.get("alternatives") or []
-        if isinstance(raw_alts, list) and len(raw_alts) > 1:
+        rerank_enabled = os.getenv("RERANK_NBEST", "1").strip().lower() not in ("0", "false", "off")
+        if rerank_enabled and isinstance(raw_alts, list) and len(raw_alts) > 1:
             sid = request.headers.get("x-session-id")
             best_res = None
             best_rank = (-1, -1.0)
@@ -185,10 +187,22 @@ async def api_ingest(
     return gate.evaluate_utterance(text=text, lang=active_lang, session_id=request.headers.get("x-session-id"))
 
 
+_BATCH_BOUNDARY_RE = re.compile(
+    r"(\b(?:kadan|baaki|baki|credit|kuduthaar|koduthaar|kuduthanga|koduthanga|varavu|paid|payment|received|gave|settled|கடன்|பாக்கி|வரவு|கொடுத்தார்|கொடுத்தாங்க))\s+(?=[A-Za-z\u0B80-\u0BFF])",
+    re.IGNORECASE,
+)
+
+
+def split_batch_utterances(text: str) -> list[str]:
+    """Split multi-entry dictation by punctuation or intent-keyword boundaries."""
+    marked = _BATCH_BOUNDARY_RE.sub(r"\1\n", text or "")
+    return [p.strip() for p in re.split(r"[\r\n;]+|,(?!\d)", marked) if p.strip()]
+
+
 @app.post("/api/ingest/batch")
 def api_ingest_batch(payload: BatchIngestRequest, request: Request) -> dict[str, object]:
-    """Parse multi-line or comma/semicolon-separated Wispr Flow dictation into multiple items."""
-    parts = [p.strip() for p in re.split(r"[\r\n;]+|,(?!\d)", payload.text) if p.strip()]
+    """Parse multi-line, comma/semicolon-separated, or multi-entry dictation into separate items."""
+    parts = split_batch_utterances(payload.text)
     sid = request.headers.get("x-session-id")
     items = []
     for part in parts:

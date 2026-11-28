@@ -259,8 +259,9 @@ function clearCountdown() {
 
 async function submitText(text, alternatives = null) {
   clearCountdown();
+  const isMultiBoundary = /\b(?:kadan|baaki|baki|credit|kuduthaar|koduthaar|kuduthanga|koduthanga|varavu|paid|payment|received|gave|settled|கடன்|பாக்கி|வரவு|கொடுத்தார்|கொடுத்தாங்க)\s+[A-Za-z\u0B80-\u0BFF]/i.test(text);
   const segments = text.split(/[\r\n;]+|,(?!\d)/).map((s) => s.trim()).filter(Boolean);
-  if (segments.length >= 2) {
+  if (segments.length >= 2 || isMultiBoundary) {
     const batch = await api("/api/ingest/batch", {
       method: "POST",
       headers: {
@@ -289,48 +290,59 @@ async function submitText(text, alternatives = null) {
 
 function renderBatchCard(items) {
   els.resultCard.classList.remove("hidden");
-  const clearItems = items.filter((it) => !it.needs_question && (it.intent === "credit" || it.intent === "payment") && it.customer_id);
   els.resultCard.innerHTML = `
     <div class="result-ta">தொகுப்பு பதிவு (${items.length} items)</div>
-    <div class="result-en">Wispr Flow Batch Dictation — ${clearItems.length} ready to save</div>
+    <div class="result-en">Confirm each entry separately (batch auto-save is disabled)</div>
     <div style="margin:10px 0">
-      ${items.map((it) => `
-        <div class="tx-item">
+      ${items.map((it, idx) => {
+        const canConfirm = !it.needs_question && (it.intent === "credit" || it.intent === "payment") && it.customer_id && it.amount;
+        return `
+        <div class="tx-item" data-batch-idx="${idx}">
           <div>
             <strong>${escapeHtml(it.name || it.raw_text)}</strong> — ₹${formatAmt(it.amount || 0)} (${escapeHtml(it.intent || "?")})
-            <div class="cust-meta">${it.needs_question ? escapeHtml(it.question || "Needs review") : "Ready"}</div>
+            <div class="cust-meta">${it.needs_question ? escapeHtml(it.question || "Needs review") : "Ready — tap Confirm"}</div>
+          </div>
+          <div class="action-row">
+            ${canConfirm ? `<button type="button" class="btn-accent batch-confirm-btn" data-idx="${idx}">Confirm</button>` : ""}
+            <button type="button" class="btn-ghost batch-skip-btn" data-idx="${idx}">Skip</button>
           </div>
         </div>
-      `).join("")}
+      `;
+      }).join("")}
     </div>
     <div class="action-row">
-      ${clearItems.length ? `<button type="button" class="btn-accent" id="commitBatchBtn">Save All Clear (${clearItems.length})</button>` : ""}
-      <button type="button" class="btn-ghost" id="dismissBatchBtn">Dismiss</button>
+      <button type="button" class="btn-ghost" id="dismissBatchBtn">Close</button>
     </div>
   `;
   document.getElementById("dismissBatchBtn").onclick = () => els.resultCard.classList.add("hidden");
-  const commitBtn = document.getElementById("commitBatchBtn");
-  if (commitBtn) {
-    commitBtn.onclick = async () => {
-      for (const it of clearItems) {
-        await api("/api/commit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            customer_id: it.customer_id,
-            type: it.intent,
-            amount: it.amount,
-            raw_text: it.raw_text || "",
-            heard_name: it.spoken_name || null,
-            idempotency_key: (crypto?.randomUUID ? crypto.randomUUID() : `batch-${Date.now()}-${Math.random()}`),
-          }),
-        });
-      }
+  els.resultCard.querySelectorAll(".batch-skip-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const row = els.resultCard.querySelector(`.tx-item[data-batch-idx="${btn.dataset.idx}"]`);
+      if (row) row.remove();
+    });
+  });
+  els.resultCard.querySelectorAll(".batch-confirm-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const it = items[Number(btn.dataset.idx)];
+      if (!it) return;
+      btn.disabled = true;
+      await api("/api/commit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_id: it.customer_id,
+          type: it.intent,
+          amount: it.amount,
+          raw_text: it.raw_text || "",
+          heard_name: it.spoken_name || null,
+          idempotency_key: (crypto?.randomUUID ? crypto.randomUUID() : `batch-${Date.now()}-${Math.random()}`),
+        }),
+      });
       await refreshLedger();
-      speakText(state.lang === "ta" ? `${clearItems.length} பதிவுகள் சேமிக்கப்பட்டது` : `Saved ${clearItems.length} entries`);
-      els.resultCard.innerHTML = `<div class="result-ta">சேமிக்கப்பட்டது (${clearItems.length})</div><div class="result-en">Batch committed.</div>`;
-    };
-  }
+      btn.textContent = "Saved ✓";
+      speakText(state.lang === "ta" ? `${it.name || ""} பதிவு சேமிக்கப்பட்டது` : `Saved ${it.name || ""}`);
+    });
+  });
 }
 
 function handleIngestResult(res, rawText) {
@@ -504,7 +516,11 @@ function renderQuestionCard(res, rawText) {
         )
         .join("")}
     `;
-  } else if (res.question_type === "high_amount" || res.question_type === "confirm_amount" || res.question_type === "credit_limit") {
+  } else if (res.question_type === "credit_limit") {
+    buttonsHtml = `
+      <button type="button" class="btn-accent" id="confirmAmtBtn">Allow</button>
+    `;
+  } else if (res.question_type === "high_amount" || res.question_type === "confirm_amount") {
     buttonsHtml = `
       <button type="button" class="btn-accent" id="confirmAmtBtn">Yes, ₹${formatAmt(res.amount)}</button>
     `;
@@ -525,9 +541,9 @@ function renderQuestionCard(res, rawText) {
   els.resultCard.innerHTML = `
     <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
     <div class="result-en">${escapeHtml(res.caption_en)}</div>
-    <div class="action-row">
+      <div class="action-row">
       ${buttonsHtml}
-      <button type="button" class="btn-ghost" id="dismissQBtn">Dismiss</button>
+      <button type="button" class="btn-ghost" id="dismissQBtn">${res.question_type === "credit_limit" ? "Cancel" : "Dismiss"}</button>
     </div>
   `;
 
@@ -646,7 +662,7 @@ async function openCustomerDetail(cid, autoRemind = false) {
     <div class="section-header">
       <div>
         <h2 style="margin:0">${escapeHtml(detail.name)}</h2>
-        <div class="cust-meta">Balance: ₹${formatAmt(detail.balance)} | Limit: ₹${formatAmt(detail.credit_limit || 5000)} ${detail.aliases.length ? "| Aliases: " + escapeHtml(detail.aliases.join(", ")) : ""}</div>
+        <div class="cust-meta">Balance: ₹${formatAmt(detail.balance)} | Limit: ${detail.credit_limit > 0 ? "₹" + formatAmt(detail.credit_limit) : "Off"} ${detail.aliases.length ? "| Aliases: " + escapeHtml(detail.aliases.join(", ")) : ""}</div>
       </div>
       <div class="action-row">
         <button type="button" id="toggleEditCustBtn" class="btn-ghost">✏️ Edit</button>
@@ -656,7 +672,7 @@ async function openCustomerDetail(cid, autoRemind = false) {
     <form id="editCustomerForm" class="card hidden" style="margin-bottom:12px">
       <div class="field"><label>Name</label><input id="editCustName" value="${escapeHtml(detail.name)}" required /></div>
       <div class="field"><label>Phone</label><input id="editCustPhone" value="${escapeHtml(detail.phone || "")}" /></div>
-      <div class="field"><label>Credit Limit (₹)</label><input id="editCustLimit" type="number" min="1" value="${formatAmt(detail.credit_limit || 5000)}" required /></div>
+      <div class="field"><label>Credit Limit (₹, 0 = off)</label><input id="editCustLimit" type="number" min="0" value="${formatAmt(detail.credit_limit || 0)}" required /></div>
       <div class="action-row">
         <button type="submit" class="btn-primary">Save Changes</button>
         <button type="button" id="deleteCustBtn" class="btn-danger">🗑️ Delete</button>

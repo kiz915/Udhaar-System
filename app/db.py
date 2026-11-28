@@ -45,7 +45,7 @@ def init_db() -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
                 phone TEXT,
-                credit_limit REAL NOT NULL DEFAULT 5000.0,
+                credit_limit REAL NOT NULL DEFAULT 0.0,
                 is_demo INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL
             );
@@ -104,7 +104,7 @@ def init_db() -> None:
         # Safe migration: add credit_limit column on customers
         cust_cols = {r[1] for r in conn.execute("PRAGMA table_info(customers)").fetchall()}
         if "credit_limit" not in cust_cols:
-            conn.execute("ALTER TABLE customers ADD COLUMN credit_limit REAL NOT NULL DEFAULT 5000.0")
+            conn.execute("ALTER TABLE customers ADD COLUMN credit_limit REAL NOT NULL DEFAULT 0.0")
 
         # Safe migration: add idempotency_key column + unique partial index on transactions
         tx_cols = {r[1] for r in conn.execute("PRAGMA table_info(transactions)").fetchall()}
@@ -209,7 +209,7 @@ def get_ledger() -> list[dict[str, Any]]:
                 c.id,
                 c.name,
                 c.phone,
-                COALESCE(c.credit_limit, 5000.0) AS credit_limit,
+                COALESCE(c.credit_limit, 0.0) AS credit_limit,
                 c.is_demo,
                 c.created_at,
                 {_compute_balance_expr()} AS balance,
@@ -280,7 +280,7 @@ def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
     """Return customer metadata, balance, aliases, and transaction history."""
     with get_conn() as conn:
         cust = conn.execute(
-            "SELECT id, name, phone, COALESCE(credit_limit, 5000.0) AS credit_limit, is_demo, created_at FROM customers WHERE id = ?",
+            "SELECT id, name, phone, COALESCE(credit_limit, 0.0) AS credit_limit, is_demo, created_at FROM customers WHERE id = ?",
             (customer_id,),
         ).fetchone()
         if not cust:
@@ -334,7 +334,7 @@ def add_customer(
     name: str,
     phone: str | None = None,
     is_demo: bool = False,
-    credit_limit: float = 5000.0,
+    credit_limit: float = 0.0,
 ) -> dict[str, Any]:
     """Create a new customer and return its record."""
     clean_name = name.strip()

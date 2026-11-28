@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "${APP_PORT:-8000}:8000"
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
     environment:
       - DB_PATH=${DB_PATH:-/data/udhaar.db}
       - DEFAULT_LANG=${DEFAULT_LANG:-ta}
@@ -24,7 +24,7 @@ services:
       context: ./asr
       dockerfile: Dockerfile
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8001:8001"
     environment:
       - ASR_MODEL=${ASR_MODEL:-}
     restart: unless-stopped

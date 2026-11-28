@@ -25,12 +25,11 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 TESTS_DIR = Path(__file__).resolve().parent
 AUDIO_DIR = TESTS_DIR / "audio"
 BROWSER_CSV = TESTS_DIR / "browser_transcripts.csv"
-SENTENCES_CSV = TESTS_DIR / "sentences.csv"
 OUT_PATH = ROOT / "docs" / "asr_bakeoff.csv"
 
 
-def _load_sentences() -> list[dict[str, str]]:
-    with SENTENCES_CSV.open(encoding="utf-8") as f:
+def _load_sentences(prompts: str = "sentences") -> list[dict[str, str]]:
+    with (TESTS_DIR / f"{prompts}.csv").open(encoding="utf-8") as f:
         return [r for r in csv.DictReader(f) if r.get("transcript", "").strip()]
 
 
@@ -44,12 +43,16 @@ def _run_parser(transcript: str) -> dict:
 def _amount_accuracy(rows: list[dict]) -> float:
     if not rows:
         return 0.0
-    correct = sum(
-        1 for r in rows
-        if float(r.get("expected_amount", 0) or 0) == 0.0
-        or abs(float(r.get("got_amount") or 0) - float(r["expected_amount"])) < 0.01
-    )
-    return correct / len(rows)
+    return sum(
+        abs(float(r.get("got_amount") or 0) - float(r.get("expected_amount") or 0)) < 0.01
+        for r in rows
+    ) / len(rows)
+
+
+def _name_accuracy(rows: list[dict]) -> float:
+    from app.engine.aliases import phonetic_norm
+    return sum(phonetic_norm(r["expected_name"]) == phonetic_norm(r["got_name"]) for r in rows) / len(rows)
+
 
 
 def _top_mistakes(pairs: list[tuple[str, str]], n: int = 15) -> list[str]:
@@ -84,7 +87,7 @@ def _edit_distance(a: list[str], b: list[str]) -> int:
     return dp[n]
 
 
-def run_browser_mode() -> dict[str, object]:
+def run_browser_mode(prompts: str = "sentences") -> dict[str, object]:
     if not BROWSER_CSV.exists():
         print(f"[browser] {BROWSER_CSV} not found — recording 'not run'. Use /bench to collect browser transcripts.")
         return _not_run_row("browser", "Web Speech API")
@@ -94,7 +97,7 @@ def run_browser_mode() -> dict[str, object]:
     if not rows:
         return _not_run_row("browser", "Web Speech API")
 
-    sentences = {r.get("id", ""): r for r in _load_sentences()}
+    sentences = {r.get("id", ""): r for r in _load_sentences(prompts)}
     results, latencies, mistakes = [], [], []
     wer_total, wer_count = 0.0, 0
     cer_total, cer_count = 0.0, 0
@@ -102,7 +105,7 @@ def run_browser_mode() -> dict[str, object]:
     for row in rows:
         ref_row = sentences.get(row.get("id", ""), {})
         transcript = row.get("transcript", "").strip()
-        if not transcript:
+        if not ref_row:
             continue
         lat = float(row.get("latency_s") or 0.0)
         latencies.append(lat)
@@ -124,12 +127,15 @@ def run_browser_mode() -> dict[str, object]:
         results.append({
             "expected_intent": exp_intent or "",
             "got_intent": got_intent or "",
+            "speaker": row.get("speaker") or "unknown",
+            "expected_name": ref_row.get("expected_name") or "",
+            "got_name": parsed.get("name") or "",
             "expected_amount": ref_row.get("expected_amount", "0"),
             "got_amount": str(parsed.get("amount") or 0),
         })
 
     if not results:
-        return _not_run_row("browser", "Web Speech API", "browser built-in")
+        return _not_run_row("browser", "Web Speech API")
 
     if mistakes:
         print("\n[browser] Top 15 transcript mistakes:")
@@ -137,22 +143,22 @@ def run_browser_mode() -> dict[str, object]:
             print(f"  {m}")
 
     n = len(results)
-    noisy_count = sum(1 for r in rows if "noise" in str(r.get("noise", "")).lower() or "noisy" in str(r.get("noise", "")).lower())
+    noisy_count = "not measured"  # Browser capture does not label recording conditions.
     return {
         "engine": "browser",
         "model": "Web Speech API",
         "n_clips": n,
-        "n_speakers": len({r.get("speaker", "speaker1") for r in rows}),
+        "n_speakers": len({r["speaker"] for r in results}),
         "noisy_clips": noisy_count,
         "intent_acc": f"{sum(1 for r in results if (r['expected_intent'] or None) == (r['got_intent'] or None)) / n:.3f}",
-        "name_acc": "not measured",
+        "name_acc": f"{_name_accuracy(results):.3f}",
         "amount_acc": f"{_amount_accuracy(results):.3f}",
         "avg_latency_s": f"{statistics.mean(latencies):.3f}",
         "p95_latency_s": f"{sorted(latencies)[min(n - 1, int(0.95 * n))]:.3f}",
     }
 
 
-def run_local_asr_mode(model_name: str, engine_label: str) -> dict[str, object]:
+def run_local_asr_mode(model_name: str, engine_label: str, prompts: str = "sentences") -> dict[str, object]:
     if not model_name:
         return _not_run_row(engine_label, "not configured")
 
@@ -172,7 +178,7 @@ def run_local_asr_mode(model_name: str, engine_label: str) -> dict[str, object]:
     prompt = _build_initial_prompt()
     model = WhisperModel(model_name, device="cpu", compute_type="int8")
 
-    sentences_map = {r["id"]: r for r in _load_sentences() if r.get("id")}
+    sentences_map = {r["id"]: r for r in _load_sentences(prompts) if r.get("id")}
     results, latencies, mistakes = [], [], []
     wer_total, wer_count = 0.0, 0
     cer_total, cer_count = 0.0, 0
@@ -181,6 +187,8 @@ def run_local_asr_mode(model_name: str, engine_label: str) -> dict[str, object]:
         row_id = clip.stem.split("_")[0]
         ref_row = sentences_map.get(row_id, {})
 
+        if not ref_row:
+            continue
         t0 = time.perf_counter()
         segments, _ = model.transcribe(str(clip), initial_prompt=prompt)
         transcript = " ".join(s.text for s in segments).strip()
@@ -202,6 +210,9 @@ def run_local_asr_mode(model_name: str, engine_label: str) -> dict[str, object]:
         results.append({
             "expected_intent": exp_intent or "",
             "got_intent": parsed["intent"] or "",
+            "clip": clip,
+            "expected_name": ref_row.get("expected_name") or "",
+            "got_name": parsed.get("name") or "",
             "expected_amount": ref_row.get("expected_amount", "0"),
             "got_amount": str(parsed.get("amount") or 0),
         })
@@ -212,6 +223,9 @@ def run_local_asr_mode(model_name: str, engine_label: str) -> dict[str, object]:
             print(f"  {m}")
 
     n = len(results)
+    if not n:
+        return _not_run_row(engine_label, model_name)
+    clips = [r["clip"] for r in results]
     speakers = {c.stem.split("_")[1] if len(c.stem.split("_")) > 1 else "unknown" for c in clips}
     noisy_count = sum(1 for c in clips if len(c.stem.split("_")) > 2 and "noise" in c.stem.split("_")[2].lower())
     return {
@@ -221,7 +235,7 @@ def run_local_asr_mode(model_name: str, engine_label: str) -> dict[str, object]:
         "n_speakers": len(speakers),
         "noisy_clips": noisy_count,
         "intent_acc": f"{sum(1 for r in results if (r['expected_intent'] or None) == (r['got_intent'] or None)) / n:.3f}",
-        "name_acc": "not measured",
+        "name_acc": f"{_name_accuracy(results):.3f}",
         "amount_acc": f"{_amount_accuracy(results):.3f}",
         "avg_latency_s": f"{statistics.mean(latencies):.3f}",
         "p95_latency_s": f"{sorted(latencies)[min(n - 1, int(0.95 * n))]:.3f}",
@@ -232,31 +246,33 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="ASR Bake-off")
     parser.add_argument("--mode", choices=["browser", "audio", "all"], default="all")
     parser.add_argument("--model", default=None, help="Override ASR_MODEL env var")
+    parser.add_argument("--prompts", choices=["sentences", "heldout"], default="sentences")
     args = parser.parse_args()
 
     rows: list[dict[str, object]] = []
     if args.mode in ("browser", "all"):
-        rows.append(run_browser_mode())
+        rows.append(run_browser_mode(args.prompts))
     if args.mode in ("audio", "all"):
-        rows.append(run_local_asr_mode("small", "local_whisper"))
+        rows.append(run_local_asr_mode("small", "local_whisper", args.prompts))
         env_model = (args.model or os.getenv("ASR_MODEL", "")).strip()
         if env_model and env_model != "small":
-            rows.append(run_local_asr_mode(env_model, "local_asr_model"))
+            rows.append(run_local_asr_mode(env_model, "local_asr_model", args.prompts))
         elif not env_model:
             rows.append(_not_run_row("local_asr_model", "ASR_MODEL unset"))
 
-    OUT_PATH.parent.mkdir(exist_ok=True)
+    output = OUT_PATH if args.prompts == "sentences" else OUT_PATH.with_name("asr_bakeoff_heldout.csv")
+    output.parent.mkdir(exist_ok=True)
     fieldnames = [
         "engine", "model", "n_clips", "n_speakers", "noisy_clips",
         "intent_acc", "name_acc", "amount_acc",
         "avg_latency_s", "p95_latency_s",
     ]
-    with OUT_PATH.open("w", newline="", encoding="utf-8") as f:
+    with output.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
 
-    print(f"\n=== ASR Bake-off -> {OUT_PATH} ===")
+    print(f"\n=== ASR Bake-off -> {output} ===")
     for r in rows:
         print(f"  {r['engine']} ({r['model']}): clips={r['n_clips']} noisy={r['noisy_clips']} intent={r['intent_acc']} amt={r['amount_acc']}")
     if all(r["n_clips"] == "not run" for r in rows):

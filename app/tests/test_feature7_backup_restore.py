@@ -64,3 +64,31 @@ def test_restore_into_empty_database(client: TestClient) -> None:
     res = client.post("/api/restore", json={"backup": backup, "confirm": True})
     assert res.status_code == 200
     assert len(client.get("/api/ledger").json()["customers"]) == len(backup["tables"]["customers"])
+
+
+def test_invalid_rows_identified_without_changing_ledger(client):
+    from copy import deepcopy
+
+    original = client.get("/api/backup").json()
+    for table, edit in [
+        ("transactions", {"customer_id": 999999}),
+        ("transactions", {"amount": 0}),
+        ("customers", {"name": ""}),
+        ("customers", {"id": original["tables"]["customers"][1]["id"]}),
+    ]:
+        backup = deepcopy(original)
+        backup["tables"][table][0].update(edit)
+        for confirmed in (False, True):
+            res = client.post("/api/restore", json={"backup": backup, "confirm": confirmed})
+            assert res.status_code == 422
+            expected_row = 2 if "id" in edit else 1
+            assert f"{table} row {expected_row}" in res.json()["detail"]
+            assert client.get("/api/backup").json()["tables"] == original["tables"]
+
+
+def test_saved_corrections_round_trip(client):
+    client.post("/api/intent-correction", json={"utterance": "kasu vandhudhu", "corrected_intent": "payment"})
+    backup = client.get("/api/backup").json()
+    assert backup["tables"]["intent_corrections"]
+    assert client.post("/api/restore", json={"backup": backup, "confirm": True}).status_code == 200
+    assert client.get("/api/backup").json()["tables"] == backup["tables"]

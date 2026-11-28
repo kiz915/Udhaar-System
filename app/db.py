@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import math
 import os
 import re
 import secrets
 import sqlite3
+import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -84,6 +86,10 @@ def init_db() -> None:
                 utterance TEXT NOT NULL,
                 corrected_intent TEXT NOT NULL CHECK (corrected_intent IN ('credit', 'payment', 'query', 'remind')),
                 created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS pin_sessions (
+                digest TEXT PRIMARY KEY, expires_at REAL NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS failure_log (
@@ -415,7 +421,7 @@ def export_backup() -> dict[str, Any]:
         tables = {}
         for tbl in ("customers", "transactions", "aliases", "settings", "intent_corrections"):
             rows = conn.execute(f"SELECT * FROM {tbl}").fetchall()
-            tables[tbl] = [dict(r) for r in rows]
+            tables[tbl] = [dict(r) for r in rows if tbl != "settings" or r["key"] not in PIN_SETTINGS]
     return {
         "schema_version": BACKUP_SCHEMA_VERSION,
         "exported_at": datetime.now(timezone.utc).isoformat(),
@@ -423,99 +429,80 @@ def export_backup() -> dict[str, Any]:
     }
 
 
+PIN_SETTINGS = {"pin_hash", "pin_fail_count", "pin_locked_until", "feature_pin_lock", "pin_idle_minutes"}
+
+
 def validate_and_summarize_backup(payload: dict[str, Any]) -> dict[str, int]:
-    """Validate backup schema_version and structure; return dry-run row counts."""
-    if not isinstance(payload, dict):
-        raise ValueError("Backup payload must be a JSON object")
+    return restore_backup(payload, preview=True)
+
+
+def restore_backup(payload: dict[str, Any], *, preview: bool = False) -> dict[str, int]:
+    """Exercise the same constraints for preview and restore. Preview rolls back."""
     if payload.get("schema_version") != BACKUP_SCHEMA_VERSION:
-        raise ValueError(f"Unsupported schema_version: {payload.get('schema_version')!r}")
+        raise ValueError("Unsupported backup version")
     tables = payload.get("tables")
     if not isinstance(tables, dict):
-        raise ValueError("Missing 'tables' object in backup")
-    for req in ("customers", "transactions", "aliases", "settings"):
-        if not isinstance(tables.get(req), list):
-            raise ValueError(f"Invalid or missing table list: {req}")
-    return {
-        "customers": len(tables["customers"]),
-        "transactions": len(tables["transactions"]),
-        "aliases": len(tables["aliases"]),
-        "settings": len(tables["settings"]),
-        "intent_corrections": len(tables.get("intent_corrections") or []),
+        raise ValueError("Missing tables object")
+    required = {
+        "customers": ("id", "name", "created_at"),
+        "transactions": ("id", "customer_id", "type", "amount", "created_at"),
+        "aliases": ("id", "customer_id", "alias", "created_at"),
+        "settings": ("key", "value"),
+        "intent_corrections": ("id", "utterance", "corrected_intent", "created_at"),
     }
-
-
-def restore_backup(payload: dict[str, Any]) -> dict[str, int]:
-    """Replace all database tables in one atomic SQLite transaction."""
-    counts = validate_and_summarize_backup(payload)
-    tables = payload["tables"]
+    counts = {}
     with get_conn() as conn:
-        conn.execute("PRAGMA foreign_keys = OFF")
-        conn.execute("DELETE FROM transactions")
-        conn.execute("DELETE FROM aliases")
-        conn.execute("DELETE FROM customers")
-        conn.execute("DELETE FROM settings")
-        conn.execute("DELETE FROM intent_corrections")
-
-        for c in tables["customers"]:
-            conn.execute(
-                """
-                INSERT INTO customers (id, name, phone, credit_limit, promised_date, reminder_language, snooze_until, do_not_remind, is_demo, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    c["id"],
-                    c["name"],
-                    c.get("phone"),
-                    float(c.get("credit_limit") or 0.0),
-                    c.get("promised_date"),
-                    c.get("reminder_language"),
-                    c.get("snooze_until"),
-                    int(bool(c.get("do_not_remind", 0))),
-                    int(bool(c.get("is_demo", 0))),
-                    c["created_at"],
-                ),
-            )
-        for t in tables["transactions"]:
-            conn.execute(
-                """
-                INSERT INTO transactions (id, customer_id, type, amount, raw_text, note, idempotency_key, is_undone, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    t["id"],
-                    t["customer_id"],
-                    t["type"],
-                    float(t["amount"]),
-                    t.get("raw_text", ""),
-                    t.get("note", ""),
-                    t.get("idempotency_key"),
-                    int(bool(t.get("is_undone", 0))),
-                    t["created_at"],
-                ),
-            )
-        for a in tables["aliases"]:
-            conn.execute(
-                """
-                INSERT INTO aliases (id, customer_id, alias, source_heard, created_at)
-                VALUES (?, ?, ?, ?, ?)
-                """,
-                (a["id"], a["customer_id"], a["alias"], a.get("source_heard"), a["created_at"]),
-            )
-        for s in tables["settings"]:
-            conn.execute(
-                "INSERT INTO settings (key, value) VALUES (?, ?)",
-                (s["key"], str(s["value"])),
-            )
-        for ic in tables.get("intent_corrections") or []:
-            conn.execute(
-                """
-                INSERT INTO intent_corrections (id, utterance, predicted_intent, corrected_intent, created_at)
-                VALUES (?, ?, ?, ?, ?)
-                """,
-                (ic["id"], ic["utterance"], ic.get("predicted_intent"), ic["corrected_intent"], ic["created_at"]),
-            )
-        conn.execute("PRAGMA foreign_keys = ON")
+        for table in reversed(required):
+            if table == "settings":
+                placeholders = ",".join("?" for _ in PIN_SETTINGS)
+                conn.execute(f"DELETE FROM settings WHERE key NOT IN ({placeholders})", tuple(PIN_SETTINGS))
+            else:
+                conn.execute(f"DELETE FROM {table}")
+        for table, fields in required.items():
+            rows = tables.get(table, [] if table == "intent_corrections" else None)
+            if not isinstance(rows, list):
+                raise ValueError(f"Missing or invalid table: {table}")
+            columns = [r["name"] for r in conn.execute(f"PRAGMA table_info({table})")]
+            counts[table] = 0
+            for number, row in enumerate(rows, 1):
+                try:
+                    if not isinstance(row, dict) or any(row.get(k) in (None, "") for k in fields if k != "value"):
+                        raise ValueError("missing required field")
+                    if table == "settings" and row["key"] in PIN_SETTINGS:
+                        continue
+                    for key in ("id", "customer_id"):
+                        if key in fields and (type(row[key]) is not int or row[key] <= 0):
+                            raise ValueError(f"invalid {key}")
+                    for key in ("amount", "credit_limit"):
+                        if key in row and (not math.isfinite(float(row[key])) or float(row[key]) < 0):
+                            raise ValueError(f"invalid {key}")
+                    if "created_at" in fields:
+                        datetime.fromisoformat(row["created_at"])
+                    if table == "settings" and row["key"] in {"overdue_days", "duplicate_window_sec", "amount_sanity_multiplier"}:
+                        int(row["value"])
+                    keys = [k for k in columns if k in row]
+                    params = ",".join("?" for _ in keys)
+                    conn.execute(f"INSERT INTO {table} ({','.join(keys)}) VALUES ({params})", [row[k] for k in keys])
+                    counts[table] += 1
+                except (KeyError, TypeError, ValueError, OverflowError, sqlite3.Error) as exc:
+                    raise ValueError(f"{table} row {number}: {exc}") from exc
+        if preview:
+            conn.rollback()
     return counts
+
+
+def pin_session_required(token: str) -> bool:
+    """Check the active device lock and renew a valid session's idle deadline."""
+    with get_conn() as conn:
+        data = dict(conn.execute("SELECT key,value FROM settings WHERE key IN ('feature_pin_lock','pin_hash','pin_idle_minutes')"))
+        if data.get("feature_pin_lock") != "1" or not data.get("pin_hash"):
+            return False
+        now = time.time()
+        digest = hashlib.sha256(token.encode()).hexdigest()
+        return not conn.execute(
+            "UPDATE pin_sessions SET expires_at=? WHERE digest=? AND expires_at>?",
+            (now + int(data.get("pin_idle_minutes", 5)) * 60, digest, now),
+        ).rowcount
 
 
 def _hash_pin(pin: str, salt_hex: str | None = None) -> str:
@@ -530,6 +517,7 @@ def set_pin(pin: str) -> dict[str, Any]:
         raise ValueError("PIN must be exactly 4 digits")
     hashed = _hash_pin(pin)
     with get_conn() as conn:
+        conn.execute("DELETE FROM pin_sessions")
         for k, v in (("pin_hash", hashed), ("feature_pin_lock", "1"), ("pin_fail_count", "0"), ("pin_locked_until", "0")):
             conn.execute(
                 "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -538,13 +526,14 @@ def set_pin(pin: str) -> dict[str, Any]:
     return {"enabled": True, "has_pin": True}
 
 
-def verify_pin(pin: str, now_ts: float | None = None) -> dict[str, Any]:
+def verify_pin(pin: str, now_ts: float | None = None, *, session_token: str | None = None) -> dict[str, Any]:
     """Verify 4-digit PIN with growing delay on wrong attempts."""
     import time as _time
 
     now = now_ts if now_ts is not None else _time.time()
     with get_conn() as conn:
-        rows = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings WHERE key IN ('pin_hash', 'pin_fail_count', 'pin_locked_until')").fetchall()}
+        conn.execute("BEGIN IMMEDIATE")
+        rows = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings WHERE key IN ('pin_hash', 'pin_fail_count', 'pin_locked_until', 'pin_idle_minutes')").fetchall()}
         locked_until = float(rows.get("pin_locked_until", "0") or "0")
         if locked_until > now:
             return {"verified": False, "retry_after_sec": int(locked_until - now) + 1, "locked": True}
@@ -555,6 +544,11 @@ def verify_pin(pin: str, now_ts: float | None = None) -> dict[str, Any]:
         salt_hex, expected_hex = stored.split(":", 1)
         cand_hex = _hash_pin(pin or "", salt_hex=salt_hex).split(":", 1)[1]
         if hmac.compare_digest(cand_hex, expected_hex):
+            if session_token:
+                conn.execute("DELETE FROM pin_sessions WHERE expires_at <= ?", (now,))
+                conn.execute("INSERT INTO pin_sessions VALUES (?, ?)", (
+                    hashlib.sha256(session_token.encode()).hexdigest(), now + int(rows.get("pin_idle_minutes", 5)) * 60,
+                ))
             conn.execute("INSERT INTO settings (key, value) VALUES ('pin_fail_count', '0') ON CONFLICT(key) DO UPDATE SET value = '0'")
             conn.execute("INSERT INTO settings (key, value) VALUES ('pin_locked_until', '0') ON CONFLICT(key) DO UPDATE SET value = '0'")
             return {"verified": True, "retry_after_sec": 0, "locked": False}
@@ -582,6 +576,7 @@ def reset_app_data_and_pin() -> None:
         conn.execute("DELETE FROM settings")
         conn.execute("DELETE FROM intent_corrections")
         conn.execute("DELETE FROM failure_log")
+        conn.execute("DELETE FROM pin_sessions")
 
 
 def log_failure(
@@ -641,17 +636,18 @@ def clear_failure_log() -> int:
 
 def get_daily_summary() -> dict[str, Any]:
     """Compute today's credit/payment totals and overall shop pending summary."""
-    today_prefix = datetime.now(timezone.utc).date().isoformat()
+    from app.engine.promise import IST, ist_today
+    midnight = datetime.combine(ist_today(), datetime.min.time(), tzinfo=IST)
     with get_conn() as conn:
         row = conn.execute(
             """
-            SELECT
-                COUNT(CASE WHEN is_undone = 0 AND created_at LIKE ? THEN 1 END) AS today_count,
-                COALESCE(SUM(CASE WHEN is_undone = 0 AND type = 'credit' AND created_at LIKE ? THEN amount ELSE 0 END), 0) AS today_credit,
-                COALESCE(SUM(CASE WHEN is_undone = 0 AND type = 'payment' AND created_at LIKE ? THEN amount ELSE 0 END), 0) AS today_payment
-            FROM transactions
+            SELECT COUNT(*) AS today_count,
+                COALESCE(SUM(CASE WHEN type='credit' THEN amount END), 0) AS today_credit,
+                COALESCE(SUM(CASE WHEN type='payment' THEN amount END), 0) AS today_payment
+            FROM transactions WHERE is_undone=0
+                AND julianday(created_at) >= julianday(?) AND julianday(created_at) < julianday(?)
             """,
-            (f"{today_prefix}%", f"{today_prefix}%", f"{today_prefix}%"),
+            (midnight.isoformat(), (midnight + timedelta(days=1)).isoformat()),
         ).fetchone()
     ledger = get_ledger()
     total_pending = sum(max(0.0, c["balance"]) for c in ledger)
@@ -793,6 +789,10 @@ def has_recent_duplicate(
             return False
 
 
+class CommitConflict(ValueError):
+    """A retry key already belongs to a different ledger entry."""
+
+
 def commit_transaction(
     customer_id: int,
     tx_type: str,
@@ -810,6 +810,7 @@ def commit_transaction(
     clean_key = idempotency_key.strip() if idempotency_key and idempotency_key.strip() else None
     now = datetime.now(timezone.utc).isoformat()
     with get_conn() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         cust = conn.execute(
             "SELECT id, name FROM customers WHERE id = ?",
             (customer_id,),
@@ -823,6 +824,8 @@ def commit_transaction(
                 (clean_key,),
             ).fetchone()
             if existing:
+                if (existing["customer_id"], existing["type"], existing["amount"]) != (customer_id, tx_type, amount):
+                    raise CommitConflict("This retry key belongs to a different ledger entry")
                 bal_row = conn.execute(
                     f"SELECT {_compute_balance_expr()} AS balance FROM transactions t WHERE t.customer_id = ?",
                     (existing["customer_id"],),

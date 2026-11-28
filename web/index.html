@@ -93,6 +93,7 @@
       <div class="section-header">
         <h2 id="ledgerHeading" data-i18n="ledger_heading">Ledger</h2>
         <span id="retryQueueBadge" class="overdue-days hidden" title="Commit retry queue"></span>
+        <div id="retryProblems" aria-live="polite"></div>
         <div class="action-row">
           <button id="remindAllBtn" type="button" class="btn-ghost" data-i18n="remind_overdue">Remind Overdue</button>
           <button id="addCustBtn" type="button" class="btn-primary" data-i18n="add_customer">+ Customer</button>
@@ -193,7 +194,7 @@
         <button type="button" id="pinUnlockBtn" class="btn-primary" data-i18n="unlock_btn">Unlock</button>
       </div>
       <div id="pinUnlockErr" class="note" style="color:var(--red-ink)"></div>
-      <button type="button" id="forgotPinBtn" class="btn-danger" style="margin-top:8px" data-i18n="forgot_pin_btn">Forgot PIN (Restore Backup / Reset App)</button>
+      <button type="button" id="forgotPinBtn" class="btn-danger" style="margin-top:8px" data-i18n="forgot_pin_btn">Reset ledger with current PIN</button>
     </div>
   </div>
 

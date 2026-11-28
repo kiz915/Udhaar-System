@@ -43,6 +43,18 @@ class CustomerCreate(BaseModel):
     credit_limit: float = Field(default=5000.0, gt=0)
 
 
+class CustomerUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    phone: str | None = None
+    credit_limit: float | None = Field(default=None, gt=0)
+
+
+class TransactionUpdate(BaseModel):
+    type: Literal["credit", "payment"] | None = None
+    amount: float | None = Field(default=None, gt=0)
+    raw_text: str | None = None
+
+
 class CommitRequest(BaseModel):
     customer_id: int
     type: Literal["credit", "payment"]
@@ -204,6 +216,80 @@ def api_customer_detail(customer_id: int) -> dict[str, object]:
 def api_create_customer(payload: CustomerCreate) -> dict[str, object]:
     """Add a new customer."""
     return db.add_customer(payload.name, payload.phone, is_demo=False, credit_limit=payload.credit_limit)
+
+
+@app.patch("/api/customers/{customer_id}")
+def api_update_customer(customer_id: int, payload: CustomerUpdate) -> dict[str, object]:
+    """Edit customer name, phone, or credit limit."""
+    updated = db.update_customer(
+        customer_id,
+        name=payload.name,
+        phone=payload.phone,
+        credit_limit=payload.credit_limit,
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    return updated
+
+
+@app.delete("/api/customers/{customer_id}")
+def api_delete_customer(customer_id: int) -> dict[str, object]:
+    """Delete a customer."""
+    if not db.delete_customer(customer_id):
+        raise HTTPException(status_code=404, detail="Customer not found")
+    return {"status": "deleted", "customer_id": customer_id}
+
+
+@app.patch("/api/transactions/{transaction_id}")
+def api_update_transaction(transaction_id: int, payload: TransactionUpdate) -> dict[str, object]:
+    """Edit an existing transaction's type, amount, or note."""
+    updated = db.update_transaction(
+        transaction_id,
+        tx_type=payload.type,
+        amount=payload.amount,
+        raw_text=payload.raw_text,
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    return updated
+
+
+@app.get("/api/customers/{customer_id}/statement")
+def api_customer_statement(
+    customer_id: int,
+    lang: Literal["ta", "en"] = Query(default="ta"),
+) -> dict[str, object]:
+    """Build a shareable mini-passbook statement (last 5 transactions + balance)."""
+    detail = db.get_customer_detail(customer_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail="Customer not found")
+    settings = db.get_settings()
+    active_txs = [t for t in detail["transactions"] if not t["is_undone"]][:5]
+    lines = []
+    for t in active_txs:
+        sign = "+" if t["type"] == "credit" else "-"
+        amt = int(t["amount"]) if float(t["amount"]).is_integer() else t["amount"]
+        note = f" ({t['raw_text']})" if t.get("raw_text") and not t["raw_text"].startswith("[") else ""
+        lines.append(f"• {sign}₹{amt} [{t['type']}]{note}")
+    bal = int(detail["balance"]) if float(detail["balance"]).is_integer() else detail["balance"]
+    header = (
+        f"{settings['shop_name']} — {detail['name']} கணக்கு அறிக்கை"
+        if lang == "ta"
+        else f"{settings['shop_name']} — Statement for {detail['name']}"
+    )
+    footer = (
+        f"மொத்த பாக்கி: ₹{bal} | UPI: {settings['upi_id']}"
+        if lang == "ta"
+        else f"Total Balance: Rs {bal} | UPI: {settings['upi_id']}"
+    )
+    message = "\n".join([header, *(lines or ["(No recent transactions)"]), footer])
+    phone_digits = re.sub(r"\D", "", detail["phone"] or "")
+    wa_link = None
+    if phone_digits:
+        if len(phone_digits) == 10:
+            phone_digits = f"91{phone_digits}"
+        wa_link = f"https://wa.me/{phone_digits}?text={quote(message)}"
+    return {"message": message, "has_phone": bool(phone_digits), "wa_me_url": wa_link}
 
 
 @app.post("/api/customers/{customer_id}/settle")

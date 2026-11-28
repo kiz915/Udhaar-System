@@ -451,6 +451,69 @@ def undo_transaction(transaction_id: int) -> dict[str, Any] | None:
     }
 
 
+def update_customer(
+    customer_id: int,
+    name: str | None = None,
+    phone: str | None = None,
+    credit_limit: float | None = None,
+) -> dict[str, Any] | None:
+    """Update customer name, phone, and/or credit_limit."""
+    with get_conn() as conn:
+        cust = conn.execute("SELECT id, name, phone, COALESCE(credit_limit, 5000.0) AS credit_limit FROM customers WHERE id = ?", (customer_id,)).fetchone()
+        if not cust:
+            return None
+        new_name = name.strip() if name is not None and name.strip() else cust["name"]
+        new_phone = (phone.strip() or None) if phone is not None else cust["phone"]
+        new_limit = float(credit_limit) if credit_limit is not None else float(cust["credit_limit"])
+        conn.execute(
+            "UPDATE customers SET name = ?, phone = ?, credit_limit = ? WHERE id = ?",
+            (new_name, new_phone, new_limit, customer_id),
+        )
+    return get_customer_detail(customer_id)
+
+
+def delete_customer(customer_id: int) -> bool:
+    """Delete a customer and cascade-delete their transactions/aliases."""
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM customers WHERE id = ?", (customer_id,))
+        return cur.rowcount > 0
+
+
+def update_transaction(
+    transaction_id: int,
+    tx_type: str | None = None,
+    amount: float | None = None,
+    raw_text: str | None = None,
+) -> dict[str, Any] | None:
+    """Edit an existing transaction's type, amount, or note and recompute balance."""
+    with get_conn() as conn:
+        tx = conn.execute(
+            "SELECT id, customer_id, type, amount, raw_text FROM transactions WHERE id = ?",
+            (transaction_id,),
+        ).fetchone()
+        if not tx:
+            return None
+        new_type = tx_type if tx_type in ("credit", "payment") else tx["type"]
+        new_amt = float(amount) if amount is not None and amount > 0 else float(tx["amount"])
+        new_text = raw_text if raw_text is not None else tx["raw_text"]
+        conn.execute(
+            "UPDATE transactions SET type = ?, amount = ?, raw_text = ? WHERE id = ?",
+            (new_type, new_amt, new_text, transaction_id),
+        )
+        bal_row = conn.execute(
+            f"SELECT {_compute_balance_expr()} AS balance FROM transactions t WHERE t.customer_id = ?",
+            (tx["customer_id"],),
+        ).fetchone()
+    return {
+        "transaction_id": transaction_id,
+        "customer_id": tx["customer_id"],
+        "type": new_type,
+        "amount": new_amt,
+        "raw_text": new_text,
+        "new_balance": round(float(bal_row["balance"]), 2),
+    }
+
+
 def add_alias(customer_id: int, alias: str, source_heard: str | None = None) -> dict[str, Any] | None:
     """Attach a spoken name variant to an existing customer."""
     clean_alias = alias.strip().lower()

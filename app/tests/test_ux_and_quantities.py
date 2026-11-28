@@ -89,3 +89,28 @@ def test_credit_limit_guard_eod_csv_and_settle(client: TestClient) -> None:
 
     eod_res = client.get("/api/eod-report?lang=en").json()
     assert "Daily Closing Report" in eod_res["text"]
+
+
+def test_edit_customer_edit_transaction_statement_and_delete(client: TestClient) -> None:
+    """Verify full editability (customer + transaction), shareable statement, and delete."""
+    cust = client.post("/api/customers", json={"name": "EditMe", "phone": "9999900000"}).json()
+    cid = cust["id"]
+
+    upd_cust = client.patch(
+        f"/api/customers/{cid}",
+        json={"name": "EditMe Updated", "phone": "9888811111", "credit_limit": 8000},
+    )
+    assert upd_cust.status_code == 200
+    assert upd_cust.json()["name"] == "EditMe Updated"
+    assert upd_cust.json()["credit_limit"] == 8000.0
+
+    tx = client.post("/api/commit", json={"customer_id": cid, "type": "credit", "amount": 200, "raw_text": "milk"}).json()
+    upd_tx = client.patch(f"/api/transactions/{tx['transaction_id']}", json={"amount": 350, "raw_text": "milk + rice"})
+    assert upd_tx.status_code == 200
+    assert upd_tx.json()["new_balance"] == 350.0
+
+    stmt = client.get(f"/api/customers/{cid}/statement?lang=en").json()
+    assert "350" in stmt["message"]
+    assert stmt["wa_me_url"].startswith("https://wa.me/919888811111?text=")
+
+    assert client.delete(f"/api/customers/{cid}").status_code == 200

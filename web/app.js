@@ -625,6 +625,7 @@ function renderQuestionCard(res, rawText) {
 
 async function openCustomerDetail(cid, autoRemind = false) {
   const detail = await api(`/api/customers/${cid}`);
+  const lastActiveTx = detail.transactions.find((t) => !t.is_undone);
   const txHtml = detail.transactions.length
     ? detail.transactions
         .map(
@@ -634,7 +635,7 @@ async function openCustomerDetail(cid, autoRemind = false) {
           <strong>${t.type.toUpperCase()}</strong> ₹${formatAmt(t.amount)}
           <div class="cust-meta">${escapeHtml(t.raw_text || "")}</div>
         </div>
-        ${!t.is_undone ? `<button type="button" class="btn-ghost undo-item-btn" data-tid="${t.id}">Undo</button>` : ""}
+        ${!t.is_undone ? `<div class="action-row"><button type="button" class="btn-ghost edit-tx-btn" data-tid="${t.id}" data-type="${t.type}" data-amt="${t.amount}" data-note="${escapeHtml(t.raw_text || "")}">✏️</button><button type="button" class="btn-ghost undo-item-btn" data-tid="${t.id}">Undo</button></div>` : ""}
       </div>
     `
         )
@@ -645,13 +646,27 @@ async function openCustomerDetail(cid, autoRemind = false) {
     <div class="section-header">
       <div>
         <h2 style="margin:0">${escapeHtml(detail.name)}</h2>
-        <div class="cust-meta">Balance: ₹${formatAmt(detail.balance)} ${detail.aliases.length ? "| Aliases: " + escapeHtml(detail.aliases.join(", ")) : ""}</div>
+        <div class="cust-meta">Balance: ₹${formatAmt(detail.balance)} | Limit: ₹${formatAmt(detail.credit_limit || 5000)} ${detail.aliases.length ? "| Aliases: " + escapeHtml(detail.aliases.join(", ")) : ""}</div>
       </div>
-      <button type="button" id="closeDetailBtn">✕</button>
+      <div class="action-row">
+        <button type="button" id="toggleEditCustBtn" class="btn-ghost">✏️ Edit</button>
+        <button type="button" id="closeDetailBtn">✕</button>
+      </div>
     </div>
+    <form id="editCustomerForm" class="card hidden" style="margin-bottom:12px">
+      <div class="field"><label>Name</label><input id="editCustName" value="${escapeHtml(detail.name)}" required /></div>
+      <div class="field"><label>Phone</label><input id="editCustPhone" value="${escapeHtml(detail.phone || "")}" /></div>
+      <div class="field"><label>Credit Limit (₹)</label><input id="editCustLimit" type="number" min="1" value="${formatAmt(detail.credit_limit || 5000)}" required /></div>
+      <div class="action-row">
+        <button type="submit" class="btn-primary">Save Changes</button>
+        <button type="button" id="deleteCustBtn" class="btn-danger">🗑️ Delete</button>
+      </div>
+    </form>
     <div class="action-row" style="margin-bottom:12px">
-      <button type="button" class="btn-accent" id="remindBtn">📲 Remind (WhatsApp)</button>
-      ${detail.balance > 0 ? `<button type="button" class="btn-primary" id="upiQrBtn">📱 Counter UPI QR</button><button type="button" class="btn-accent" id="markPaidBtn">✅ Mark Paid (₹${formatAmt(detail.balance)})</button><button type="button" class="btn-ghost" id="settleCustBtn">🤝 Waive / Settle</button>` : ""}
+      <button type="button" class="btn-accent" id="remindBtn">📲 Remind</button>
+      <button type="button" class="btn-primary" id="statementBtn">📜 Statement</button>
+      ${lastActiveTx ? `<button type="button" class="btn-ghost" id="repeatLastBtn">🔁 Repeat ₹${formatAmt(lastActiveTx.amount)}</button>` : ""}
+      ${detail.balance > 0 ? `<button type="button" class="btn-primary" id="upiQrBtn">📱 UPI QR</button><button type="button" class="btn-accent" id="markPaidBtn">✅ Mark Paid (₹${formatAmt(detail.balance)})</button><button type="button" class="btn-ghost" id="settleCustBtn">🤝 Waive / Settle</button>` : ""}
     </div>
     <div id="upiQrArea"></div>
     <div id="remindArea"></div>
@@ -661,6 +676,77 @@ async function openCustomerDetail(cid, autoRemind = false) {
 
   els.detailSheet.classList.remove("hidden");
   document.getElementById("closeDetailBtn").onclick = () => els.detailSheet.classList.add("hidden");
+  document.getElementById("toggleEditCustBtn").onclick = () => {
+    document.getElementById("editCustomerForm").classList.toggle("hidden");
+  };
+  document.getElementById("editCustomerForm").onsubmit = async (e) => {
+    e.preventDefault();
+    await api(`/api/customers/${cid}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("editCustName").value.trim(),
+        phone: document.getElementById("editCustPhone").value.trim(),
+        credit_limit: Number(document.getElementById("editCustLimit").value),
+      }),
+    });
+    await refreshLedger();
+    openCustomerDetail(cid);
+  };
+  document.getElementById("deleteCustBtn").onclick = async () => {
+    await api(`/api/customers/${cid}`, { method: "DELETE" });
+    els.detailSheet.classList.add("hidden");
+    await refreshLedger();
+  };
+  document.getElementById("statementBtn").onclick = async () => {
+    const st = await api(`/api/customers/${cid}/statement?lang=${state.lang}`);
+    document.getElementById("remindArea").innerHTML = `
+      <pre class="reminder-box" style="white-space:pre-wrap;font-family:inherit">${escapeHtml(st.message)}</pre>
+      <div class="action-row">
+        ${st.wa_me_url ? `<a href="${st.wa_me_url}" target="_blank" rel="noopener"><button type="button" class="btn-accent">📲 Share on WhatsApp</button></a>` : ""}
+        <button type="button" class="btn-primary" id="copyStmtBtn">📋 Copy Statement</button>
+      </div>
+    `;
+    document.getElementById("copyStmtBtn").onclick = () => navigator.clipboard?.writeText(st.message);
+  };
+  const repeatBtn = document.getElementById("repeatLastBtn");
+  if (repeatBtn && lastActiveTx) {
+    repeatBtn.onclick = () => {
+      els.detailSheet.classList.add("hidden");
+      state.interactionStartMs = performance.now();
+      handleIngestResult(
+        {
+          intent: lastActiveTx.type,
+          customer_id: cid,
+          name: detail.name,
+          spoken_name: detail.name,
+          amount: lastActiveTx.amount,
+          confidence: 1.0,
+          needs_question: false,
+          caption_ta: `${detail.name} — ₹${formatAmt(lastActiveTx.amount)} ${lastActiveTx.type === "payment" ? "வரவு" : "கடன்"}`,
+          caption_en: `${detail.name}, Rs ${formatAmt(lastActiveTx.amount)}, ${lastActiveTx.type}`,
+        },
+        `[Repeat] ${detail.name} ${lastActiveTx.amount} ${lastActiveTx.type}`
+      );
+    };
+  }
+  els.detailContent.querySelectorAll(".edit-tx-btn").forEach((btn) => {
+    btn.onclick = async () => {
+      const tid = Number(btn.dataset.tid);
+      const newAmtStr = window.prompt("Edit amount (Rs):", btn.dataset.amt);
+      if (newAmtStr === null) return;
+      const newAmt = Number(newAmtStr);
+      if (!(newAmt > 0)) return;
+      const newNote = window.prompt("Edit note:", btn.dataset.note || "");
+      await api(`/api/transactions/${tid}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: newAmt, raw_text: newNote ?? undefined }),
+      });
+      await refreshLedger();
+      openCustomerDetail(cid);
+    };
+  });
 
   els.detailContent.querySelectorAll(".undo-item-btn").forEach((btn) => {
     btn.onclick = async () => {

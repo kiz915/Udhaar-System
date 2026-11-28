@@ -501,7 +501,7 @@ function renderLedger() {
         <button type="button" class="customer-row ${c.overdue ? "overdue" : ""}" data-cid="${c.id}">
           <div>
             <div class="cust-name">${escapeHtml(c.name)}${brokenBadge}${dueBadge}${overdueBadge}${snoozeBadge}${dnrBadge}${demoBadge}</div>
-            <div class="cust-meta">${c.phone ? escapeHtml(c.phone) : (state.lang === "ta" ? "எண் இல்லை" : "No phone")}${c.promised_date ? " • Promise: " + escapeHtml(c.promised_date) : ""}</div>
+            <div class="cust-meta">${c.phone ? escapeHtml(c.phone) : (state.lang === "ta" ? "எண் இல்லை" : "No phone")}${c.last_activity ? " • " + formatDateTime(c.last_activity) : ""}${c.promised_date ? " • Promise: " + escapeHtml(c.promised_date) : ""}</div>
           </div>
           <div class="cust-balance">₹${formatAmt(c.balance)}</div>
         </button>
@@ -516,6 +516,43 @@ function renderLedger() {
 
 function formatAmt(n) {
   return Number.isInteger(n) ? String(n) : Number(n).toFixed(2);
+}
+
+function formatDateTime(isoStr) {
+  if (!isoStr) return "";
+  try {
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  } catch {
+    return "";
+  }
+}
+
+function startLiveClock() {
+  const el = document.getElementById("liveDateTime");
+  if (!el) return;
+  const tick = () => {
+    el.textContent = new Date().toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      weekday: "short",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+  tick();
+  setInterval(tick, 30000);
 }
 
 function escapeHtml(str) {
@@ -776,7 +813,7 @@ function startAutoSaveCountdown(res, rawText) {
     speakText(state.lang === "ta" ? `${saved.name} புதிய பாக்கி ${formatAmt(saved.new_balance)} ரூபாய்` : `Saved. ${saved.name} balance ${formatAmt(saved.new_balance)} rupees`);
     els.resultCard.innerHTML = `
       <div class="result-ta">சேமிக்கப்பட்டது — புதிய பாக்கி ₹${formatAmt(saved.new_balance)}</div>
-      <div class="result-en">Saved in ${elapsedSec} s — ${escapeHtml(saved.name)} new balance: ₹${formatAmt(saved.new_balance)}</div>
+      <div class="result-en">Saved in ${elapsedSec} s (${formatDateTime(new Date().toISOString())}) — ${escapeHtml(saved.name)} new balance: ₹${formatAmt(saved.new_balance)}</div>
       <div class="action-row">
         ${res.intent === "payment" && state.settings?.feature_payment_receipt ? `<button type="button" class="btn-accent" id="sendThanksBtn">🙏 Send thanks</button>` : ""}
         <button type="button" class="btn-danger" id="undoTxBtn">Undo</button>
@@ -1054,7 +1091,7 @@ async function openCustomerDetail(cid, autoRemind = false) {
       <div class="tx-item ${t.is_undone ? "tx-undone" : ""}">
         <div>
           <strong>${t.type.toUpperCase()}</strong> ₹${formatAmt(t.amount)}
-          <div class="cust-meta">${t.note ? `<strong>${escapeHtml(t.note)}</strong> • ` : ""}${escapeHtml(t.raw_text || "")}</div>
+          <div class="cust-meta">${t.created_at ? formatDateTime(t.created_at) + " • " : ""}${t.note ? `<strong>${escapeHtml(t.note)}</strong> • ` : ""}${escapeHtml(t.raw_text || "")}</div>
         </div>
         ${!t.is_undone ? `<div class="action-row"><button type="button" class="btn-ghost edit-tx-btn" data-tid="${t.id}" data-type="${t.type}" data-amt="${t.amount}" data-note="${escapeHtml(t.raw_text || "")}">✏️</button><button type="button" class="btn-ghost undo-item-btn" data-tid="${t.id}">Undo</button></div>` : ""}
       </div>
@@ -1695,4 +1732,5 @@ window.addEventListener("online", () => {
 });
 
 setupSpeech();
+startLiveClock();
 loadInitial();

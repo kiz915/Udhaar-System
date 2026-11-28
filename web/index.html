@@ -14,6 +14,7 @@
       <div class="brand">
         <h1 id="shopTitle">உதார் வாய்ஸ்</h1>
         <div class="subtitle" id="subTitle">Udhaar Voice Ledger</div>
+        <div class="live-datetime" id="liveDateTime"></div>
       </div>
       <div class="topbar-actions">
         <button id="ttsToggleBtn" type="button" title="Voice Readback" aria-label="Toggle Voice Readback">
@@ -44,7 +45,6 @@
 
       <div id="dynamicSamples" class="samples"></div>
       <div id="speechNote" class="note"></div>
-      <div id="pipelineStatus" class="cust-meta" style="margin-top:6px"></div>
     </section>
 
     <section id="onboardingCard" class="card hidden">
@@ -147,6 +147,7 @@
         <button type="submit" class="btn-primary" style="width:100%">Save Settings</button>
       </form>
       <hr style="border-color:var(--border);margin:16px 0" />
+      <div class="note" id="pipelineStatus" style="margin-bottom:6px"></div>
       <div class="note" id="llmStatusNote" style="margin-bottom:10px"></div>
       <div class="action-row" style="margin-bottom:10px">
         <a href="/api/failure-log/export" download="failure_log.csv"><button type="button" class="btn-ghost">Export Failure Log (CSV)</button></a>

@@ -268,15 +268,11 @@ def parse_utterance(text: str) -> dict[str, Any]:
         and strip_case_suffix(t) not in FILLERS
     ]
 
-    # 1. Primary ML: Fine-tuned IndicBERT v2 (when weights + torch are present,
-    #    >=2 content tokens exist so bare "Selvi 150" asks, and no unambiguous single keyword conflicts)
-    if (
-        (backend_mode == "indicbert" and len(content_tokens) >= 2)
-        or (backend_mode == "auto" and len(content_tokens) >= 2 and len(intents) != 1)
-    ):
+    # 1. Primary ML: Fine-tuned IndicBERT v2 classifies first whenever loaded (nlp profile)
+    if (backend_mode in ("indicbert", "auto")) and len(content_tokens) >= 1:
         ib = indicbert.predict_intent(norm)
         if ib is not None:
-            if ib["intent"] == "OTHER" and ib["confidence"] >= indicbert.get_conf_threshold():
+            if ib["intent"] == "OTHER" and ib["confidence"] >= indicbert.get_conf_threshold() and not intents:
                 primary_intent = None
                 intent_6 = "OTHER"
                 intent_conf = float(ib["confidence"])

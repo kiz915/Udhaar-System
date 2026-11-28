@@ -98,7 +98,10 @@ def main() -> None:
     label2id = {lbl: i for i, lbl in enumerate(LABELS)}
     id2label = {i: lbl for lbl, i in label2id.items()}
 
-    tokenizer = AutoTokenizer.from_pretrained(args.base_model)
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(args.base_model)
+    except Exception:
+        tokenizer = AutoTokenizer.from_pretrained(args.base_model, use_fast=False)
     model = AutoModelForSequenceClassification.from_pretrained(
         args.base_model,
         num_labels=len(LABELS),
@@ -127,6 +130,13 @@ def main() -> None:
             return item
 
     use_fp16 = torch.cuda.is_available()
+    import inspect
+    ta_sig = inspect.signature(TrainingArguments.__init__).parameters
+    eval_kw = (
+        {"eval_strategy": "epoch" if val_rows else "no"}
+        if "eval_strategy" in ta_sig
+        else {"evaluation_strategy": "epoch" if val_rows else "no"}
+    )
     train_args = TrainingArguments(
         output_dir=str(args.output_dir / "checkpoints"),
         num_train_epochs=args.epochs,
@@ -137,11 +147,11 @@ def main() -> None:
         weight_decay=args.weight_decay,
         warmup_ratio=args.warmup_ratio,
         fp16=use_fp16,
-        eval_strategy="epoch" if val_rows else "no",
         save_strategy="no",
         seed=args.seed,
         logging_steps=10,
         report_to="none",
+        **eval_kw,
     )
 
     trainer = Trainer(

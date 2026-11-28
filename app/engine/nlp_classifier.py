@@ -38,20 +38,23 @@ def _mask_entities(text: str) -> str:
 
 
 def _extract_ngrams(text: str) -> list[str]:
-    """Extract word 1-2 grams and character 3-5 grams for typo/ASR resilience."""
+    """Extract word 1-3 grams, skip-bigrams, and char 2-6 grams for high capacity."""
     norm = _mask_entities(text)
     if not norm:
         return []
     words = norm.split()
     feats: list[str] = []
-    # Word unigrams & bigrams
+    # Word unigrams, bigrams, trigrams, and 1-skip bigrams
     for i, w in enumerate(words):
         feats.append(f"w:{w}")
         if i + 1 < len(words):
             feats.append(f"w2:{w}_{words[i + 1]}")
-    # Character 3-5 grams (helps match Tamil/Tanglish morphology & ASR typos)
+        if i + 2 < len(words):
+            feats.append(f"w3:{w}_{words[i + 1]}_{words[i + 2]}")
+            feats.append(f"ws:{w}_{words[i + 2]}")
+    # Character 2-6 grams (captures Tamil morphology & ASR spelling drift)
     padded = f"^{norm}$"
-    for n in (3, 4, 5):
+    for n in (2, 3, 4, 5, 6):
         if len(padded) >= n:
             for i in range(len(padded) - n + 1):
                 feats.append(f"c{n}:{padded[i : i + n]}")
@@ -95,8 +98,15 @@ class NgramIntentClassifier:
 
         for label, grams in sample_grams:
             for g in grams:
-                # Weight word bigrams and word unigrams higher than individual char n-grams
-                w_mult = 2.0 if g.startswith("w2:") else (1.5 if g.startswith("w:") else 0.7)
+                # Higher weights for word trigrams/bigrams/skip-grams than char n-grams
+                if g.startswith("w3:") or g.startswith("ws:"):
+                    w_mult = 2.5
+                elif g.startswith("w2:"):
+                    w_mult = 2.2
+                elif g.startswith("w:"):
+                    w_mult = 1.6
+                else:
+                    w_mult = 0.65
                 wt = self.idf[g] * w_mult
                 feat_weights[label][g] = feat_weights[label].get(g, 0.0) + wt
                 total_weights[label] += wt

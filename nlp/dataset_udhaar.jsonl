@@ -1,594 +1,1434 @@
-{"text": "சுரேஷ்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "Kavitha-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "Kavin cleared ஒரு லட்ச balance", "intent": "PAYMENT"}
-{"text": "Ganesh took பிரட் ஐநூறு on credit", "intent": "CREDIT"}
-{"text": "ராஜா நாளைக்கு தரேன்னு சொன்னாங்க 200", "intent": "CREDIT"}
-{"text": "பிரியா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "send reminder to Deepa", "intent": "REMINDER"}
-{"text": "சுரேஷ் கேஷ் கொடுத்தாங்க 1,250", "intent": "PAYMENT"}
-{"text": "add new customer Mani", "intent": "CUSTOMER_QUERY"}
-{"text": "remind Arun about balance", "intent": "REMINDER"}
-{"text": "Ganesh phonepe pannitaa 500", "intent": "PAYMENT"}
-{"text": "கவிதா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "அனிதா இருநூறு ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
-{"text": "Anitha will pay 150 tomorrow", "intent": "CREDIT"}
-{"text": "Priya-ku நூறு kadan podu", "intent": "CREDIT"}
-{"text": "check customer profile for Kavin", "intent": "CUSTOMER_QUERY"}
-{"text": "what is Anitha balance", "intent": "BALANCE_QUERY"}
-{"text": "Kavitha-ku 1,250 kadan podu", "intent": "CREDIT"}
-{"text": "Baskar-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "சுரேஷ் ஜிபே பண்ணிட்டார் 150", "intent": "PAYMENT"}
-{"text": "what is the weather today", "intent": "OTHER"}
-{"text": "அனிதா ஜிபே பண்ணிட்டார் இருநூறு", "intent": "PAYMENT"}
-{"text": "Suresh kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "Anitha-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "தீபா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "send reminder to Priya", "intent": "REMINDER"}
-{"text": "அருண் அப்புறம் தரேன்னு சொன்னார் இருநூறு", "intent": "CREDIT"}
-{"text": "பாஸ்கர்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
-{"text": "Arun kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "அனிதா பில் போடு 450", "intent": "CREDIT"}
-{"text": "அனிதா 1,250 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
-{"text": "தீபா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "ரமேஷ்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "show Kavitha customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "Priya cleared 50 balance", "intent": "PAYMENT"}
-{"text": "பிரியா வாங்கிட்டு போனார் 250 ரூபாய்", "intent": "CREDIT"}
-{"text": "தீபா பைசா கொடுத்துட்டாங்க 250", "intent": "PAYMENT"}
-{"text": "பிரியா 200 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
-{"text": "சுரேஷ்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
-{"text": "Meena cleared 200 balance", "intent": "PAYMENT"}
-{"text": "received ஒரு லட்ச cash from Suresh", "intent": "PAYMENT"}
-{"text": "மணிக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "check customer profile for Ganesh", "intent": "CUSTOMER_QUERY"}
-{"text": "find customer phone for Deepa", "intent": "CUSTOMER_QUERY"}
-{"text": "ராஜா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "notify Kavin on whatsapp", "intent": "REMINDER"}
-{"text": "what is Mani phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "அருண் பாக்கி எழுதி வை 300", "intent": "CREDIT"}
-{"text": "Deepa kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "அருண்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "மணி பில் போடு ஐநூறு", "intent": "CREDIT"}
-{"text": "Priya took bread ஒரு லட்ச on credit", "intent": "CREDIT"}
-{"text": "தீபாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "பிரியாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
-{"text": "பிரியா பணம் கொடுத்தார் 50", "intent": "PAYMENT"}
-{"text": "சுரேஷ் நாளைக்கு தரேன்னு சொன்னாங்க 1,250", "intent": "CREDIT"}
-{"text": "Arun-oda kanakku la 100 serthu", "intent": "CREDIT"}
-{"text": "மணி பணம் கொடுத்தார் இருநூறு", "intent": "PAYMENT"}
-{"text": "find customer phone for Priya", "intent": "CUSTOMER_QUERY"}
-{"text": "Raja account la ஐநூறு add pannu", "intent": "CREDIT"}
-{"text": "பாஸ்கர் வாங்கிட்டு போனார் 50 ரூபாய்", "intent": "CREDIT"}
-{"text": "Ramesh will pay 450 tomorrow", "intent": "CREDIT"}
-{"text": "அனிதா பணம் கொடுத்தார் நூறு", "intent": "PAYMENT"}
-{"text": "சுரேஷ் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
-{"text": "தீபா பில் போடு நூறு", "intent": "CREDIT"}
-{"text": "கவிதா நாளைக்கு தரேன்னு சொன்னாங்க நூறு", "intent": "CREDIT"}
-{"text": "check Deepa balance", "intent": "BALANCE_QUERY"}
-{"text": "add new customer Meena", "intent": "CUSTOMER_QUERY"}
-{"text": "how much does Arun owe", "intent": "BALANCE_QUERY"}
-{"text": "சுரேஷ் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "Kavitha-ku ஐநூறு kadan podu", "intent": "CREDIT"}
-{"text": "அருண் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "Deepa evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "பாஸ்கர் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "தீபா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "Ramesh evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "Arun evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "what is Meena phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "Ramesh phonepe pannitaa 1,250", "intent": "PAYMENT"}
-{"text": "அருண்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
-{"text": "charge 500 to Meena for rice", "intent": "CREDIT"}
-{"text": "எவ்வளவு வரவேண்டியது இருக்கு", "intent": "BALANCE_QUERY"}
-{"text": "check customer profile for Ramesh", "intent": "CUSTOMER_QUERY"}
-{"text": "சுரேஷ் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "பிரியா பால் 50 கடன் போடு", "intent": "CREDIT"}
-{"text": "send reminder to Suresh", "intent": "REMINDER"}
-{"text": "Kavitha ஐநூறு kuduthaa", "intent": "PAYMENT"}
-{"text": "Deepa will pay 100 tomorrow", "intent": "CREDIT"}
-{"text": "ரமேஷ் பாக்கி எழுதி வை 50", "intent": "CREDIT"}
-{"text": "தீபா கேஷ் கொடுத்தாங்க 300", "intent": "PAYMENT"}
-{"text": "சுரேஷ் 450 ரூபா தந்துட்டா", "intent": "PAYMENT"}
-{"text": "add new customer Kavin", "intent": "CUSTOMER_QUERY"}
-{"text": "அனிதா கடன் அடைச்சிட்டார் ஐநூறு", "intent": "PAYMENT"}
-{"text": "பிரியாக்கு 500 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
-{"text": "Meena will pay 500 tomorrow", "intent": "CREDIT"}
-{"text": "received இருநூறு cash from Priya", "intent": "PAYMENT"}
-{"text": "Ramesh kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "Suresh gpay pannitaar 250", "intent": "PAYMENT"}
-{"text": "ரமேஷ் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "மணி விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "Deepa 50 kuduthaa", "intent": "PAYMENT"}
-{"text": "what is Suresh phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "follow up with Priya", "intent": "REMINDER"}
-{"text": "check customer profile for Arun", "intent": "CUSTOMER_QUERY"}
-{"text": "பாஸ்கர் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "follow up with Anitha", "intent": "REMINDER"}
-{"text": "what is Priya balance", "intent": "BALANCE_QUERY"}
-{"text": "Deepa-oda kanakku la 1,250 serthu", "intent": "CREDIT"}
-{"text": "Baskar kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "கவிதாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "show Priya customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "Raja-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "Anitha evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "யார் யார் கொடுக்கணும்", "intent": "BALANCE_QUERY"}
-{"text": "put 500 in Anitha account", "intent": "CREDIT"}
-{"text": "ரமேஷ் பைசா கொடுத்துட்டாங்க 200", "intent": "PAYMENT"}
-{"text": "Ramesh இருநூறு kuduthaa", "intent": "PAYMENT"}
-{"text": "what is Ramesh phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "கவிதாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
-{"text": "மணி மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "send reminder to Anitha", "intent": "REMINDER"}
-{"text": "show Raja customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "Deepa ku message anuppu", "intent": "REMINDER"}
-{"text": "how much does Ganesh owe", "intent": "BALANCE_QUERY"}
-{"text": "Anitha settled 250 today", "intent": "PAYMENT"}
-{"text": "send reminder to Mani", "intent": "REMINDER"}
-{"text": "வணக்கம் எப்படி இருக்கீங்க", "intent": "OTHER"}
-{"text": "ரமேஷ் பைசா கொடுத்துட்டாங்க ஐநூறு", "intent": "PAYMENT"}
-{"text": "ராஜா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "ராஜா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
-{"text": "அனிதா அப்புறம் தரேன்னு சொன்னார் 200", "intent": "CREDIT"}
-{"text": "Kavitha upi la anupitaar ஒரு லட்ச", "intent": "PAYMENT"}
-{"text": "how much does Vignesh owe", "intent": "BALANCE_QUERY"}
-{"text": "Kavitha evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "பாஸ்கர் நாளைக்கு தரேன்னு சொன்னாங்க 500", "intent": "CREDIT"}
-{"text": "மணி நாளைக்கு தரேன்னு சொன்னாங்க ஒரு லட்ச", "intent": "CREDIT"}
-{"text": "Mani gpay pannitaar ஐநூறு", "intent": "PAYMENT"}
-{"text": "check Baskar balance", "intent": "BALANCE_QUERY"}
-{"text": "check customer profile for Suresh", "intent": "CUSTOMER_QUERY"}
-{"text": "அனிதா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "சுரேஷ் பைசா கொடுத்துட்டாங்க 300", "intent": "PAYMENT"}
-{"text": "remind Kavitha about balance", "intent": "REMINDER"}
-{"text": "ping Ganesh for payment", "intent": "REMINDER"}
-{"text": "follow up with Arun", "intent": "REMINDER"}
-{"text": "மணி எண்ணெய் 750 கடன் போடு", "intent": "CREDIT"}
-{"text": "check customer profile for Raja", "intent": "CUSTOMER_QUERY"}
-{"text": "தீபா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "send reminder to Kavin", "intent": "REMINDER"}
-{"text": "மணி கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "மணிக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
-{"text": "Suresh took சர்க்கரை 450 on credit", "intent": "CREDIT"}
-{"text": "அனிதாக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "what is Raja phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "check customer profile for Kavitha", "intent": "CUSTOMER_QUERY"}
-{"text": "ரமேஷ் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
-{"text": "அருண் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
-{"text": "show Mani customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "how much does Anitha owe", "intent": "BALANCE_QUERY"}
-{"text": "அருண் அப்புறம் தரேன்னு சொன்னார் 750", "intent": "CREDIT"}
-{"text": "add new customer Deepa", "intent": "CUSTOMER_QUERY"}
-{"text": "பிரியா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "how much does Suresh owe", "intent": "BALANCE_QUERY"}
-{"text": "Vignesh evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "write நூறு udhaar for Deepa", "intent": "CREDIT"}
-{"text": "Arun ஐநூறு kuduthaa", "intent": "PAYMENT"}
-{"text": "Ramesh upi la anupitaar 500", "intent": "PAYMENT"}
-{"text": "கவிதா கணக்குல 50 சேர்த்துக்கோ", "intent": "CREDIT"}
-{"text": "check Kavin balance", "intent": "BALANCE_QUERY"}
-{"text": "தீபா 450 ரூபா தந்துட்டா", "intent": "PAYMENT"}
-{"text": "ping Suresh for payment", "intent": "REMINDER"}
-{"text": "Priya gpay pannitaar 1,250", "intent": "PAYMENT"}
-{"text": "add new customer Ganesh", "intent": "CUSTOMER_QUERY"}
-{"text": "collected இருநூறு from Mani", "intent": "PAYMENT"}
-{"text": "Meena took பிரட் நூறு on credit", "intent": "CREDIT"}
-{"text": "find customer phone for Arun", "intent": "CUSTOMER_QUERY"}
-{"text": "show Meena customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "மணிக்கு நூறு ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
-{"text": "மணி பைசா கொடுத்துட்டாங்க 1,250", "intent": "PAYMENT"}
-{"text": "write 750 udhaar for Deepa", "intent": "CREDIT"}
-{"text": "notify Ganesh on whatsapp", "intent": "REMINDER"}
-{"text": "Suresh ku message anuppu", "intent": "REMINDER"}
-{"text": "what is Ganesh phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "Kavin account la நூறு add pannu", "intent": "CREDIT"}
-{"text": "அருண் பாக்கி எழுதி வை 1,250", "intent": "CREDIT"}
-{"text": "find customer phone for Ganesh", "intent": "CUSTOMER_QUERY"}
-{"text": "how much does Priya owe", "intent": "BALANCE_QUERY"}
-{"text": "கவிதா sugar 450 கடன் போடு", "intent": "CREDIT"}
-{"text": "remind Ramesh about balance", "intent": "REMINDER"}
-{"text": "தீபா bread 100 கடன் போடு", "intent": "CREDIT"}
-{"text": "மழை பெய்யுதா இன்னைக்கு", "intent": "OTHER"}
-{"text": "பிரியா பைசா கொடுத்துட்டாங்க 50", "intent": "PAYMENT"}
-{"text": "அருண் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "what is Baskar balance", "intent": "BALANCE_QUERY"}
-{"text": "ping Mani for payment", "intent": "REMINDER"}
-{"text": "Ganesh ku message anuppu", "intent": "REMINDER"}
-{"text": "சுரேஷ் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "பிரியாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "ping Anitha for payment", "intent": "REMINDER"}
-{"text": "கவிதா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
-{"text": "Kavin ku message anuppu", "intent": "REMINDER"}
-{"text": "remind Ganesh about balance", "intent": "REMINDER"}
-{"text": "check Suresh balance", "intent": "BALANCE_QUERY"}
-{"text": "Kavitha cleared 250 balance", "intent": "PAYMENT"}
-{"text": "check Priya balance", "intent": "BALANCE_QUERY"}
-{"text": "follow up with Baskar", "intent": "REMINDER"}
-{"text": "மணி நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "notify Mani on whatsapp", "intent": "REMINDER"}
-{"text": "மணி எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
-{"text": "மணி groceries 250 கடன் போடு", "intent": "CREDIT"}
-{"text": "மணி 100 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
-{"text": "notify Baskar on whatsapp", "intent": "REMINDER"}
-{"text": "சுரேஷ் ஜிபே பண்ணிட்டார் 50", "intent": "PAYMENT"}
-{"text": "Vignesh kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "charge 450 to Ganesh for பால்", "intent": "CREDIT"}
-{"text": "what is Suresh balance", "intent": "BALANCE_QUERY"}
-{"text": "நல்லா இருக்கேன் நன்றி", "intent": "OTHER"}
-{"text": "தீபா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "follow up with Ramesh", "intent": "REMINDER"}
-{"text": "what is Raja balance", "intent": "BALANCE_QUERY"}
-{"text": "add new customer Raja", "intent": "CUSTOMER_QUERY"}
-{"text": "find customer phone for Anitha", "intent": "CUSTOMER_QUERY"}
-{"text": "சுரேஷ் வாங்கிட்டு போனார் ஒரு லட்ச ரூபாய்", "intent": "CREDIT"}
-{"text": "பாஸ்கர்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
-{"text": "பாஸ்கர் 200 ரூபா தந்துட்டா", "intent": "PAYMENT"}
-{"text": "கவிதா oil 750 கடன் போடு", "intent": "CREDIT"}
-{"text": "அருண் சர்க்கரை 100 கடன் போடு", "intent": "CREDIT"}
-{"text": "how are you doing today", "intent": "OTHER"}
-{"text": "அருண் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "கவிதா அப்புறம் தரேன்னு சொன்னார் 200", "intent": "CREDIT"}
-{"text": "send reminder to Vignesh", "intent": "REMINDER"}
-{"text": "show Arun customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "ping Meena for payment", "intent": "REMINDER"}
-{"text": "received 450 cash from Meena", "intent": "PAYMENT"}
-{"text": "what is Kavitha balance", "intent": "BALANCE_QUERY"}
-{"text": "follow up with Kavitha", "intent": "REMINDER"}
-{"text": "Vignesh will pay இருநூறு tomorrow", "intent": "CREDIT"}
-{"text": "ரமேஷ் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "received 450 cash from Deepa", "intent": "PAYMENT"}
-{"text": "Ganesh cleared இருநூறு balance", "intent": "PAYMENT"}
-{"text": "Mani evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "add new customer Kavitha", "intent": "CUSTOMER_QUERY"}
-{"text": "Meena gpay pannitaar 450", "intent": "PAYMENT"}
-{"text": "Mani-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "Mani will pay 200 tomorrow", "intent": "CREDIT"}
-{"text": "add new customer Suresh", "intent": "CUSTOMER_QUERY"}
-{"text": "what is Priya phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "கவிதாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "Ganesh kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "அருண் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "தீபா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "இன்று கடை எப்போ திறக்கும்", "intent": "OTHER"}
-{"text": "சுரேஷ்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "add new customer Ramesh", "intent": "CUSTOMER_QUERY"}
-{"text": "பிரியா 500 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
-{"text": "சுரேஷ் நாளைக்கு தரேன்னு சொன்னாங்க 200", "intent": "CREDIT"}
-{"text": "ரமேஷ் ஜிபே பண்ணிட்டார் ஐநூறு", "intent": "PAYMENT"}
-{"text": "Deepa upi la anupitaar 200", "intent": "PAYMENT"}
-{"text": "what is Arun phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "Kavitha took milk நூறு on credit", "intent": "CREDIT"}
-{"text": "ராஜாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "Priya upi la anupitaar ஐநூறு", "intent": "PAYMENT"}
-{"text": "check Vignesh balance", "intent": "BALANCE_QUERY"}
-{"text": "who has not paid yet", "intent": "BALANCE_QUERY"}
-{"text": "பாஸ்கர் பைசா கொடுத்துட்டாங்க 100", "intent": "PAYMENT"}
-{"text": "ரமேஷ் கடன் அடைச்சிட்டார் இருநூறு", "intent": "PAYMENT"}
-{"text": "அருண் அப்புறம் தரேன்னு சொன்னார் 250", "intent": "CREDIT"}
-{"text": "Meena-ku இருநூறு kadan podu", "intent": "CREDIT"}
-{"text": "அனிதா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
-{"text": "put 1,250 in Anitha account", "intent": "CREDIT"}
-{"text": "மணி கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "Deepa phonepe pannitaa 50", "intent": "PAYMENT"}
-{"text": "பிரியா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "show Ganesh customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "பாஸ்கர் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "find customer phone for Meena", "intent": "CUSTOMER_QUERY"}
-{"text": "பாஸ்கர் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "Kavitha settled 100 today", "intent": "PAYMENT"}
-{"text": "பாஸ்கர் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "how much does Deepa owe", "intent": "BALANCE_QUERY"}
-{"text": "collected 150 from Raja", "intent": "PAYMENT"}
-{"text": "பாஸ்கர்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "பிரியா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
-{"text": "மணி பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "Raja ku message anuppu", "intent": "REMINDER"}
-{"text": "open the door please", "intent": "OTHER"}
-{"text": "collected 500 from Kavin", "intent": "PAYMENT"}
-{"text": "ராஜா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "show Baskar customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "பாஸ்கர் ஐநூறு ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
-{"text": "Ramesh ஒரு லட்ச kuduthaa", "intent": "PAYMENT"}
-{"text": "thank you very much", "intent": "OTHER"}
-{"text": "check customer profile for Anitha", "intent": "CUSTOMER_QUERY"}
-{"text": "remind Mani about balance", "intent": "REMINDER"}
-{"text": "Raja took அரிசி நூறு on credit", "intent": "CREDIT"}
-{"text": "பாஸ்கர் பாக்கி எழுதி வை 450", "intent": "CREDIT"}
-{"text": "put 200 in Raja account", "intent": "CREDIT"}
-{"text": "பிரியாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
-{"text": "remind Vignesh about balance", "intent": "REMINDER"}
-{"text": "கவிதா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "ping Baskar for payment", "intent": "REMINDER"}
-{"text": "Meena account la 200 add pannu", "intent": "CREDIT"}
-{"text": "பிரியா பிரட் நூறு கடன் போடு", "intent": "CREDIT"}
-{"text": "follow up with Kavin", "intent": "REMINDER"}
-{"text": "Baskar-oda kanakku la ஐநூறு serthu", "intent": "CREDIT"}
-{"text": "Arun ku message anuppu", "intent": "REMINDER"}
-{"text": "Ganesh account la 200 add pannu", "intent": "CREDIT"}
-{"text": "அனிதா ஜிபே பண்ணிட்டார் 1,250", "intent": "PAYMENT"}
-{"text": "notify Raja on whatsapp", "intent": "REMINDER"}
-{"text": "அனிதா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "Raja settled 450 today", "intent": "PAYMENT"}
-{"text": "collected ஐநூறு from Deepa", "intent": "PAYMENT"}
-{"text": "Ramesh took சர்க்கரை 250 on credit", "intent": "CREDIT"}
-{"text": "Baskar ku message anuppu", "intent": "REMINDER"}
-{"text": "put ஐநூறு in Mani account", "intent": "CREDIT"}
-{"text": "பிரியா கணக்குல 450 சேர்த்துக்கோ", "intent": "CREDIT"}
-{"text": "தீபா பில் போடு 250", "intent": "CREDIT"}
-{"text": "அனிதா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "Kavin took எண்ணெய் நூறு on credit", "intent": "CREDIT"}
-{"text": "Kavin evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "ராஜா பாக்கி எழுதி வை ஐநூறு", "intent": "CREDIT"}
-{"text": "ராஜாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
-{"text": "show all pending balances", "intent": "BALANCE_QUERY"}
-{"text": "Vignesh gpay pannitaar 750", "intent": "PAYMENT"}
-{"text": "அனிதாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
-{"text": "கவிதா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "find customer phone for Kavitha", "intent": "CUSTOMER_QUERY"}
-{"text": "show Vignesh customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "பிரியா பைசா கொடுத்துட்டாங்க 200", "intent": "PAYMENT"}
-{"text": "charge 50 to Ganesh for அரிசி", "intent": "CREDIT"}
-{"text": "remind Meena about balance", "intent": "REMINDER"}
-{"text": "சுரேஷ் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "Anitha-ku 1,250 kadan podu", "intent": "CREDIT"}
-{"text": "தீபாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "மணி வாங்கிட்டு போனார் ஒரு லட்ச ரூபாய்", "intent": "CREDIT"}
-{"text": "கவிதா ஜிபே பண்ணிட்டார் 500", "intent": "PAYMENT"}
-{"text": "Priya-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "பாஸ்கர் பாக்கி எழுதி வை 100", "intent": "CREDIT"}
-{"text": "பாஸ்கர் கேஷ் கொடுத்தாங்க 100", "intent": "PAYMENT"}
-{"text": "Deepa-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "Ramesh-ku 1,250 kadan podu", "intent": "CREDIT"}
-{"text": "மணி கடன் அடைச்சிட்டார் 1,250", "intent": "PAYMENT"}
-{"text": "தீபாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
-{"text": "notify Vignesh on whatsapp", "intent": "REMINDER"}
-{"text": "கவிதா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "அனிதா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "சுரேஷ் பாக்கி எழுதி வை 150", "intent": "CREDIT"}
-{"text": "கவிதாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
-{"text": "அருண் ஐநூறு ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
-{"text": "received ஒரு லட்ச cash from Ganesh", "intent": "PAYMENT"}
-{"text": "தீபா oil நூறு கடன் போடு", "intent": "CREDIT"}
-{"text": "சுரேஷ் நாளைக்கு தரேன்னு சொன்னாங்க 100", "intent": "CREDIT"}
-{"text": "check customer profile for Mani", "intent": "CUSTOMER_QUERY"}
-{"text": "சுரேஷ் ஜிபே பண்ணிட்டார் இருநூறு", "intent": "PAYMENT"}
-{"text": "how much does Meena owe", "intent": "BALANCE_QUERY"}
-{"text": "தீபா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
-{"text": "ரமேஷ் பில் போடு நூறு", "intent": "CREDIT"}
-{"text": "கவிதா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "check Ganesh balance", "intent": "BALANCE_QUERY"}
-{"text": "அனிதா நாளைக்கு தரேன்னு சொன்னாங்க 50", "intent": "CREDIT"}
-{"text": "check Arun balance", "intent": "BALANCE_QUERY"}
-{"text": "அனிதா கணக்குல 750 சேர்த்துக்கோ", "intent": "CREDIT"}
-{"text": "what is Mani balance", "intent": "BALANCE_QUERY"}
-{"text": "ping Vignesh for payment", "intent": "REMINDER"}
-{"text": "put 750 in Baskar account", "intent": "CREDIT"}
-{"text": "Meena evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "அனிதா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "ping Priya for payment", "intent": "REMINDER"}
-{"text": "அருண்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
-{"text": "ராஜாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
-{"text": "check customer profile for Meena", "intent": "CUSTOMER_QUERY"}
-{"text": "ரமேஷ் பணம் கொடுத்தார் 150", "intent": "PAYMENT"}
-{"text": "சுரேஷ் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "show Kavin customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "ரமேஷ் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "ராஜாக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "சுரேஷ்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "சுரேஷ் கடன் அடைச்சிட்டார் 100", "intent": "PAYMENT"}
-{"text": "Deepa took groceries 500 on credit", "intent": "CREDIT"}
-{"text": "அனிதாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "add new customer Priya", "intent": "CUSTOMER_QUERY"}
-{"text": "வாடிக்கையாளர் பட்டியல் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "பாஸ்கர் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "charge 150 to Mani for oil", "intent": "CREDIT"}
-{"text": "கடை எத்தனை மணிக்கு மூடுவீங்க", "intent": "OTHER"}
-{"text": "how much does Raja owe", "intent": "BALANCE_QUERY"}
-{"text": "find customer phone for Ramesh", "intent": "CUSTOMER_QUERY"}
-{"text": "see you tomorrow morning", "intent": "OTHER"}
-{"text": "show Deepa customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "Arun took sugar 1,250 on credit", "intent": "CREDIT"}
-{"text": "Deepa account la ஒரு லட்ச add pannu", "intent": "CREDIT"}
-{"text": "ரமேஷ் பாக்கி எழுதி வை ஐநூறு", "intent": "CREDIT"}
-{"text": "மணி பைசா கொடுத்துட்டாங்க 500", "intent": "PAYMENT"}
-{"text": "Baskar evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "மொத்த பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "Meena-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "what is Kavin phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "what is Anitha phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "Raja kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "check customer profile for Priya", "intent": "CUSTOMER_QUERY"}
-{"text": "ராஜா வாங்கிட்டு போனார் 200 ரூபாய்", "intent": "CREDIT"}
-{"text": "put ஐநூறு in Suresh account", "intent": "CREDIT"}
-{"text": "check Meena balance", "intent": "BALANCE_QUERY"}
-{"text": "Ganesh will pay 100 tomorrow", "intent": "CREDIT"}
-{"text": "அருண் நாளைக்கு தரேன்னு சொன்னாங்க ஒரு லட்ச", "intent": "CREDIT"}
-{"text": "Vignesh settled 100 today", "intent": "PAYMENT"}
-{"text": "what is Baskar phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "how much does Kavin owe", "intent": "BALANCE_QUERY"}
-{"text": "அருண்க்கு 500 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
-{"text": "அருண் பணம் கொடுத்தார் 1,250", "intent": "PAYMENT"}
-{"text": "what is Vignesh balance", "intent": "BALANCE_QUERY"}
-{"text": "ராஜா நூறு ரூபா தந்துட்டா", "intent": "PAYMENT"}
-{"text": "check customer profile for Deepa", "intent": "CUSTOMER_QUERY"}
-{"text": "follow up with Suresh", "intent": "REMINDER"}
-{"text": "சுரேஷ் groceries நூறு கடன் போடு", "intent": "CREDIT"}
-{"text": "Arun phonepe pannitaa 500", "intent": "PAYMENT"}
-{"text": "Mani upi la anupitaar ஐநூறு", "intent": "PAYMENT"}
-{"text": "Mani ku message anuppu", "intent": "REMINDER"}
-{"text": "send reminder to Arun", "intent": "REMINDER"}
-{"text": "charge 250 to Kavitha for பிரட்", "intent": "CREDIT"}
-{"text": "Anitha ku message anuppu", "intent": "REMINDER"}
-{"text": "சுரேஷ் கேஷ் கொடுத்தாங்க 50", "intent": "PAYMENT"}
-{"text": "find customer phone for Mani", "intent": "CUSTOMER_QUERY"}
-{"text": "follow up with Vignesh", "intent": "REMINDER"}
-{"text": "கவிதா ஜிபே பண்ணிட்டார் 450", "intent": "PAYMENT"}
-{"text": "அருண் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "Kavin kanakku paaru", "intent": "BALANCE_QUERY"}
 {"text": "பாஸ்கர் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "Suresh evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "ரமேஷ் 450 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
-{"text": "Meena kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "அனிதா வாங்கிட்டு போனார் 100 ரூபாய்", "intent": "CREDIT"}
-{"text": "show Suresh customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "notify Deepa on whatsapp", "intent": "REMINDER"}
-{"text": "அருண் வாங்கிட்டு போனார் 100 ரூபாய்", "intent": "CREDIT"}
-{"text": "find customer phone for Suresh", "intent": "CUSTOMER_QUERY"}
-{"text": "அருண் பாக்கி எழுதி வை 200", "intent": "CREDIT"}
-{"text": "Arun cleared 250 balance", "intent": "PAYMENT"}
-{"text": "பிரியா கணக்குல 750 சேர்த்துக்கோ", "intent": "CREDIT"}
-{"text": "ராஜா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "பாஸ்கர்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "பிரியா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "collected 200 from Arun", "intent": "PAYMENT"}
-{"text": "Vignesh ku message anuppu", "intent": "REMINDER"}
-{"text": "தீபாக்கு 1,250 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
-{"text": "அருண் 200 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
-{"text": "Kavin phonepe pannitaa இருநூறு", "intent": "PAYMENT"}
-{"text": "பாஸ்கர்க்கு 450 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
-{"text": "what is Vignesh phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "remind Kavin about balance", "intent": "REMINDER"}
-{"text": "அனிதா வாங்கிட்டு போனார் 450 ரூபாய்", "intent": "CREDIT"}
-{"text": "Ganesh took எண்ணெய் 100 on credit", "intent": "CREDIT"}
-{"text": "மணி பணம் கொடுத்தார் 50", "intent": "PAYMENT"}
-{"text": "Kavitha ku message anuppu", "intent": "REMINDER"}
-{"text": "add new customer Baskar", "intent": "CUSTOMER_QUERY"}
-{"text": "received 150 cash from Ganesh", "intent": "PAYMENT"}
-{"text": "find customer phone for Raja", "intent": "CUSTOMER_QUERY"}
-{"text": "Raja evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "Kavin ஐநூறு kuduthaa", "intent": "PAYMENT"}
-{"text": "மணிக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "Raja settled 500 today", "intent": "PAYMENT"}
-{"text": "Meena account la நூறு add pannu", "intent": "CREDIT"}
-{"text": "Mani kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "Suresh upi la anupitaar நூறு", "intent": "PAYMENT"}
-{"text": "check customer profile for Vignesh", "intent": "CUSTOMER_QUERY"}
-{"text": "put நூறு in Anitha account", "intent": "CREDIT"}
-{"text": "Kavin settled ஒரு லட்ச today", "intent": "PAYMENT"}
-{"text": "what is Deepa phone number", "intent": "CUSTOMER_QUERY"}
-{"text": "பிரியா பாக்கி எழுதி வை 50", "intent": "CREDIT"}
-{"text": "what is Kavin balance", "intent": "BALANCE_QUERY"}
-{"text": "Ganesh 200 kuduthaa", "intent": "PAYMENT"}
-{"text": "அருண்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "what is Meena balance", "intent": "BALANCE_QUERY"}
-{"text": "notify Arun on whatsapp", "intent": "REMINDER"}
-{"text": "கவிதா கடன் அடைச்சிட்டார் 500", "intent": "PAYMENT"}
-{"text": "what is Ramesh balance", "intent": "BALANCE_QUERY"}
-{"text": "மணிக்கு இருநூறு ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
-{"text": "follow up with Deepa", "intent": "REMINDER"}
-{"text": "what is Deepa balance", "intent": "BALANCE_QUERY"}
-{"text": "ரமேஷ் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "Ganesh account la 300 add pannu", "intent": "CREDIT"}
-{"text": "add new customer Arun", "intent": "CUSTOMER_QUERY"}
-{"text": "Kavin settled 450 today", "intent": "PAYMENT"}
-{"text": "அருண் பணம் கொடுத்தார் 250", "intent": "PAYMENT"}
-{"text": "ராஜா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
-{"text": "find customer phone for Baskar", "intent": "CUSTOMER_QUERY"}
-{"text": "write 200 udhaar for Priya", "intent": "CREDIT"}
-{"text": "பிரியா பணம் கொடுத்தார் 500", "intent": "PAYMENT"}
-{"text": "send reminder to Ramesh", "intent": "REMINDER"}
-{"text": "சுரேஷ்க்கு 200 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
-{"text": "Ganesh settled 1,250 today", "intent": "PAYMENT"}
-{"text": "Priya account la 200 add pannu", "intent": "CREDIT"}
-{"text": "Ganesh-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "Mani phonepe pannitaa 750", "intent": "PAYMENT"}
-{"text": "check Raja balance", "intent": "BALANCE_QUERY"}
-{"text": "ரமேஷ்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
-{"text": "Kavitha kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "ரமேஷ்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "பிரியாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "received 50 cash from Suresh", "intent": "PAYMENT"}
-{"text": "டீ சாப்பிட்டீங்களா", "intent": "OTHER"}
-{"text": "Meena phonepe pannitaa ஒரு லட்ச", "intent": "PAYMENT"}
-{"text": "remind Raja about balance", "intent": "REMINDER"}
-{"text": "find customer phone for Vignesh", "intent": "CUSTOMER_QUERY"}
+{"text": "தீபா பாக்கி எழுதி வை ஐநூறு", "intent": "CREDIT"}
+{"text": "ping Priya for payment", "intent": "REMINDER"}
+{"text": "ராஜா கேஷ் கொடுத்தாங்க ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "follow up with Anitha", "intent": "REMINDER"}
+{"text": "Kavitha-oda kanakku la ஆயிரம் serthu", "intent": "CREDIT"}
+{"text": "Baskar 75 kuduthaa", "intent": "PAYMENT"}
+{"text": "notify Mani on whatsapp", "intent": "REMINDER"}
 {"text": "show Anitha customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "Ramesh settled நூறு today", "intent": "PAYMENT"}
-{"text": "Raja phonepe pannitaa ஒரு லட்ச", "intent": "PAYMENT"}
-{"text": "Deepa நூறு kuduthaa", "intent": "PAYMENT"}
-{"text": "show Ramesh customer details", "intent": "CUSTOMER_QUERY"}
-{"text": "பிரியா 100 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
-{"text": "Suresh account la நூறு add pannu", "intent": "CREDIT"}
+{"text": "Ramesh cleared 500 balance", "intent": "PAYMENT"}
+{"text": "விஜய்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "Meena 500 kuduthaa", "intent": "PAYMENT"}
+{"text": "பாஸ்கர் கணக்குல 750 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Meena upi la anupitaar 50", "intent": "PAYMENT"}
+{"text": "Meena evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "Raja settled 25 today", "intent": "PAYMENT"}
+{"text": "ராஜா கடன் அடைச்சிட்டார் 25", "intent": "PAYMENT"}
+{"text": "check Priya balance", "intent": "BALANCE_QUERY"}
+{"text": "விக்னேஷ் கடன் அடைச்சிட்டார் 50", "intent": "PAYMENT"}
+{"text": "Ramesh 75 kuduthaa", "intent": "PAYMENT"}
+{"text": "மணி ஜிபே பண்ணிட்டார் 150", "intent": "PAYMENT"}
 {"text": "புதிய வாடிக்கையாளர் சேர்க்கணும்", "intent": "CUSTOMER_QUERY"}
-{"text": "ராஜா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "அனிதா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "Vignesh-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "what is Kavitha phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "தீபா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "Sandhya cleared நூறு balance", "intent": "PAYMENT"}
+{"text": "received 200 cash from Anitha", "intent": "PAYMENT"}
+{"text": "Mani gpay pannitaar 75", "intent": "PAYMENT"}
+{"text": "what is Mani balance", "intent": "BALANCE_QUERY"}
+{"text": "check Kavin balance", "intent": "BALANCE_QUERY"}
+{"text": "Kavin-oda kanakku la 150 serthu", "intent": "CREDIT"}
+{"text": "check Vijay balance", "intent": "BALANCE_QUERY"}
+{"text": "charge 120 to Meena for milk", "intent": "CREDIT"}
+{"text": "Vijay-oda kanakku la ஒரு லட்ச serthu", "intent": "CREDIT"}
+{"text": "சந்தியாக்கு 50 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "collected 25 from Arun", "intent": "PAYMENT"}
+{"text": "Kavin-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "கவிதா இருநூறு ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Meena took oil 2,500 on credit", "intent": "CREDIT"}
+{"text": "அருண் பைசா கொடுத்துட்டாங்க 50", "intent": "PAYMENT"}
+{"text": "Ganesh phonepe pannitaa இருநூறு", "intent": "PAYMENT"}
+{"text": "Vignesh gpay pannitaar 150", "intent": "PAYMENT"}
+{"text": "Vijay இருநூறு kuduthaa", "intent": "PAYMENT"}
+{"text": "notify Dinesh on whatsapp", "intent": "REMINDER"}
+{"text": "ரமேஷ் அப்புறம் தரேன்னு சொன்னார் 50", "intent": "CREDIT"}
+{"text": "Mani account la ஐநூறு add pannu", "intent": "CREDIT"}
+{"text": "தீபா ஜிபே பண்ணிட்டார் 120", "intent": "PAYMENT"}
+{"text": "சுரேஷ் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "Ganesh took எண்ணெய் ஒரு லட்ச on credit", "intent": "CREDIT"}
+{"text": "charge ஆயிரம் to Priya for பால்", "intent": "CREDIT"}
+{"text": "பாஸ்கர்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "collected நூறு from Raja", "intent": "PAYMENT"}
+{"text": "அருண் பாக்கி எழுதி வை ஒரு லட்ச", "intent": "CREDIT"}
+{"text": "charge ஒரு லட்ச to Vijay for bread", "intent": "CREDIT"}
+{"text": "கணேஷ் பைசா கொடுத்துட்டாங்க 50", "intent": "PAYMENT"}
+{"text": "அனிதா கடன் அடைச்சிட்டார் ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "write 120 udhaar for Vijay", "intent": "CREDIT"}
+{"text": "Kavin phonepe pannitaa 25", "intent": "PAYMENT"}
+{"text": "விஜய்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "Suresh will pay 2,500 tomorrow", "intent": "CREDIT"}
+{"text": "Vijay will pay ஒரு லட்ச tomorrow", "intent": "CREDIT"}
+{"text": "notify Priya on whatsapp", "intent": "REMINDER"}
+{"text": "கணேஷ் 120 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "Sandhya account la 100 add pannu", "intent": "CREDIT"}
+{"text": "check customer profile for Harish", "intent": "CUSTOMER_QUERY"}
+{"text": "சுரேஷ் பைசா கொடுத்துட்டாங்க 25", "intent": "PAYMENT"}
+{"text": "Meena kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "show Sandhya customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "charge 25 to Vijay for அரிசி", "intent": "CREDIT"}
+{"text": "Vignesh cleared ஒரு லட்ச balance", "intent": "PAYMENT"}
+{"text": "Raja-oda kanakku la 500 serthu", "intent": "CREDIT"}
+{"text": "how much does Anitha owe", "intent": "BALANCE_QUERY"}
+{"text": "கவிதா வாங்கிட்டு போனார் ஐநூறு ரூபாய்", "intent": "CREDIT"}
+{"text": "Harish will pay 2,500 tomorrow", "intent": "CREDIT"}
+{"text": "சந்தியா பைசா கொடுத்துட்டாங்க 150", "intent": "PAYMENT"}
+{"text": "Vignesh 2,500 kuduthaa", "intent": "PAYMENT"}
+{"text": "தீபா பில் போடு 120", "intent": "CREDIT"}
+{"text": "Kavitha upi la anupitaar 150", "intent": "PAYMENT"}
+{"text": "சந்தியா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "சுரேஷ் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "விக்னேஷ் அப்புறம் தரேன்னு சொன்னார் 300", "intent": "CREDIT"}
+{"text": "தீபா ஜிபே பண்ணிட்டார் ஐநூறு", "intent": "PAYMENT"}
+{"text": "check Meena balance", "intent": "BALANCE_QUERY"}
+{"text": "விக்னேஷ் பணம் கொடுத்தார் 120", "intent": "PAYMENT"}
+{"text": "மீனா கேஷ் கொடுத்தாங்க 120", "intent": "PAYMENT"}
+{"text": "what is Ramesh balance", "intent": "BALANCE_QUERY"}
+{"text": "தினேஷ் நாளைக்கு தரேன்னு சொன்னாங்க 50", "intent": "CREDIT"}
+{"text": "கணேஷ் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "put 50 in Baskar account", "intent": "CREDIT"}
+{"text": "தீபா நாளைக்கு தரேன்னு சொன்னாங்க 2,500", "intent": "CREDIT"}
+{"text": "check customer profile for Mani", "intent": "CUSTOMER_QUERY"}
+{"text": "Vijay took அரிசி 750 on credit", "intent": "CREDIT"}
+{"text": "பாஸ்கர் கேஷ் கொடுத்தாங்க 150", "intent": "PAYMENT"}
+{"text": "அனிதா கணக்குல 120 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Kavitha-oda kanakku la 1,250 serthu", "intent": "CREDIT"}
+{"text": "Deepa cleared 750 balance", "intent": "PAYMENT"}
+{"text": "what is Vignesh phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "சந்தியாக்கு நூறு ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "what is Suresh balance", "intent": "BALANCE_QUERY"}
+{"text": "மீனா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "மணி கேஷ் கொடுத்தாங்க நூறு", "intent": "PAYMENT"}
+{"text": "how much does Mani owe", "intent": "BALANCE_QUERY"}
+{"text": "Kavitha phonepe pannitaa 200", "intent": "PAYMENT"}
+{"text": "send reminder to Sandhya", "intent": "REMINDER"}
+{"text": "Sandhya gpay pannitaar 120", "intent": "PAYMENT"}
+{"text": "Arun took sugar நூறு on credit", "intent": "CREDIT"}
+{"text": "Deepa 50 kuduthaa", "intent": "PAYMENT"}
+{"text": "சுரேஷ் பணம் கொடுத்தார் ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "சுரேஷ் அப்புறம் தரேன்னு சொன்னார் 450", "intent": "CREDIT"}
+{"text": "Kavitha settled இருநூறு today", "intent": "PAYMENT"}
+{"text": "தினேஷ் கடன் அடைச்சிட்டார் 25", "intent": "PAYMENT"}
+{"text": "what is Raja phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "Ramesh-oda kanakku la 25 serthu", "intent": "CREDIT"}
+{"text": "மணி நாளைக்கு தரேன்னு சொன்னாங்க நூறு", "intent": "CREDIT"}
+{"text": "Baskar account la 250 add pannu", "intent": "CREDIT"}
 {"text": "check Mani balance", "intent": "BALANCE_QUERY"}
-{"text": "மணி போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "overdue list kaattu", "intent": "BALANCE_QUERY"}
+{"text": "கணேஷ் 250 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "Kavitha phonepe pannitaa 750", "intent": "PAYMENT"}
+{"text": "ரமேஷ் பைசா கொடுத்துட்டாங்க 75", "intent": "PAYMENT"}
+{"text": "collected 300 from Raja", "intent": "PAYMENT"}
+{"text": "அருண் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "சுரேஷ் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "பாஸ்கர் நாளைக்கு தரேன்னு சொன்னாங்க 2,500", "intent": "CREDIT"}
+{"text": "Arun ku message anuppu", "intent": "REMINDER"}
+{"text": "ராஜா கேஷ் கொடுத்தாங்க 100", "intent": "PAYMENT"}
+{"text": "put 200 in Vignesh account", "intent": "CREDIT"}
+{"text": "விஜய் ஜிபே பண்ணிட்டார் 250", "intent": "PAYMENT"}
+{"text": "ரமேஷ் 250 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "பிரியா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "விக்னேஷ் பாக்கி எழுதி வை நூறு", "intent": "CREDIT"}
+{"text": "write 1,250 udhaar for Meena", "intent": "CREDIT"}
+{"text": "விக்னேஷ் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "சுரேஷ் வாங்கிட்டு போனார் 500 ரூபாய்", "intent": "CREDIT"}
+{"text": "charge 500 to Meena for bread", "intent": "CREDIT"}
+{"text": "how much does Sandhya owe", "intent": "BALANCE_QUERY"}
+{"text": "Ganesh will pay 150 tomorrow", "intent": "CREDIT"}
+{"text": "received 750 cash from Deepa", "intent": "PAYMENT"}
 {"text": "send reminder to Kavitha", "intent": "REMINDER"}
-{"text": "follow up with Mani", "intent": "REMINDER"}
-{"text": "ping Ramesh for payment", "intent": "REMINDER"}
-{"text": "how much does Baskar owe", "intent": "BALANCE_QUERY"}
-{"text": "notify Kavitha on whatsapp", "intent": "REMINDER"}
-{"text": "ரமேஷ்க்கு 750 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
-{"text": "ரமேஷ்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "பிரியா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "add new customer Vignesh", "intent": "CUSTOMER_QUERY"}
-{"text": "சுரேஷ் நாளைக்கு தரேன்னு சொன்னாங்க இருநூறு", "intent": "CREDIT"}
-{"text": "Arun-oda kanakku la 50 serthu", "intent": "CREDIT"}
-{"text": "check Ramesh balance", "intent": "BALANCE_QUERY"}
-{"text": "ராஜா அப்புறம் தரேன்னு சொன்னார் ஐநூறு", "intent": "CREDIT"}
-{"text": "மணி 450 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
-{"text": "ராஜா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "ரமேஷ் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "hello good morning", "intent": "OTHER"}
-{"text": "கவிதா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "Arun-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "Anitha will pay இருநூறு tomorrow", "intent": "CREDIT"}
-{"text": "பாஸ்கர்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "Mani upi la anupitaar 200", "intent": "PAYMENT"}
-{"text": "send reminder to Ganesh", "intent": "REMINDER"}
-{"text": "ரமேஷ் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "add new customer Anitha", "intent": "CUSTOMER_QUERY"}
-{"text": "அனிதா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "Priya evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "தீபா 300 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
-{"text": "ராஜா 500 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
-{"text": "பிரியா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "அருண்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
-{"text": "Vignesh-oda kanakku la 150 serthu", "intent": "CREDIT"}
-{"text": "அருண் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "Ganesh evlo baaki", "intent": "BALANCE_QUERY"}
-{"text": "received 450 cash from Ganesh", "intent": "PAYMENT"}
-{"text": "ping Kavin for payment", "intent": "REMINDER"}
-{"text": "ராஜா பில் போடு 100", "intent": "CREDIT"}
-{"text": "சுரேஷ் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "தீபா பைசா கொடுத்துட்டாங்க ஐநூறு", "intent": "PAYMENT"}
+{"text": "find customer phone for Arun", "intent": "CUSTOMER_QUERY"}
+{"text": "Ramesh took milk ஒரு லட்ச on credit", "intent": "CREDIT"}
+{"text": "charge 1,250 to Baskar for milk", "intent": "CREDIT"}
+{"text": "மீனா பில் போடு 50", "intent": "CREDIT"}
+{"text": "collected 50 from Ramesh", "intent": "PAYMENT"}
+{"text": "follow up with Raja", "intent": "REMINDER"}
+{"text": "அருண் பாக்கி எழுதி வை 200", "intent": "CREDIT"}
+{"text": "பாஸ்கர்க்கு 200 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "விக்னேஷ் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "Mani upi la anupitaar ஆயிரம்", "intent": "PAYMENT"}
+{"text": "send reminder to Raja", "intent": "REMINDER"}
+{"text": "தினேஷ் கடன் அடைச்சிட்டார் 250", "intent": "PAYMENT"}
+{"text": "Sandhya ku message anuppu", "intent": "REMINDER"}
+{"text": "விக்னேஷ் பணம் கொடுத்தார் ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "Kavitha upi la anupitaar 100", "intent": "PAYMENT"}
+{"text": "Harish will pay நூறு tomorrow", "intent": "CREDIT"}
+{"text": "send reminder to Mani", "intent": "REMINDER"}
+{"text": "Harish phonepe pannitaa 50", "intent": "PAYMENT"}
 {"text": "தீபா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
-{"text": "Mani-oda kanakku la ஐநூறு serthu", "intent": "CREDIT"}
-{"text": "சுரேஷ் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
-{"text": "check customer profile for Baskar", "intent": "CUSTOMER_QUERY"}
-{"text": "Vignesh took bread 250 on credit", "intent": "CREDIT"}
-{"text": "Meena 750 kuduthaa", "intent": "PAYMENT"}
-{"text": "அருண் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
-{"text": "Priya kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "check Anitha balance", "intent": "BALANCE_QUERY"}
-{"text": "ராஜா நூறு ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
-{"text": "ping Kavitha for payment", "intent": "REMINDER"}
-{"text": "collected 750 from Deepa", "intent": "PAYMENT"}
-{"text": "பிரியா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
-{"text": "Ramesh upi la anupitaar 750", "intent": "PAYMENT"}
-{"text": "Anitha kanakku paaru", "intent": "BALANCE_QUERY"}
-{"text": "write 500 udhaar for Ganesh", "intent": "CREDIT"}
-{"text": "Deepa upi la anupitaar 150", "intent": "PAYMENT"}
+{"text": "Mani account la 500 add pannu", "intent": "CREDIT"}
+{"text": "Harish upi la anupitaar ஆயிரம்", "intent": "PAYMENT"}
+{"text": "சுரேஷ் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "பாஸ்கர் நாளைக்கு தரேன்னு சொன்னாங்க 750", "intent": "CREDIT"}
+{"text": "Arun phonepe pannitaa ஐநூறு", "intent": "PAYMENT"}
+{"text": "Vijay-oda kanakku la 2,500 serthu", "intent": "CREDIT"}
+{"text": "ராஜா கேஷ் கொடுத்தாங்க 300", "intent": "PAYMENT"}
+{"text": "Harish phonepe pannitaa ஆயிரம்", "intent": "PAYMENT"}
+{"text": "சந்தியா நாளைக்கு தரேன்னு சொன்னாங்க 120", "intent": "CREDIT"}
+{"text": "charge 200 to Ramesh for எண்ணெய்", "intent": "CREDIT"}
+{"text": "follow up with Sandhya", "intent": "REMINDER"}
+{"text": "Ramesh phonepe pannitaa 25", "intent": "PAYMENT"}
+{"text": "பிரியா பாக்கி எழுதி வை 200", "intent": "CREDIT"}
+{"text": "what is Harish phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "Mani settled 120 today", "intent": "PAYMENT"}
+{"text": "how much does Ganesh owe", "intent": "BALANCE_QUERY"}
+{"text": "follow up with Vignesh", "intent": "REMINDER"}
+{"text": "விஜய் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "விஜய் கணக்குல 300 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Arun took பிஸ்கட் 300 on credit", "intent": "CREDIT"}
+{"text": "பிரியா பணம் கொடுத்தார் இருநூறு", "intent": "PAYMENT"}
+{"text": "notify Arun on whatsapp", "intent": "REMINDER"}
+{"text": "விக்னேஷ் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "ராஜா பணம் கொடுத்தார் ஐநூறு", "intent": "PAYMENT"}
+{"text": "பாஸ்கர் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "Harish phonepe pannitaa 1,250", "intent": "PAYMENT"}
+{"text": "விக்னேஷ் அப்புறம் தரேன்னு சொன்னார் 150", "intent": "CREDIT"}
+{"text": "அருண் அப்புறம் தரேன்னு சொன்னார் இருநூறு", "intent": "CREDIT"}
+{"text": "Vijay kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "சுரேஷ்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "collected 500 from Deepa", "intent": "PAYMENT"}
+{"text": "Kavin took அரிசி 150 on credit", "intent": "CREDIT"}
+{"text": "கவிதாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "Priya cleared 500 balance", "intent": "PAYMENT"}
+{"text": "கணேஷ் அப்புறம் தரேன்னு சொன்னார் 300", "intent": "CREDIT"}
+{"text": "how much does Baskar owe", "intent": "BALANCE_QUERY"}
+{"text": "ரமேஷ் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "collected 1,250 from Kavin", "intent": "PAYMENT"}
+{"text": "Ganesh-ku ஆயிரம் kadan podu", "intent": "CREDIT"}
+{"text": "பாஸ்கர் அப்புறம் தரேன்னு சொன்னார் 200", "intent": "CREDIT"}
+{"text": "Baskar upi la anupitaar 300", "intent": "PAYMENT"}
+{"text": "charge 75 to Ramesh for bread", "intent": "CREDIT"}
+{"text": "சந்தியா ஜிபே பண்ணிட்டார் 750", "intent": "PAYMENT"}
+{"text": "Dinesh evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "சுரேஷ் வாங்கிட்டு போனார் 750 ரூபாய்", "intent": "CREDIT"}
+{"text": "தினேஷ் பைசா கொடுத்துட்டாங்க 100", "intent": "PAYMENT"}
+{"text": "மீனாக்கு ஒரு லட்ச ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "what is Arun phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "மணி எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "Priya will pay இருநூறு tomorrow", "intent": "CREDIT"}
+{"text": "விக்னேஷ் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "Priya-oda kanakku la 450 serthu", "intent": "CREDIT"}
+{"text": "ரமேஷ் கணக்குல 120 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Suresh evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "Deepa kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "பாஸ்கர் 750 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "கவிதா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "விஜய்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "மணி நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "மொத்த பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "show Ganesh customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "how much does Raja owe", "intent": "BALANCE_QUERY"}
+{"text": "கவிதா ஜிபே பண்ணிட்டார் 150", "intent": "PAYMENT"}
+{"text": "Anitha-oda kanakku la 120 serthu", "intent": "CREDIT"}
+{"text": "பாஸ்கர் பைசா கொடுத்துட்டாங்க 100", "intent": "PAYMENT"}
+{"text": "சந்தியா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "மீனாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "check customer profile for Suresh", "intent": "CUSTOMER_QUERY"}
+{"text": "தினேஷ் ஐநூறு ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "add new customer Ramesh", "intent": "CUSTOMER_QUERY"}
+{"text": "சுரேஷ் அப்புறம் தரேன்னு சொன்னார் 150", "intent": "CREDIT"}
+{"text": "மணி கடன் அடைச்சிட்டார் ஐநூறு", "intent": "PAYMENT"}
+{"text": "கவிதா பில் போடு 150", "intent": "CREDIT"}
+{"text": "அருண் பில் போடு 500", "intent": "CREDIT"}
+{"text": "ping Arun for payment", "intent": "REMINDER"}
+{"text": "மணிக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "பிரியா ஜிபே பண்ணிட்டார் 300", "intent": "PAYMENT"}
+{"text": "சந்தியா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "Ganesh-ku இருநூறு kadan podu", "intent": "CREDIT"}
+{"text": "தீபா 250 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "collected 1,250 from Anitha", "intent": "PAYMENT"}
+{"text": "Anitha 100 kuduthaa", "intent": "PAYMENT"}
+{"text": "ராஜா milk 2,500 கடன் போடு", "intent": "CREDIT"}
+{"text": "பாஸ்கர் வாங்கிட்டு போனார் 750 ரூபாய்", "intent": "CREDIT"}
+{"text": "charge 25 to Suresh for rice", "intent": "CREDIT"}
+{"text": "Harish gpay pannitaar 200", "intent": "PAYMENT"}
+{"text": "தீபா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "பிரியாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "கணேஷ் கடன் அடைச்சிட்டார் 200", "intent": "PAYMENT"}
+{"text": "put ஐநூறு in Harish account", "intent": "CREDIT"}
+{"text": "collected 120 from Meena", "intent": "PAYMENT"}
+{"text": "அனிதாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "Deepa-oda kanakku la நூறு serthu", "intent": "CREDIT"}
+{"text": "Kavitha 250 kuduthaa", "intent": "PAYMENT"}
+{"text": "Suresh-ku 450 kadan podu", "intent": "CREDIT"}
+{"text": "சுரேஷ் 150 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "பாஸ்கர் ஒரு லட்ச ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "Priya phonepe pannitaa 250", "intent": "PAYMENT"}
+{"text": "Mani settled இருநூறு today", "intent": "PAYMENT"}
+{"text": "Sandhya will pay 200 tomorrow", "intent": "CREDIT"}
+{"text": "மீனா நாளைக்கு தரேன்னு சொன்னாங்க 150", "intent": "CREDIT"}
+{"text": "add new customer Anitha", "intent": "CUSTOMER_QUERY"}
+{"text": "remind Harish about balance", "intent": "REMINDER"}
+{"text": "ரமேஷ் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "Suresh kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "தீபா 50 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "Dinesh-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "பிரியா 300 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "மணி பாக்கி எழுதி வை 75", "intent": "CREDIT"}
+{"text": "Sandhya upi la anupitaar 25", "intent": "PAYMENT"}
+{"text": "தினேஷ் கடன் அடைச்சிட்டார் 50", "intent": "PAYMENT"}
+{"text": "பிரியா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "ரமேஷ் பைசா கொடுத்துட்டாங்க ஐநூறு", "intent": "PAYMENT"}
+{"text": "remind Kavin about balance", "intent": "REMINDER"}
+{"text": "remind Ramesh about balance", "intent": "REMINDER"}
+{"text": "Harish settled ஒரு லட்ச today", "intent": "PAYMENT"}
+{"text": "சந்தியா கணக்குல 150 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "ரமேஷ் வாங்கிட்டு போனார் 300 ரூபாய்", "intent": "CREDIT"}
+{"text": "ராஜா வாங்கிட்டு போனார் 75 ரூபாய்", "intent": "CREDIT"}
+{"text": "தீபா அப்புறம் தரேன்னு சொன்னார் 75", "intent": "CREDIT"}
+{"text": "collected ஒரு லட்ச from Vignesh", "intent": "PAYMENT"}
+{"text": "follow up with Mani", "intent": "REMINDER"}
+{"text": "Ramesh account la 250 add pannu", "intent": "CREDIT"}
+{"text": "write இருநூறு udhaar for Raja", "intent": "CREDIT"}
+{"text": "அனிதாக்கு 250 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "Kavitha took oil 200 on credit", "intent": "CREDIT"}
+{"text": "Kavin-ku 75 kadan podu", "intent": "CREDIT"}
+{"text": "remind Vignesh about balance", "intent": "REMINDER"}
+{"text": "received 75 cash from Baskar", "intent": "PAYMENT"}
+{"text": "Mani-oda kanakku la 25 serthu", "intent": "CREDIT"}
+{"text": "Vignesh settled 500 today", "intent": "PAYMENT"}
+{"text": "charge நூறு to Dinesh for எண்ணெய்", "intent": "CREDIT"}
+{"text": "ராஜாக்கு 500 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "தீபாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "Meena account la 300 add pannu", "intent": "CREDIT"}
+{"text": "Harish 1,250 kuduthaa", "intent": "PAYMENT"}
+{"text": "மணி ஒரு லட்ச ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "பிரியா பாக்கி எழுதி வை 250", "intent": "CREDIT"}
+{"text": "கணேஷ் பைசா கொடுத்துட்டாங்க ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "கவிதா ஜிபே பண்ணிட்டார் 100", "intent": "PAYMENT"}
+{"text": "Anitha account la 450 add pannu", "intent": "CREDIT"}
+{"text": "பாஸ்கர் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "what is Kavitha phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "பிரியா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "விஜய் பில் போடு 300", "intent": "CREDIT"}
+{"text": "அருண் நூறு ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "அருண் 150 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "அருண் 250 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "ping Meena for payment", "intent": "REMINDER"}
+{"text": "remind Anitha about balance", "intent": "REMINDER"}
+{"text": "thank you very much", "intent": "OTHER"}
+{"text": "Kavitha settled 50 today", "intent": "PAYMENT"}
+{"text": "Vignesh-ku 75 kadan podu", "intent": "CREDIT"}
+{"text": "ரமேஷ் அப்புறம் தரேன்னு சொன்னார் 1,250", "intent": "CREDIT"}
+{"text": "அருண் பணம் கொடுத்தார் 200", "intent": "PAYMENT"}
+{"text": "சந்தியா கேஷ் கொடுத்தாங்க 450", "intent": "PAYMENT"}
+{"text": "ரமேஷ் பாக்கி எழுதி வை 150", "intent": "CREDIT"}
+{"text": "put ஐநூறு in Vijay account", "intent": "CREDIT"}
+{"text": "find customer phone for Vignesh", "intent": "CUSTOMER_QUERY"}
+{"text": "Deepa account la 100 add pannu", "intent": "CREDIT"}
+{"text": "அருண் ஜிபே பண்ணிட்டார் இருநூறு", "intent": "PAYMENT"}
+{"text": "அருண் நாளைக்கு தரேன்னு சொன்னாங்க 2,500", "intent": "CREDIT"}
+{"text": "மீனா கணக்குல 300 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "ping Suresh for payment", "intent": "REMINDER"}
+{"text": "Baskar-oda kanakku la இருநூறு serthu", "intent": "CREDIT"}
+{"text": "விக்னேஷ் வாங்கிட்டு போனார் 2,500 ரூபாய்", "intent": "CREDIT"}
+{"text": "சந்தியா ஜிபே பண்ணிட்டார் 1,250", "intent": "PAYMENT"}
+{"text": "Meena-ku 750 kadan podu", "intent": "CREDIT"}
+{"text": "write ஒரு லட்ச udhaar for Arun", "intent": "CREDIT"}
+{"text": "Vignesh kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "கணேஷ் கணக்குல நூறு சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Sandhya account la 250 add pannu", "intent": "CREDIT"}
+{"text": "கவிதா 250 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "Ramesh will pay 50 tomorrow", "intent": "CREDIT"}
+{"text": "check customer profile for Meena", "intent": "CUSTOMER_QUERY"}
+{"text": "collected ஒரு லட்ச from Priya", "intent": "PAYMENT"}
+{"text": "Meena upi la anupitaar 2,500", "intent": "PAYMENT"}
+{"text": "see you tomorrow morning", "intent": "OTHER"}
+{"text": "check Kavitha balance", "intent": "BALANCE_QUERY"}
+{"text": "Kavin cleared 2,500 balance", "intent": "PAYMENT"}
+{"text": "பிரியா ஆயிரம் ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "விஜய் கடன் அடைச்சிட்டார் ஆயிரம்", "intent": "PAYMENT"}
+{"text": "what is Anitha phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "கணேஷ் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "Sandhya gpay pannitaar 75", "intent": "PAYMENT"}
+{"text": "தினேஷ் 150 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "show Kavin customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "அருண் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "அனிதா 100 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "Kavin cleared 75 balance", "intent": "PAYMENT"}
+{"text": "check Ganesh balance", "intent": "BALANCE_QUERY"}
+{"text": "தீபா 1,250 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "remind Vijay about balance", "intent": "REMINDER"}
+{"text": "check Suresh balance", "intent": "BALANCE_QUERY"}
+{"text": "விக்னேஷ் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "அனிதா கணக்குல ஆயிரம் சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "அனிதா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "Kavitha ku message anuppu", "intent": "REMINDER"}
+{"text": "Vignesh took flour ஐநூறு on credit", "intent": "CREDIT"}
+{"text": "சுரேஷ் பில் போடு 50", "intent": "CREDIT"}
+{"text": "Kavin 450 kuduthaa", "intent": "PAYMENT"}
+{"text": "ping Ramesh for payment", "intent": "REMINDER"}
+{"text": "சந்தியா அப்புறம் தரேன்னு சொன்னார் நூறு", "intent": "CREDIT"}
+{"text": "அருண் பாக்கி எழுதி வை 50", "intent": "CREDIT"}
+{"text": "Vijay ku message anuppu", "intent": "REMINDER"}
+{"text": "Dinesh took milk 450 on credit", "intent": "CREDIT"}
+{"text": "Sandhya upi la anupitaar ஆயிரம்", "intent": "PAYMENT"}
+{"text": "தீபாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "remind Kavitha about balance", "intent": "REMINDER"}
+{"text": "Arun phonepe pannitaa 250", "intent": "PAYMENT"}
+{"text": "சுரேஷ் பாக்கி எழுதி வை 120", "intent": "CREDIT"}
+{"text": "அருண் அப்புறம் தரேன்னு சொன்னார் 250", "intent": "CREDIT"}
+{"text": "Mani-ku 300 kadan podu", "intent": "CREDIT"}
+{"text": "மீனாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "பிரியா ஜிபே பண்ணிட்டார் 200", "intent": "PAYMENT"}
+{"text": "Priya account la 750 add pannu", "intent": "CREDIT"}
+{"text": "விக்னேஷ் வாங்கிட்டு போனார் 300 ரூபாய்", "intent": "CREDIT"}
+{"text": "show Ramesh customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "find customer phone for Ganesh", "intent": "CUSTOMER_QUERY"}
+{"text": "Kavitha-ku 25 kadan podu", "intent": "CREDIT"}
+{"text": "Kavitha took rice 450 on credit", "intent": "CREDIT"}
+{"text": "charge நூறு to Sandhya for sugar", "intent": "CREDIT"}
+{"text": "விஜய்க்கு 75 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "charge ஆயிரம் to Vijay for milk", "intent": "CREDIT"}
+{"text": "collected ஐநூறு from Harish", "intent": "PAYMENT"}
+{"text": "how much does Kavitha owe", "intent": "BALANCE_QUERY"}
+{"text": "சந்தியாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "Deepa will pay 250 tomorrow", "intent": "CREDIT"}
+{"text": "சுரேஷ் பில் போடு 150", "intent": "CREDIT"}
+{"text": "அனிதா கடன் அடைச்சிட்டார் 50", "intent": "PAYMENT"}
+{"text": "மீனா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "write ஆயிரம் udhaar for Harish", "intent": "CREDIT"}
+{"text": "ராஜா கேஷ் கொடுத்தாங்க 75", "intent": "PAYMENT"}
+{"text": "write 120 udhaar for Vignesh", "intent": "CREDIT"}
+{"text": "தீபா பாக்கி எழுதி வை இருநூறு", "intent": "CREDIT"}
+{"text": "send reminder to Vijay", "intent": "REMINDER"}
+{"text": "charge 250 to Ramesh for எண்ணெய்", "intent": "CREDIT"}
+{"text": "மணி பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "Deepa took சர்க்கரை 300 on credit", "intent": "CREDIT"}
+{"text": "write 120 udhaar for Raja", "intent": "CREDIT"}
+{"text": "Vignesh phonepe pannitaa இருநூறு", "intent": "PAYMENT"}
+{"text": "how much does Dinesh owe", "intent": "BALANCE_QUERY"}
+{"text": "send reminder to Vignesh", "intent": "REMINDER"}
+{"text": "collected இருநூறு from Kavitha", "intent": "PAYMENT"}
+{"text": "put நூறு in Meena account", "intent": "CREDIT"}
+{"text": "Arun phonepe pannitaa 300", "intent": "PAYMENT"}
+{"text": "Dinesh upi la anupitaar 75", "intent": "PAYMENT"}
+{"text": "ராஜா கணக்குல ஆயிரம் சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Suresh phonepe pannitaa ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "மீனாக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "write நூறு udhaar for Deepa", "intent": "CREDIT"}
+{"text": "charge ஆயிரம் to Meena for பால்", "intent": "CREDIT"}
+{"text": "அருண்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "கணேஷ்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "Dinesh will pay ஐநூறு tomorrow", "intent": "CREDIT"}
+{"text": "ராஜா பணம் கொடுத்தார் ஆயிரம்", "intent": "PAYMENT"}
+{"text": "Baskar will pay 500 tomorrow", "intent": "CREDIT"}
+{"text": "பிரியாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "அருண் 200 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "ராஜா rice 150 கடன் போடு", "intent": "CREDIT"}
+{"text": "Dinesh ku message anuppu", "intent": "REMINDER"}
+{"text": "மீனா கடன் அடைச்சிட்டார் இருநூறு", "intent": "PAYMENT"}
 {"text": "ராஜாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
-{"text": "received 300 cash from Deepa", "intent": "PAYMENT"}
-{"text": "send reminder to Baskar", "intent": "REMINDER"}
-{"text": "ராஜா பைசா கொடுத்துட்டாங்க 250", "intent": "PAYMENT"}
-{"text": "collected 300 from Anitha", "intent": "PAYMENT"}
-{"text": "Ramesh settled 500 today", "intent": "PAYMENT"}
-{"text": "Ramesh-ku whatsapp reminder podu", "intent": "REMINDER"}
-{"text": "Ganesh settled 200 today", "intent": "PAYMENT"}
-{"text": "மணிக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
-{"text": "கவிதா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
-{"text": "ரமேஷ் அப்புறம் தரேன்னு சொன்னார் 100", "intent": "CREDIT"}
-{"text": "what is Ganesh balance", "intent": "BALANCE_QUERY"}
-{"text": "notify Meena on whatsapp", "intent": "REMINDER"}
-{"text": "find customer phone for Kavin", "intent": "CUSTOMER_QUERY"}
-{"text": "received 450 cash from Vignesh", "intent": "PAYMENT"}
-{"text": "பாஸ்கர் 250 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
-{"text": "how much does Ramesh owe", "intent": "BALANCE_QUERY"}
-{"text": "பிரியா கேஷ் கொடுத்தாங்க நூறு", "intent": "PAYMENT"}
-{"text": "send reminder to Meena", "intent": "REMINDER"}
+{"text": "வணக்கம் எப்படி இருக்கீங்க", "intent": "OTHER"}
+{"text": "கவிதா பில் போடு 75", "intent": "CREDIT"}
+{"text": "check customer profile for Ramesh", "intent": "CUSTOMER_QUERY"}
+{"text": "அருண் 300 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Vignesh-oda kanakku la நூறு serthu", "intent": "CREDIT"}
+{"text": "write 25 udhaar for Deepa", "intent": "CREDIT"}
+{"text": "கணேஷ் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "what is Anitha balance", "intent": "BALANCE_QUERY"}
+{"text": "Suresh-oda kanakku la 200 serthu", "intent": "CREDIT"}
+{"text": "Priya evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "அருண் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "notify Kavin on whatsapp", "intent": "REMINDER"}
+{"text": "how much does Arun owe", "intent": "BALANCE_QUERY"}
+{"text": "how much does Vignesh owe", "intent": "BALANCE_QUERY"}
 {"text": "தீபாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "Sandhya phonepe pannitaa 150", "intent": "PAYMENT"}
+{"text": "ரமேஷ் அப்புறம் தரேன்னு சொன்னார் 25", "intent": "CREDIT"}
+{"text": "கணேஷ் milk 100 கடன் போடு", "intent": "CREDIT"}
+{"text": "Dinesh-oda kanakku la 1,250 serthu", "intent": "CREDIT"}
+{"text": "Vignesh ku message anuppu", "intent": "REMINDER"}
+{"text": "கவிதாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "write 300 udhaar for Mani", "intent": "CREDIT"}
+{"text": "ராஜா பைசா கொடுத்துட்டாங்க 150", "intent": "PAYMENT"}
+{"text": "Mani-ku 50 kadan podu", "intent": "CREDIT"}
+{"text": "தினேஷ் 150 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "put ஆயிரம் in Harish account", "intent": "CREDIT"}
+{"text": "ரமேஷ் rice 75 கடன் போடு", "intent": "CREDIT"}
+{"text": "Harish took sugar 250 on credit", "intent": "CREDIT"}
+{"text": "Suresh 2,500 kuduthaa", "intent": "PAYMENT"}
+{"text": "ping Vijay for payment", "intent": "REMINDER"}
+{"text": "check customer profile for Sandhya", "intent": "CUSTOMER_QUERY"}
+{"text": "Vignesh phonepe pannitaa 250", "intent": "PAYMENT"}
+{"text": "find customer phone for Anitha", "intent": "CUSTOMER_QUERY"}
+{"text": "மீனா பாக்கி எழுதி வை 150", "intent": "CREDIT"}
+{"text": "தீபா 750 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "send reminder to Deepa", "intent": "REMINDER"}
+{"text": "மழை பெய்யுதா இன்னைக்கு", "intent": "OTHER"}
+{"text": "அருண் கணக்குல 200 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "விஜய் கேஷ் கொடுத்தாங்க 2,500", "intent": "PAYMENT"}
+{"text": "Raja gpay pannitaar 120", "intent": "PAYMENT"}
+{"text": "find customer phone for Kavitha", "intent": "CUSTOMER_QUERY"}
+{"text": "Ganesh upi la anupitaar 25", "intent": "PAYMENT"}
+{"text": "பிரியா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "put 750 in Vignesh account", "intent": "CREDIT"}
+{"text": "தீபா 1,250 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "அனிதா ஜிபே பண்ணிட்டார் 450", "intent": "PAYMENT"}
+{"text": "Deepa-oda kanakku la 150 serthu", "intent": "CREDIT"}
+{"text": "Priya cleared ஒரு லட்ச balance", "intent": "PAYMENT"}
+{"text": "விக்னேஷ் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "பிரியா ஜிபே பண்ணிட்டார் 1,250", "intent": "PAYMENT"}
+{"text": "Meena ku message anuppu", "intent": "REMINDER"}
+{"text": "Sandhya-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "பிரியாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "Anitha gpay pannitaar நூறு", "intent": "PAYMENT"}
+{"text": "what is Baskar phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "received 250 cash from Ganesh", "intent": "PAYMENT"}
+{"text": "Sandhya-ku 750 kadan podu", "intent": "CREDIT"}
+{"text": "கணேஷ் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "write 150 udhaar for Raja", "intent": "CREDIT"}
+{"text": "charge ஒரு லட்ச to Ganesh for அரிசி", "intent": "CREDIT"}
+{"text": "add new customer Ganesh", "intent": "CUSTOMER_QUERY"}
+{"text": "மீனா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "Meena settled 120 today", "intent": "PAYMENT"}
+{"text": "Arun upi la anupitaar 75", "intent": "PAYMENT"}
+{"text": "ரமேஷ் பைசா கொடுத்துட்டாங்க 500", "intent": "PAYMENT"}
+{"text": "what is Meena balance", "intent": "BALANCE_QUERY"}
+{"text": "பாஸ்கர்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "follow up with Meena", "intent": "REMINDER"}
+{"text": "சந்தியா rice 300 கடன் போடு", "intent": "CREDIT"}
+{"text": "Ramesh-oda kanakku la 750 serthu", "intent": "CREDIT"}
+{"text": "ரமேஷ் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "பாஸ்கர்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "பாஸ்கர் நாளைக்கு தரேன்னு சொன்னாங்க 300", "intent": "CREDIT"}
+{"text": "Priya 200 kuduthaa", "intent": "PAYMENT"}
+{"text": "கணேஷ்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "find customer phone for Deepa", "intent": "CUSTOMER_QUERY"}
+{"text": "கவிதா பைசா கொடுத்துட்டாங்க 75", "intent": "PAYMENT"}
+{"text": "அருண்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "add new customer Sandhya", "intent": "CUSTOMER_QUERY"}
+{"text": "ரமேஷ்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "Kavin will pay 750 tomorrow", "intent": "CREDIT"}
+{"text": "மணி ஆயிரம் ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "Suresh-oda kanakku la 1,250 serthu", "intent": "CREDIT"}
+{"text": "பாஸ்கர் பைசா கொடுத்துட்டாங்க நூறு", "intent": "PAYMENT"}
+{"text": "தினேஷ் கடன் அடைச்சிட்டார் 120", "intent": "PAYMENT"}
+{"text": "மணி அப்புறம் தரேன்னு சொன்னார் 250", "intent": "CREDIT"}
+{"text": "Arun evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "Meena gpay pannitaar 200", "intent": "PAYMENT"}
+{"text": "Arun-oda kanakku la 75 serthu", "intent": "CREDIT"}
+{"text": "Raja phonepe pannitaa ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "விஜய் ஜிபே பண்ணிட்டார் 1,250", "intent": "PAYMENT"}
+{"text": "show Suresh customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "Deepa-ku 450 kadan podu", "intent": "CREDIT"}
+{"text": "received 1,250 cash from Kavitha", "intent": "PAYMENT"}
+{"text": "Suresh 75 kuduthaa", "intent": "PAYMENT"}
+{"text": "Dinesh account la ஐநூறு add pannu", "intent": "CREDIT"}
+{"text": "what is Raja balance", "intent": "BALANCE_QUERY"}
+{"text": "check customer profile for Priya", "intent": "CUSTOMER_QUERY"}
+{"text": "அருண் வாங்கிட்டு போனார் நூறு ரூபாய்", "intent": "CREDIT"}
+{"text": "விக்னேஷ்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "கவிதா கணக்குல 200 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Baskar account la ஐநூறு add pannu", "intent": "CREDIT"}
+{"text": "ராஜாக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "add new customer Priya", "intent": "CUSTOMER_QUERY"}
+{"text": "பிரியா 250 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "Harish ku message anuppu", "intent": "REMINDER"}
+{"text": "அனிதா கேஷ் கொடுத்தாங்க 50", "intent": "PAYMENT"}
+{"text": "Arun-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "பிரியா பணம் கொடுத்தார் 750", "intent": "PAYMENT"}
+{"text": "write 50 udhaar for Ganesh", "intent": "CREDIT"}
+{"text": "அனிதா 200 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "Mani upi la anupitaar 75", "intent": "PAYMENT"}
+{"text": "கவிதா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "write 25 udhaar for Mani", "intent": "CREDIT"}
+{"text": "தினேஷ்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "Kavitha upi la anupitaar 120", "intent": "PAYMENT"}
+{"text": "சந்தியா பில் போடு 1,250", "intent": "CREDIT"}
+{"text": "put 250 in Kavin account", "intent": "CREDIT"}
+{"text": "follow up with Harish", "intent": "REMINDER"}
+{"text": "தீபா கடன் அடைச்சிட்டார் 750", "intent": "PAYMENT"}
+{"text": "விஜய்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "ரமேஷ் பில் போடு ஐநூறு", "intent": "CREDIT"}
+{"text": "பிரியா 500 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Vijay-oda kanakku la 450 serthu", "intent": "CREDIT"}
+{"text": "put 50 in Vignesh account", "intent": "CREDIT"}
+{"text": "கவிதா நாளைக்கு தரேன்னு சொன்னாங்க 75", "intent": "CREDIT"}
+{"text": "ராஜா 450 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "பாஸ்கர் இருநூறு ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "தீபா 450 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "send reminder to Ramesh", "intent": "REMINDER"}
+{"text": "what is Suresh phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "collected 300 from Kavitha", "intent": "PAYMENT"}
+{"text": "Ramesh-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "what is Dinesh balance", "intent": "BALANCE_QUERY"}
+{"text": "Vijay-oda kanakku la 750 serthu", "intent": "CREDIT"}
+{"text": "find customer phone for Harish", "intent": "CUSTOMER_QUERY"}
+{"text": "notify Vignesh on whatsapp", "intent": "REMINDER"}
+{"text": "மணி பணம் கொடுத்தார் நூறு", "intent": "PAYMENT"}
+{"text": "Deepa-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "விஜய் நாளைக்கு தரேன்னு சொன்னாங்க நூறு", "intent": "CREDIT"}
+{"text": "தீபாக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "கவிதாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "தினேஷ் கேஷ் கொடுத்தாங்க 250", "intent": "PAYMENT"}
+{"text": "சந்தியா பைசா கொடுத்துட்டாங்க இருநூறு", "intent": "PAYMENT"}
+{"text": "received 1,250 cash from Raja", "intent": "PAYMENT"}
+{"text": "Sandhya will pay நூறு tomorrow", "intent": "CREDIT"}
+{"text": "what is Meena phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "charge 300 to Dinesh for groceries", "intent": "CREDIT"}
+{"text": "ராஜா கணக்குல 150 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "பிரியா கணக்குல 25 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Mani இருநூறு kuduthaa", "intent": "PAYMENT"}
+{"text": "ரமேஷ் groceries 120 கடன் போடு", "intent": "CREDIT"}
+{"text": "check customer profile for Ganesh", "intent": "CUSTOMER_QUERY"}
+{"text": "Sandhya took டீ 200 on credit", "intent": "CREDIT"}
+{"text": "charge 250 to Arun for oil", "intent": "CREDIT"}
+{"text": "மணி மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "Kavitha-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "கணேஷ் 2,500 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "Ganesh ku message anuppu", "intent": "REMINDER"}
+{"text": "Vijay 450 kuduthaa", "intent": "PAYMENT"}
+{"text": "விஜய் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "பாஸ்கர் பணம் கொடுத்தார் 150", "intent": "PAYMENT"}
+{"text": "Raja gpay pannitaar 1,250", "intent": "PAYMENT"}
+{"text": "send reminder to Harish", "intent": "REMINDER"}
+{"text": "Ganesh phonepe pannitaa 300", "intent": "PAYMENT"}
+{"text": "மணி நூறு ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "put 1,250 in Ramesh account", "intent": "CREDIT"}
+{"text": "விஜய் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "Vignesh phonepe pannitaa ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "சுரேஷ் ஜிபே பண்ணிட்டார் 500", "intent": "PAYMENT"}
+{"text": "சந்தியா பிரட் நூறு கடன் போடு", "intent": "CREDIT"}
+{"text": "கவிதா பைசா கொடுத்துட்டாங்க 120", "intent": "PAYMENT"}
+{"text": "கவிதா பணம் கொடுத்தார் 100", "intent": "PAYMENT"}
+{"text": "Kavin will pay 120 tomorrow", "intent": "CREDIT"}
+{"text": "விஜய்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "ரமேஷ் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "Baskar will pay நூறு tomorrow", "intent": "CREDIT"}
+{"text": "விஜய் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "டீ சாப்பிட்டீங்களா", "intent": "OTHER"}
+{"text": "பாஸ்கர் அரிசி 2,500 கடன் போடு", "intent": "CREDIT"}
+{"text": "மணி நாளைக்கு தரேன்னு சொன்னாங்க 50", "intent": "CREDIT"}
+{"text": "ரமேஷ் ஜிபே பண்ணிட்டார் 500", "intent": "PAYMENT"}
+{"text": "show Mani customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "கவிதா கேஷ் கொடுத்தாங்க ஐநூறு", "intent": "PAYMENT"}
+{"text": "Kavin-oda kanakku la 2,500 serthu", "intent": "CREDIT"}
+{"text": "தினேஷ் பணம் கொடுத்தார் 100", "intent": "PAYMENT"}
+{"text": "Harish took sugar 50 on credit", "intent": "CREDIT"}
+{"text": "Vignesh-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "விஜய் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "அனிதா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "Meena took groceries 300 on credit", "intent": "CREDIT"}
+{"text": "Arun took oil இருநூறு on credit", "intent": "CREDIT"}
+{"text": "open the door please", "intent": "OTHER"}
+{"text": "check customer profile for Kavin", "intent": "CUSTOMER_QUERY"}
+{"text": "தினேஷ் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "remind Ganesh about balance", "intent": "REMINDER"}
+{"text": "மணி 25 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "put 750 in Harish account", "intent": "CREDIT"}
+{"text": "Baskar took டீ 300 on credit", "intent": "CREDIT"}
+{"text": "Deepa took பிரட் 200 on credit", "intent": "CREDIT"}
+{"text": "சுரேஷ் வாங்கிட்டு போனார் நூறு ரூபாய்", "intent": "CREDIT"}
+{"text": "தினேஷ் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "write ஆயிரம் udhaar for Kavin", "intent": "CREDIT"}
+{"text": "put ஒரு லட்ச in Harish account", "intent": "CREDIT"}
+{"text": "show Baskar customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "விஜய் பாக்கி எழுதி வை 250", "intent": "CREDIT"}
+{"text": "சந்தியாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "Ganesh phonepe pannitaa 200", "intent": "PAYMENT"}
+{"text": "Vijay-ku 2,500 kadan podu", "intent": "CREDIT"}
+{"text": "Ganesh settled இருநூறு today", "intent": "PAYMENT"}
+{"text": "Harish kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "சந்தியா பைசா கொடுத்துட்டாங்க ஐநூறு", "intent": "PAYMENT"}
+{"text": "what is Deepa balance", "intent": "BALANCE_QUERY"}
+{"text": "Ramesh kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "பாஸ்கர்க்கு 300 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "பிரியா வாங்கிட்டு போனார் 50 ரூபாய்", "intent": "CREDIT"}
+{"text": "ping Kavin for payment", "intent": "REMINDER"}
+{"text": "கவிதா பில் போடு 2,500", "intent": "CREDIT"}
+{"text": "பிரியா oil 150 கடன் போடு", "intent": "CREDIT"}
+{"text": "பிரியா 1,250 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "தினேஷ் கேஷ் கொடுத்தாங்க 150", "intent": "PAYMENT"}
+{"text": "தினேஷ் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "Ganesh cleared 200 balance", "intent": "PAYMENT"}
+{"text": "அருண் கணக்குல 50 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "சந்தியா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "ராஜா பைசா கொடுத்துட்டாங்க 120", "intent": "PAYMENT"}
+{"text": "ping Deepa for payment", "intent": "REMINDER"}
+{"text": "what is Kavin phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "Baskar 150 kuduthaa", "intent": "PAYMENT"}
+{"text": "அனிதாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "சுரேஷ் அப்புறம் தரேன்னு சொன்னார் நூறு", "intent": "CREDIT"}
+{"text": "Baskar settled 100 today", "intent": "PAYMENT"}
+{"text": "அருண் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "check Sandhya balance", "intent": "BALANCE_QUERY"}
+{"text": "பாஸ்கர் வாங்கிட்டு போனார் 250 ரூபாய்", "intent": "CREDIT"}
+{"text": "Deepa-ku 75 kadan podu", "intent": "CREDIT"}
+{"text": "what is Ganesh phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "follow up with Ramesh", "intent": "REMINDER"}
+{"text": "check customer profile for Vijay", "intent": "CUSTOMER_QUERY"}
+{"text": "find customer phone for Raja", "intent": "CUSTOMER_QUERY"}
+{"text": "சுரேஷ்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "பாஸ்கர் 120 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "தீபா நாளைக்கு தரேன்னு சொன்னாங்க ஆயிரம்", "intent": "CREDIT"}
+{"text": "what is Sandhya phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "Raja gpay pannitaar 300", "intent": "PAYMENT"}
+{"text": "ராஜா கணக்குல ஒரு லட்ச சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "put ஆயிரம் in Vijay account", "intent": "CREDIT"}
+{"text": "ராஜாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "Suresh 150 kuduthaa", "intent": "PAYMENT"}
+{"text": "Kavin kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "Suresh 750 kuduthaa", "intent": "PAYMENT"}
+{"text": "received 100 cash from Kavitha", "intent": "PAYMENT"}
+{"text": "Meena will pay 200 tomorrow", "intent": "CREDIT"}
+{"text": "Priya took sugar நூறு on credit", "intent": "CREDIT"}
+{"text": "collected 500 from Dinesh", "intent": "PAYMENT"}
+{"text": "Vignesh upi la anupitaar 200", "intent": "PAYMENT"}
+{"text": "மீனா வாங்கிட்டு போனார் 250 ரூபாய்", "intent": "CREDIT"}
+{"text": "அனிதா கேஷ் கொடுத்தாங்க 250", "intent": "PAYMENT"}
+{"text": "ரமேஷ்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "Kavin cleared 150 balance", "intent": "PAYMENT"}
+{"text": "Kavitha gpay pannitaar 500", "intent": "PAYMENT"}
+{"text": "கடை எத்தனை மணிக்கு மூடுவீங்க", "intent": "OTHER"}
+{"text": "அனிதாக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "மணி ஜிபே பண்ணிட்டார் 1,250", "intent": "PAYMENT"}
+{"text": "Priya-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "அனிதா நாளைக்கு தரேன்னு சொன்னாங்க 2,500", "intent": "CREDIT"}
+{"text": "ரமேஷ்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "Anitha kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "Meena 750 kuduthaa", "intent": "PAYMENT"}
+{"text": "விக்னேஷ்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "Kavitha-oda kanakku la 2,500 serthu", "intent": "CREDIT"}
+{"text": "Ganesh will pay ஆயிரம் tomorrow", "intent": "CREDIT"}
+{"text": "send reminder to Kavin", "intent": "REMINDER"}
+{"text": "ping Kavitha for payment", "intent": "REMINDER"}
+{"text": "Ganesh phonepe pannitaa 500", "intent": "PAYMENT"}
+{"text": "Kavin upi la anupitaar இருநூறு", "intent": "PAYMENT"}
+{"text": "கவிதாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "put 50 in Ganesh account", "intent": "CREDIT"}
+{"text": "கணேஷ் sugar 2,500 கடன் போடு", "intent": "CREDIT"}
+{"text": "தினேஷ் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "collected 250 from Harish", "intent": "PAYMENT"}
+{"text": "Arun 75 kuduthaa", "intent": "PAYMENT"}
+{"text": "மீனா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "Baskar settled 750 today", "intent": "PAYMENT"}
+{"text": "put 50 in Harish account", "intent": "CREDIT"}
+{"text": "ரமேஷ் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "பிரியா வாங்கிட்டு போனார் 100 ரூபாய்", "intent": "CREDIT"}
+{"text": "விக்னேஷ் 250 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "Ramesh 250 kuduthaa", "intent": "PAYMENT"}
+{"text": "Ganesh-ku 100 kadan podu", "intent": "CREDIT"}
+{"text": "what is Priya balance", "intent": "BALANCE_QUERY"}
+{"text": "check customer profile for Arun", "intent": "CUSTOMER_QUERY"}
+{"text": "Raja will pay 25 tomorrow", "intent": "CREDIT"}
+{"text": "ரமேஷ் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "விஜய் பில் போடு ஆயிரம்", "intent": "CREDIT"}
+{"text": "விக்னேஷ் ஜிபே பண்ணிட்டார் ஆயிரம்", "intent": "PAYMENT"}
+{"text": "விஜய் 120 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "விக்னேஷ் கணக்குல 500 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "மணி பைசா கொடுத்துட்டாங்க 1,250", "intent": "PAYMENT"}
+{"text": "check customer profile for Kavitha", "intent": "CUSTOMER_QUERY"}
+{"text": "Dinesh phonepe pannitaa ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "received 50 cash from Ganesh", "intent": "PAYMENT"}
+{"text": "Priya phonepe pannitaa நூறு", "intent": "PAYMENT"}
+{"text": "Mani will pay 120 tomorrow", "intent": "CREDIT"}
+{"text": "notify Deepa on whatsapp", "intent": "REMINDER"}
+{"text": "தினேஷ் 750 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "how much does Deepa owe", "intent": "BALANCE_QUERY"}
+{"text": "what is Kavin balance", "intent": "BALANCE_QUERY"}
+{"text": "find customer phone for Dinesh", "intent": "CUSTOMER_QUERY"}
+{"text": "ரமேஷ் ஜிபே பண்ணிட்டார் 450", "intent": "PAYMENT"}
+{"text": "put 25 in Priya account", "intent": "CREDIT"}
+{"text": "Deepa ku message anuppu", "intent": "REMINDER"}
+{"text": "ரமேஷ்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "சந்தியா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "Ramesh account la 200 add pannu", "intent": "CREDIT"}
+{"text": "how much does Ramesh owe", "intent": "BALANCE_QUERY"}
+{"text": "show all pending balances", "intent": "BALANCE_QUERY"}
+{"text": "பிரியா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "பாஸ்கர் 25 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "மீனா 100 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "Vignesh gpay pannitaar ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "சுரேஷ் அப்புறம் தரேன்னு சொன்னார் 2,500", "intent": "CREDIT"}
+{"text": "collected 120 from Dinesh", "intent": "PAYMENT"}
+{"text": "மீனா நாளைக்கு தரேன்னு சொன்னாங்க 1,250", "intent": "CREDIT"}
+{"text": "வாடிக்கையாளர் பட்டியல் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "சுரேஷ்க்கு 120 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "பிரியா ஒரு லட்ச ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Anitha took sugar 150 on credit", "intent": "CREDIT"}
+{"text": "கணேஷ்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "சுரேஷ் பில் போடு இருநூறு", "intent": "CREDIT"}
+{"text": "what is Sandhya balance", "intent": "BALANCE_QUERY"}
+{"text": "charge 500 to Ganesh for டீ", "intent": "CREDIT"}
+{"text": "அனிதா 150 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "தீபா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "what is Kavitha balance", "intent": "BALANCE_QUERY"}
+{"text": "Ramesh ku message anuppu", "intent": "REMINDER"}
+{"text": "Raja cleared 75 balance", "intent": "PAYMENT"}
+{"text": "ரமேஷ் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "அனிதா அப்புறம் தரேன்னு சொன்னார் 750", "intent": "CREDIT"}
+{"text": "show Raja customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "தினேஷ் கடன் அடைச்சிட்டார் இருநூறு", "intent": "PAYMENT"}
+{"text": "மணிக்கு 120 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "notify Raja on whatsapp", "intent": "REMINDER"}
+{"text": "விஜய் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "send reminder to Dinesh", "intent": "REMINDER"}
+{"text": "அருண்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "Baskar cleared 500 balance", "intent": "PAYMENT"}
+{"text": "ரமேஷ் அப்புறம் தரேன்னு சொன்னார் 120", "intent": "CREDIT"}
+{"text": "விக்னேஷ் கேஷ் கொடுத்தாங்க 200", "intent": "PAYMENT"}
+{"text": "ரமேஷ் 2,500 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "collected ஐநூறு from Baskar", "intent": "PAYMENT"}
+{"text": "Deepa-oda kanakku la 2,500 serthu", "intent": "CREDIT"}
+{"text": "அனிதா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "Vijay evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "தீபா 75 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "மீனா நாளைக்கு தரேன்னு சொன்னாங்க ஐநூறு", "intent": "CREDIT"}
+{"text": "சுரேஷ் பிஸ்கட் 250 கடன் போடு", "intent": "CREDIT"}
+{"text": "Kavitha cleared 150 balance", "intent": "PAYMENT"}
+{"text": "overdue list kaattu", "intent": "BALANCE_QUERY"}
+{"text": "மணிக்கு 250 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "அனிதா கடன் அடைச்சிட்டார் நூறு", "intent": "PAYMENT"}
+{"text": "Deepa-oda kanakku la 100 serthu", "intent": "CREDIT"}
+{"text": "Harish-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "மணி போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "Mani-ku இருநூறு kadan podu", "intent": "CREDIT"}
+{"text": "remind Deepa about balance", "intent": "REMINDER"}
+{"text": "add new customer Harish", "intent": "CUSTOMER_QUERY"}
+{"text": "கவிதா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "மீனா பில் போடு 75", "intent": "CREDIT"}
+{"text": "collected 50 from Harish", "intent": "PAYMENT"}
+{"text": "Mani account la 200 add pannu", "intent": "CREDIT"}
+{"text": "find customer phone for Kavin", "intent": "CUSTOMER_QUERY"}
+{"text": "charge 100 to Ganesh for milk", "intent": "CREDIT"}
+{"text": "தினேஷ் கேஷ் கொடுத்தாங்க 2,500", "intent": "PAYMENT"}
+{"text": "what is Harish balance", "intent": "BALANCE_QUERY"}
+{"text": "write 450 udhaar for Harish", "intent": "CREDIT"}
+{"text": "Suresh settled 150 today", "intent": "PAYMENT"}
+{"text": "received ஒரு லட்ச cash from Meena", "intent": "PAYMENT"}
+{"text": "ping Vignesh for payment", "intent": "REMINDER"}
+{"text": "Priya settled நூறு today", "intent": "PAYMENT"}
+{"text": "Kavitha account la நூறு add pannu", "intent": "CREDIT"}
+{"text": "Meena cleared இருநூறு balance", "intent": "PAYMENT"}
+{"text": "write 1,250 udhaar for Priya", "intent": "CREDIT"}
+{"text": "ராஜா 2,500 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Dinesh 500 kuduthaa", "intent": "PAYMENT"}
+{"text": "Priya-ku நூறு kadan podu", "intent": "CREDIT"}
+{"text": "Kavin will pay 300 tomorrow", "intent": "CREDIT"}
+{"text": "what is Vijay balance", "intent": "BALANCE_QUERY"}
+{"text": "தீபா பாக்கி எழுதி வை 200", "intent": "CREDIT"}
+{"text": "Kavitha-ku 450 kadan podu", "intent": "CREDIT"}
+{"text": "ராஜா பாக்கி எழுதி வை 1,250", "intent": "CREDIT"}
+{"text": "பிரியாக்கு ஆயிரம் ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "தினேஷ் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "சந்தியா ஐநூறு ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "சுரேஷ் கடன் அடைச்சிட்டார் 500", "intent": "PAYMENT"}
+{"text": "கணேஷ் நாளைக்கு தரேன்னு சொன்னாங்க இருநூறு", "intent": "CREDIT"}
+{"text": "received இருநூறு cash from Sandhya", "intent": "PAYMENT"}
+{"text": "what is Arun balance", "intent": "BALANCE_QUERY"}
+{"text": "Priya will pay 1,250 tomorrow", "intent": "CREDIT"}
+{"text": "அருண் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "சுரேஷ் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "தினேஷ் பிஸ்கட் 450 கடன் போடு", "intent": "CREDIT"}
+{"text": "விக்னேஷ் கடன் அடைச்சிட்டார் இருநூறு", "intent": "PAYMENT"}
+{"text": "Priya 250 kuduthaa", "intent": "PAYMENT"}
+{"text": "மணிக்கு 150 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "remind Sandhya about balance", "intent": "REMINDER"}
+{"text": "மணி பைசா கொடுத்துட்டாங்க 120", "intent": "PAYMENT"}
+{"text": "மீனா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "தினேஷ் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "ping Harish for payment", "intent": "REMINDER"}
+{"text": "தினேஷ்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "விக்னேஷ்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "what is Priya phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "collected ஆயிரம் from Raja", "intent": "PAYMENT"}
+{"text": "ரமேஷ் நாளைக்கு தரேன்னு சொன்னாங்க ஒரு லட்ச", "intent": "CREDIT"}
+{"text": "Vijay-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "ராஜா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "தினேஷ்க்கு ஒரு லட்ச ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "Deepa cleared 75 balance", "intent": "PAYMENT"}
+{"text": "check Baskar balance", "intent": "BALANCE_QUERY"}
+{"text": "சந்தியா அப்புறம் தரேன்னு சொன்னார் 25", "intent": "CREDIT"}
+{"text": "விஜய் கடன் அடைச்சிட்டார் 75", "intent": "PAYMENT"}
+{"text": "பிரியாக்கு இருநூறு ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "notify Kavitha on whatsapp", "intent": "REMINDER"}
+{"text": "ராஜா கேஷ் கொடுத்தாங்க இருநூறு", "intent": "PAYMENT"}
+{"text": "தினேஷ்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "Suresh-ku 100 kadan podu", "intent": "CREDIT"}
+{"text": "Ramesh-oda kanakku la 500 serthu", "intent": "CREDIT"}
+{"text": "மீனா கணக்குல 75 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Ramesh phonepe pannitaa ஆயிரம்", "intent": "PAYMENT"}
+{"text": "யார் யார் கொடுக்கணும்", "intent": "BALANCE_QUERY"}
+{"text": "கணேஷ் நாளைக்கு தரேன்னு சொன்னாங்க 450", "intent": "CREDIT"}
+{"text": "put 75 in Meena account", "intent": "CREDIT"}
+{"text": "மணி கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "ராஜா ஐநூறு ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "விக்னேஷ் 150 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "அருண் கேஷ் கொடுத்தாங்க 250", "intent": "PAYMENT"}
+{"text": "Vijay settled 750 today", "intent": "PAYMENT"}
+{"text": "Dinesh settled ஐநூறு today", "intent": "PAYMENT"}
+{"text": "சுரேஷ் ஜிபே பண்ணிட்டார் ஐநூறு", "intent": "PAYMENT"}
+{"text": "மீனா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "அருண்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "charge ஐநூறு to Suresh for பிரட்", "intent": "CREDIT"}
+{"text": "Suresh ku message anuppu", "intent": "REMINDER"}
+{"text": "ரமேஷ் பில் போடு 50", "intent": "CREDIT"}
+{"text": "Ganesh will pay 100 tomorrow", "intent": "CREDIT"}
+{"text": "மீனா அப்புறம் தரேன்னு சொன்னார் 750", "intent": "CREDIT"}
+{"text": "தீபா நாளைக்கு தரேன்னு சொன்னாங்க 450", "intent": "CREDIT"}
+{"text": "find customer phone for Priya", "intent": "CUSTOMER_QUERY"}
+{"text": "விஜய் கடன் அடைச்சிட்டார் நூறு", "intent": "PAYMENT"}
+{"text": "அருண் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "put 150 in Kavitha account", "intent": "CREDIT"}
+{"text": "அருண்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "பாஸ்கர் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "தீபாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "தினேஷ் பணம் கொடுத்தார் 200", "intent": "PAYMENT"}
+{"text": "சந்தியா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "collected 150 from Deepa", "intent": "PAYMENT"}
+{"text": "write 500 udhaar for Dinesh", "intent": "CREDIT"}
+{"text": "Baskar gpay pannitaar 750", "intent": "PAYMENT"}
+{"text": "Meena upi la anupitaar 75", "intent": "PAYMENT"}
+{"text": "ping Anitha for payment", "intent": "REMINDER"}
+{"text": "Kavitha phonepe pannitaa ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "தீபா ஜிபே பண்ணிட்டார் 75", "intent": "PAYMENT"}
+{"text": "received நூறு cash from Vijay", "intent": "PAYMENT"}
+{"text": "Anitha will pay 250 tomorrow", "intent": "CREDIT"}
+{"text": "hello good morning", "intent": "OTHER"}
+{"text": "notify Meena on whatsapp", "intent": "REMINDER"}
+{"text": "ping Dinesh for payment", "intent": "REMINDER"}
+{"text": "remind Priya about balance", "intent": "REMINDER"}
+{"text": "விஜய்க்கு 25 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "Baskar upi la anupitaar நூறு", "intent": "PAYMENT"}
+{"text": "Ganesh-oda kanakku la 200 serthu", "intent": "CREDIT"}
+{"text": "Ganesh took பிரட் 50 on credit", "intent": "CREDIT"}
+{"text": "Dinesh took சர்க்கரை நூறு on credit", "intent": "CREDIT"}
+{"text": "சந்தியா அப்புறம் தரேன்னு சொன்னார் 300", "intent": "CREDIT"}
+{"text": "பிரியா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "find customer phone for Suresh", "intent": "CUSTOMER_QUERY"}
+{"text": "Anitha evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "collected 450 from Sandhya", "intent": "PAYMENT"}
+{"text": "write 450 udhaar for Meena", "intent": "CREDIT"}
+{"text": "show Dinesh customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "ரமேஷ் 1,250 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "ராஜாக்கு 50 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "கவிதா ஜிபே பண்ணிட்டார் 750", "intent": "PAYMENT"}
+{"text": "ராஜா கேஷ் கொடுத்தாங்க 450", "intent": "PAYMENT"}
+{"text": "notify Vijay on whatsapp", "intent": "REMINDER"}
+{"text": "Ramesh evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "சந்தியா கணக்குல 250 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "அனிதாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "பாஸ்கர் ஐநூறு ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "add new customer Raja", "intent": "CUSTOMER_QUERY"}
+{"text": "அருண் ஜிபே பண்ணிட்டார் ஐநூறு", "intent": "PAYMENT"}
+{"text": "Suresh took அரிசி நூறு on credit", "intent": "CREDIT"}
+{"text": "விக்னேஷ் பில் போடு 450", "intent": "CREDIT"}
+{"text": "Ganesh will pay 450 tomorrow", "intent": "CREDIT"}
+{"text": "received 50 cash from Dinesh", "intent": "PAYMENT"}
+{"text": "பிரியா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "remind Dinesh about balance", "intent": "REMINDER"}
+{"text": "பிரியாக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "add new customer Baskar", "intent": "CUSTOMER_QUERY"}
+{"text": "கணேஷ் ஜிபே பண்ணிட்டார் 200", "intent": "PAYMENT"}
+{"text": "ரமேஷ் கணக்குல இருநூறு சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "தீபா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "remind Baskar about balance", "intent": "REMINDER"}
+{"text": "கவிதா பணம் கொடுத்தார் 750", "intent": "PAYMENT"}
+{"text": "பாஸ்கர் கணக்குல ஆயிரம் சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Vignesh 120 kuduthaa", "intent": "PAYMENT"}
+{"text": "கணேஷ் ஐநூறு ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Raja took rice இருநூறு on credit", "intent": "CREDIT"}
+{"text": "Deepa-oda kanakku la 200 serthu", "intent": "CREDIT"}
+{"text": "தினேஷ் கேஷ் கொடுத்தாங்க 75", "intent": "PAYMENT"}
+{"text": "கவிதா 750 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "show Kavitha customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "follow up with Dinesh", "intent": "REMINDER"}
+{"text": "what is the weather today", "intent": "OTHER"}
+{"text": "பிரியா பைசா கொடுத்துட்டாங்க நூறு", "intent": "PAYMENT"}
+{"text": "Arun upi la anupitaar 200", "intent": "PAYMENT"}
+{"text": "மணி நாளைக்கு தரேன்னு சொன்னாங்க 100", "intent": "CREDIT"}
+{"text": "Ganesh-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "Priya kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "ராஜா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "Dinesh-oda kanakku la ஆயிரம் serthu", "intent": "CREDIT"}
+{"text": "write 750 udhaar for Vignesh", "intent": "CREDIT"}
+{"text": "கணேஷ் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "விஜய் பில் போடு ஐநூறு", "intent": "CREDIT"}
+{"text": "விஜய் 25 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "Ramesh took rice 750 on credit", "intent": "CREDIT"}
+{"text": "put 300 in Anitha account", "intent": "CREDIT"}
+{"text": "சந்தியா இருநூறு ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "அனிதாக்கு 50 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "Vijay phonepe pannitaa 500", "intent": "PAYMENT"}
+{"text": "அனிதா நாளைக்கு தரேன்னு சொன்னாங்க 1,250", "intent": "CREDIT"}
+{"text": "ரமேஷ் வாங்கிட்டு போனார் 75 ரூபாய்", "intent": "CREDIT"}
+{"text": "Mani kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "put 200 in Sandhya account", "intent": "CREDIT"}
+{"text": "தீபா கேஷ் கொடுத்தாங்க ஐநூறு", "intent": "PAYMENT"}
+{"text": "தீபா நாளைக்கு தரேன்னு சொன்னாங்க 120", "intent": "CREDIT"}
+{"text": "தினேஷ்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "what is Vijay phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "அருண் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "Ganesh evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "சந்தியா அப்புறம் தரேன்னு சொன்னார் இருநூறு", "intent": "CREDIT"}
+{"text": "சந்தியாக்கு 75 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "collected நூறு from Ganesh", "intent": "PAYMENT"}
+{"text": "Vijay phonepe pannitaa 200", "intent": "PAYMENT"}
+{"text": "பாஸ்கர் ஜிபே பண்ணிட்டார் 750", "intent": "PAYMENT"}
+{"text": "Baskar will pay ஒரு லட்ச tomorrow", "intent": "CREDIT"}
+{"text": "add new customer Mani", "intent": "CUSTOMER_QUERY"}
+{"text": "சுரேஷ்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "பாஸ்கர் கேஷ் கொடுத்தாங்க 2,500", "intent": "PAYMENT"}
+{"text": "Raja ஒரு லட்ச kuduthaa", "intent": "PAYMENT"}
+{"text": "received 500 cash from Vignesh", "intent": "PAYMENT"}
+{"text": "ரமேஷ் கேஷ் கொடுத்தாங்க இருநூறு", "intent": "PAYMENT"}
+{"text": "show Priya customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "தினேஷ் ஜிபே பண்ணிட்டார் ஐநூறு", "intent": "PAYMENT"}
+{"text": "கவிதா அப்புறம் தரேன்னு சொன்னார் 75", "intent": "CREDIT"}
+{"text": "Raja-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "show Meena customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "Kavin evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "விக்னேஷ்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "Mani ku message anuppu", "intent": "REMINDER"}
+{"text": "மணி கேஷ் கொடுத்தாங்க 500", "intent": "PAYMENT"}
+{"text": "Harish ஒரு லட்ச kuduthaa", "intent": "PAYMENT"}
+{"text": "Ramesh upi la anupitaar 75", "intent": "PAYMENT"}
+{"text": "பிரியா கணக்குல 750 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "check Vignesh balance", "intent": "BALANCE_QUERY"}
+{"text": "send reminder to Baskar", "intent": "REMINDER"}
+{"text": "Arun-oda kanakku la 750 serthu", "intent": "CREDIT"}
+{"text": "Sandhya kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "சுரேஷ் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "Kavin gpay pannitaar 25", "intent": "PAYMENT"}
+{"text": "charge 25 to Sandhya for டீ", "intent": "CREDIT"}
+{"text": "மணி ஜிபே பண்ணிட்டார் 450", "intent": "PAYMENT"}
+{"text": "அருண் பணம் கொடுத்தார் 1,250", "intent": "PAYMENT"}
+{"text": "சந்தியா கடன் அடைச்சிட்டார் 50", "intent": "PAYMENT"}
+{"text": "மீனா கணக்குல 2,500 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "விக்னேஷ் வாங்கிட்டு போனார் 500 ரூபாய்", "intent": "CREDIT"}
+{"text": "write 100 udhaar for Arun", "intent": "CREDIT"}
+{"text": "ping Baskar for payment", "intent": "REMINDER"}
+{"text": "விஜய் பைசா கொடுத்துட்டாங்க 1,250", "intent": "PAYMENT"}
+{"text": "அனிதா நாளைக்கு தரேன்னு சொன்னாங்க ஆயிரம்", "intent": "CREDIT"}
+{"text": "Meena upi la anupitaar இருநூறு", "intent": "PAYMENT"}
+{"text": "கணேஷ் வாங்கிட்டு போனார் இருநூறு ரூபாய்", "intent": "CREDIT"}
+{"text": "சுரேஷ் பணம் கொடுத்தார் 75", "intent": "PAYMENT"}
+{"text": "what is Baskar balance", "intent": "BALANCE_QUERY"}
+{"text": "கவிதா கேஷ் கொடுத்தாங்க 50", "intent": "PAYMENT"}
 {"text": "Suresh-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "கணேஷ் பணம் கொடுத்தார் 75", "intent": "PAYMENT"}
+{"text": "மணிக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "Suresh-oda kanakku la 450 serthu", "intent": "CREDIT"}
+{"text": "received 2,500 cash from Raja", "intent": "PAYMENT"}
+{"text": "Baskar-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "தினேஷ் பைசா கொடுத்துட்டாங்க நூறு", "intent": "PAYMENT"}
+{"text": "what is Dinesh phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "விஜய் பைசா கொடுத்துட்டாங்க ஐநூறு", "intent": "PAYMENT"}
+{"text": "Arun 25 kuduthaa", "intent": "PAYMENT"}
+{"text": "Baskar 25 kuduthaa", "intent": "PAYMENT"}
+{"text": "Priya-ku 450 kadan podu", "intent": "CREDIT"}
+{"text": "what is Mani phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "கணேஷ் கேஷ் கொடுத்தாங்க 50", "intent": "PAYMENT"}
+{"text": "Anitha-ku ஆயிரம் kadan podu", "intent": "CREDIT"}
+{"text": "கணேஷ்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "ராஜா oil 250 கடன் போடு", "intent": "CREDIT"}
+{"text": "பிரியா பில் போடு 750", "intent": "CREDIT"}
+{"text": "தினேஷ்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "follow up with Suresh", "intent": "REMINDER"}
+{"text": "ரமேஷ் கேஷ் கொடுத்தாங்க 750", "intent": "PAYMENT"}
+{"text": "write 75 udhaar for Vijay", "intent": "CREDIT"}
+{"text": "சுரேஷ் அப்புறம் தரேன்னு சொன்னார் 100", "intent": "CREDIT"}
+{"text": "சுரேஷ் பைசா கொடுத்துட்டாங்க ஆயிரம்", "intent": "PAYMENT"}
+{"text": "பாஸ்கர்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "சந்தியா 50 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "ரமேஷ்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "தினேஷ் வாங்கிட்டு போனார் நூறு ரூபாய்", "intent": "CREDIT"}
+{"text": "கவிதா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "Ganesh gpay pannitaar ஐநூறு", "intent": "PAYMENT"}
+{"text": "கவிதாக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "write நூறு udhaar for Suresh", "intent": "CREDIT"}
+{"text": "பாஸ்கர் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "சந்தியா பைசா கொடுத்துட்டாங்க 500", "intent": "PAYMENT"}
+{"text": "Sandhya-ku இருநூறு kadan podu", "intent": "CREDIT"}
+{"text": "விக்னேஷ் வாங்கிட்டு போனார் ஆயிரம் ரூபாய்", "intent": "CREDIT"}
+{"text": "Ganesh-oda kanakku la 2,500 serthu", "intent": "CREDIT"}
+{"text": "check customer profile for Baskar", "intent": "CUSTOMER_QUERY"}
+{"text": "received 300 cash from Arun", "intent": "PAYMENT"}
+{"text": "Suresh gpay pannitaar 100", "intent": "PAYMENT"}
+{"text": "Meena settled 1,250 today", "intent": "PAYMENT"}
+{"text": "அருண் பாக்கி எழுதி வை 100", "intent": "CREDIT"}
+{"text": "remind Arun about balance", "intent": "REMINDER"}
+{"text": "check Ramesh balance", "intent": "BALANCE_QUERY"}
+{"text": "Deepa upi la anupitaar 450", "intent": "PAYMENT"}
+{"text": "தீபா oil 250 கடன் போடு", "intent": "CREDIT"}
+{"text": "add new customer Suresh", "intent": "CUSTOMER_QUERY"}
+{"text": "விக்னேஷ் அப்புறம் தரேன்னு சொன்னார் ஐநூறு", "intent": "CREDIT"}
+{"text": "ராஜா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "கவிதா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "ரமேஷ் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "விக்னேஷ் பைசா கொடுத்துட்டாங்க 1,250", "intent": "PAYMENT"}
+{"text": "Mani phonepe pannitaa ஐநூறு", "intent": "PAYMENT"}
+{"text": "add new customer Meena", "intent": "CUSTOMER_QUERY"}
+{"text": "show Vignesh customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "அனிதா அப்புறம் தரேன்னு சொன்னார் இருநூறு", "intent": "CREDIT"}
+{"text": "சந்தியா பில் போடு 150", "intent": "CREDIT"}
+{"text": "put ஒரு லட்ச in Baskar account", "intent": "CREDIT"}
+{"text": "விக்னேஷ் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "இன்று கடை எப்போ திறக்கும்", "intent": "OTHER"}
+{"text": "how much does Vijay owe", "intent": "BALANCE_QUERY"}
+{"text": "received 2,500 cash from Anitha", "intent": "PAYMENT"}
+{"text": "தீபா அப்புறம் தரேன்னு சொன்னார் 120", "intent": "CREDIT"}
+{"text": "தினேஷ் கடன் அடைச்சிட்டார் 500", "intent": "PAYMENT"}
+{"text": "Anitha ku message anuppu", "intent": "REMINDER"}
+{"text": "Kavitha-oda kanakku la 100 serthu", "intent": "CREDIT"}
+{"text": "Deepa cleared 1,250 balance", "intent": "PAYMENT"}
+{"text": "அனிதா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "ராஜா அப்புறம் தரேன்னு சொன்னார் 2,500", "intent": "CREDIT"}
+{"text": "மணி பணம் கொடுத்தார் 2,500", "intent": "PAYMENT"}
+{"text": "பாஸ்கர் groceries 75 கடன் போடு", "intent": "CREDIT"}
+{"text": "விக்னேஷ்க்கு ஆயிரம் ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "notify Ganesh on whatsapp", "intent": "REMINDER"}
+{"text": "மணிக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "Arun ஐநூறு kuduthaa", "intent": "PAYMENT"}
+{"text": "ராஜா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "மீனா வாங்கிட்டு போனார் 450 ரூபாய்", "intent": "CREDIT"}
+{"text": "Kavin account la 1,250 add pannu", "intent": "CREDIT"}
+{"text": "Mani gpay pannitaar 750", "intent": "PAYMENT"}
+{"text": "Vijay took bread நூறு on credit", "intent": "CREDIT"}
+{"text": "Baskar ku message anuppu", "intent": "REMINDER"}
+{"text": "மீனா ஜிபே பண்ணிட்டார் இருநூறு", "intent": "PAYMENT"}
+{"text": "நல்லா இருக்கேன் நன்றி", "intent": "OTHER"}
+{"text": "Meena account la 250 add pannu", "intent": "CREDIT"}
+{"text": "ping Sandhya for payment", "intent": "REMINDER"}
+{"text": "அனிதா நாளைக்கு தரேன்னு சொன்னாங்க 100", "intent": "CREDIT"}
+{"text": "Raja phonepe pannitaa 500", "intent": "PAYMENT"}
+{"text": "கணேஷ் 250 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "கணேஷ் 500 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Anitha account la 2,500 add pannu", "intent": "CREDIT"}
+{"text": "Priya ku message anuppu", "intent": "REMINDER"}
+{"text": "check customer profile for Dinesh", "intent": "CUSTOMER_QUERY"}
+{"text": "சந்தியா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "மீனா groceries 100 கடன் போடு", "intent": "CREDIT"}
+{"text": "அருண் பணம் கொடுத்தார் 120", "intent": "PAYMENT"}
+{"text": "follow up with Deepa", "intent": "REMINDER"}
+{"text": "notify Suresh on whatsapp", "intent": "REMINDER"}
+{"text": "அனிதாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "மணி கடன் அடைச்சிட்டார் நூறு", "intent": "PAYMENT"}
+{"text": "கவிதா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "Baskar evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "Priya settled 200 today", "intent": "PAYMENT"}
+{"text": "Baskar settled 50 today", "intent": "PAYMENT"}
+{"text": "Raja ku message anuppu", "intent": "REMINDER"}
+{"text": "Ramesh cleared 450 balance", "intent": "PAYMENT"}
+{"text": "Vignesh upi la anupitaar ஆயிரம்", "intent": "PAYMENT"}
+{"text": "பிரியா 150 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "what is Ramesh phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "விக்னேஷ் 750 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Ganesh kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "find customer phone for Meena", "intent": "CUSTOMER_QUERY"}
+{"text": "கணேஷ் பணம் கொடுத்தார் 300", "intent": "PAYMENT"}
+{"text": "follow up with Priya", "intent": "REMINDER"}
+{"text": "பாஸ்கர் பணம் கொடுத்தார் ஆயிரம்", "intent": "PAYMENT"}
+{"text": "ping Ganesh for payment", "intent": "REMINDER"}
+{"text": "கவிதா ஜிபே பண்ணிட்டார் ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "விஜய் கணக்குல ஐநூறு சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "தீபா 25 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "சந்தியாக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "collected 25 from Dinesh", "intent": "PAYMENT"}
+{"text": "சுரேஷ் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "follow up with Kavin", "intent": "REMINDER"}
+{"text": "ரமேஷ் பாக்கி எழுதி வை 2,500", "intent": "CREDIT"}
+{"text": "Mani evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "Sandhya evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "Baskar phonepe pannitaa ஆயிரம்", "intent": "PAYMENT"}
+{"text": "பிரியா ஜிபே பண்ணிட்டார் 25", "intent": "PAYMENT"}
+{"text": "Harish evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "write 250 udhaar for Kavitha", "intent": "CREDIT"}
+{"text": "சுரேஷ்க்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "received 100 cash from Vignesh", "intent": "PAYMENT"}
+{"text": "find customer phone for Sandhya", "intent": "CUSTOMER_QUERY"}
+{"text": "பிரியா வாங்கிட்டு போனார் 25 ரூபாய்", "intent": "CREDIT"}
+{"text": "மீனாக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "பாஸ்கர் oil 1,250 கடன் போடு", "intent": "CREDIT"}
+{"text": "how much does Meena owe", "intent": "BALANCE_QUERY"}
+{"text": "சந்தியா 2,500 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "பிரியா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "கணேஷ் பணம் கொடுத்தார் இருநூறு", "intent": "PAYMENT"}
+{"text": "Harish took எண்ணெய் 1,250 on credit", "intent": "CREDIT"}
+{"text": "send reminder to Priya", "intent": "REMINDER"}
+{"text": "how are you doing today", "intent": "OTHER"}
+{"text": "சந்தியாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "பிரியா 100 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Arun account la 450 add pannu", "intent": "CREDIT"}
+{"text": "Suresh account la 300 add pannu", "intent": "CREDIT"}
+{"text": "Kavin gpay pannitaar ஐநூறு", "intent": "PAYMENT"}
+{"text": "பிரியாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "Arun 500 kuduthaa", "intent": "PAYMENT"}
+{"text": "Suresh took எண்ணெய் 50 on credit", "intent": "CREDIT"}
+{"text": "விக்னேஷ் எண்ணெய் ஒரு லட்ச கடன் போடு", "intent": "CREDIT"}
+{"text": "write ஒரு லட்ச udhaar for Sandhya", "intent": "CREDIT"}
+{"text": "கவிதா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "Baskar phonepe pannitaa ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "மீனா பாக்கி எழுதி வை 1,250", "intent": "CREDIT"}
+{"text": "Kavitha kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "ராஜா 25 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "find customer phone for Vijay", "intent": "CUSTOMER_QUERY"}
+{"text": "சந்தியா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "விஜய் பில் போடு இருநூறு", "intent": "CREDIT"}
+{"text": "add new customer Kavin", "intent": "CUSTOMER_QUERY"}
+{"text": "ராஜா பணம் கொடுத்தார் 120", "intent": "PAYMENT"}
+{"text": "சுரேஷ் 120 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "Meena gpay pannitaar 75", "intent": "PAYMENT"}
+{"text": "charge 50 to Baskar for flour", "intent": "CREDIT"}
+{"text": "விஜய் பிஸ்கட் ஒரு லட்ச கடன் போடு", "intent": "CREDIT"}
+{"text": "பாஸ்கர் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "Suresh upi la anupitaar 200", "intent": "PAYMENT"}
+{"text": "Deepa will pay 750 tomorrow", "intent": "CREDIT"}
+{"text": "Meena upi la anupitaar 250", "intent": "PAYMENT"}
+{"text": "Harish settled 100 today", "intent": "PAYMENT"}
+{"text": "தினேஷ் பாக்கி எழுதி வை 300", "intent": "CREDIT"}
+{"text": "ராஜா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "send reminder to Ganesh", "intent": "REMINDER"}
+{"text": "add new customer Kavitha", "intent": "CUSTOMER_QUERY"}
+{"text": "கணேஷ் நாளைக்கு தரேன்னு சொன்னாங்க 50", "intent": "CREDIT"}
+{"text": "Priya phonepe pannitaa 200", "intent": "PAYMENT"}
+{"text": "Suresh gpay pannitaar இருநூறு", "intent": "PAYMENT"}
+{"text": "Kavitha will pay இருநூறு tomorrow", "intent": "CREDIT"}
+{"text": "Mani cleared 2,500 balance", "intent": "PAYMENT"}
+{"text": "சந்தியா ஜிபே பண்ணிட்டார் 450", "intent": "PAYMENT"}
+{"text": "அனிதா ஜிபே பண்ணிட்டார் ஆயிரம்", "intent": "PAYMENT"}
+{"text": "Dinesh kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "charge 450 to Vignesh for groceries", "intent": "CREDIT"}
+{"text": "show Deepa customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "Ganesh upi la anupitaar இருநூறு", "intent": "PAYMENT"}
+{"text": "notify Sandhya on whatsapp", "intent": "REMINDER"}
+{"text": "கவிதா ஜிபே பண்ணிட்டார் 200", "intent": "PAYMENT"}
+{"text": "Ramesh took tea 300 on credit", "intent": "CREDIT"}
+{"text": "மணி விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "Ganesh took tea 750 on credit", "intent": "CREDIT"}
+{"text": "சுரேஷ்க்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "ரமேஷ் கேஷ் கொடுத்தாங்க 450", "intent": "PAYMENT"}
+{"text": "Kavin நூறு kuduthaa", "intent": "PAYMENT"}
+{"text": "write 75 udhaar for Anitha", "intent": "CREDIT"}
+{"text": "சந்தியா groceries நூறு கடன் போடு", "intent": "CREDIT"}
+{"text": "தினேஷ் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "put 50 in Deepa account", "intent": "CREDIT"}
+{"text": "send reminder to Arun", "intent": "REMINDER"}
+{"text": "show Vijay customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "கணேஷ் பைசா கொடுத்துட்டாங்க 750", "intent": "PAYMENT"}
+{"text": "தீபா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "கணேஷ் பைசா கொடுத்துட்டாங்க 100", "intent": "PAYMENT"}
+{"text": "Vijay upi la anupitaar 75", "intent": "PAYMENT"}
+{"text": "தீபா 500 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "Kavin settled 750 today", "intent": "PAYMENT"}
+{"text": "Deepa phonepe pannitaa 250", "intent": "PAYMENT"}
+{"text": "தினேஷ் கணக்குல 250 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "மீனா 2,500 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "ராஜா 300 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "தீபா பைசா கொடுத்துட்டாங்க ஆயிரம்", "intent": "PAYMENT"}
+{"text": "put 500 in Dinesh account", "intent": "CREDIT"}
+{"text": "சந்தியா rice நூறு கடன் போடு", "intent": "CREDIT"}
+{"text": "மீனா 100 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "விஜய் 500 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "Baskar kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "மணி கேஷ் கொடுத்தாங்க 75", "intent": "PAYMENT"}
+{"text": "notify Baskar on whatsapp", "intent": "REMINDER"}
+{"text": "Vignesh cleared 50 balance", "intent": "PAYMENT"}
+{"text": "find customer phone for Ramesh", "intent": "CUSTOMER_QUERY"}
+{"text": "Sandhya account la 500 add pannu", "intent": "CREDIT"}
+{"text": "ராஜாக்கு பணம் கேளு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "கவிதா 500 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "add new customer Deepa", "intent": "CUSTOMER_QUERY"}
+{"text": "தீபா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "what is Vignesh balance", "intent": "BALANCE_QUERY"}
+{"text": "send reminder to Anitha", "intent": "REMINDER"}
+{"text": "Dinesh took டீ 1,250 on credit", "intent": "CREDIT"}
+{"text": "Mani-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "சந்தியா பாக்கி எழுதி வை 25", "intent": "CREDIT"}
+{"text": "check Arun balance", "intent": "BALANCE_QUERY"}
+{"text": "received 120 cash from Ganesh", "intent": "PAYMENT"}
+{"text": "Vijay-oda kanakku la 150 serthu", "intent": "CREDIT"}
+{"text": "பிரியாக்கு 200 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "விஜய் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "Deepa gpay pannitaar 2,500", "intent": "PAYMENT"}
+{"text": "பாஸ்கர் நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "Suresh-ku இருநூறு kadan podu", "intent": "CREDIT"}
+{"text": "அனிதா அப்புறம் தரேன்னு சொன்னார் நூறு", "intent": "CREDIT"}
+{"text": "விக்னேஷ் பாக்கி எழுதி வை 500", "intent": "CREDIT"}
+{"text": "Harish-oda kanakku la 250 serthu", "intent": "CREDIT"}
+{"text": "follow up with Vijay", "intent": "REMINDER"}
+{"text": "கவிதா பாக்கி எழுதி வை ஆயிரம்", "intent": "CREDIT"}
+{"text": "follow up with Baskar", "intent": "REMINDER"}
+{"text": "Arun-oda kanakku la ஒரு லட்ச serthu", "intent": "CREDIT"}
+{"text": "விக்னேஷ் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "check Harish balance", "intent": "BALANCE_QUERY"}
+{"text": "Kavin-ku 200 kadan podu", "intent": "CREDIT"}
+{"text": "Kavitha ஆயிரம் kuduthaa", "intent": "PAYMENT"}
+{"text": "Anitha settled 100 today", "intent": "PAYMENT"}
+{"text": "கவிதா ஜிபே பண்ணிட்டார் 25", "intent": "PAYMENT"}
+{"text": "சந்தியா 450 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "விஜய் கேஷ் கொடுத்தாங்க 50", "intent": "PAYMENT"}
+{"text": "add new customer Dinesh", "intent": "CUSTOMER_QUERY"}
+{"text": "சந்தியாக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "Deepa evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "எவ்வளவு வரவேண்டியது இருக்கு", "intent": "BALANCE_QUERY"}
+{"text": "add new customer Vijay", "intent": "CUSTOMER_QUERY"}
+{"text": "Vignesh evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "follow up with Kavitha", "intent": "REMINDER"}
+{"text": "பாஸ்கர் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "how much does Priya owe", "intent": "BALANCE_QUERY"}
+{"text": "கவிதா பாக்கி எழுதி வை 100", "intent": "CREDIT"}
+{"text": "Baskar account la 50 add pannu", "intent": "CREDIT"}
+{"text": "Raja kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "Kavitha evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "add new customer Arun", "intent": "CUSTOMER_QUERY"}
+{"text": "பிரியா bread 1,250 கடன் போடு", "intent": "CREDIT"}
+{"text": "பிரியா பில் போடு 450", "intent": "CREDIT"}
+{"text": "அனிதா கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "remind Meena about balance", "intent": "REMINDER"}
+{"text": "தீபாக்கு 450 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "check Raja balance", "intent": "BALANCE_QUERY"}
+{"text": "received 500 cash from Meena", "intent": "PAYMENT"}
+{"text": "check Dinesh balance", "intent": "BALANCE_QUERY"}
+{"text": "add new customer Vignesh", "intent": "CUSTOMER_QUERY"}
+{"text": "collected இருநூறு from Raja", "intent": "PAYMENT"}
+{"text": "Dinesh upi la anupitaar 750", "intent": "PAYMENT"}
+{"text": "received இருநூறு cash from Ramesh", "intent": "PAYMENT"}
+{"text": "விஜய் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "விஜய் நாளைக்கு தரேன்னு சொன்னாங்க 150", "intent": "CREDIT"}
+{"text": "ராஜா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "show Arun customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "Ramesh 100 kuduthaa", "intent": "PAYMENT"}
+{"text": "put 50 in Vijay account", "intent": "CREDIT"}
+{"text": "ராஜாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "Dinesh took bread 75 on credit", "intent": "CREDIT"}
+{"text": "how much does Kavin owe", "intent": "BALANCE_QUERY"}
+{"text": "அருண் அப்புறம் தரேன்னு சொன்னார் ஒரு லட்ச", "intent": "CREDIT"}
+{"text": "Anitha took பிரட் 500 on credit", "intent": "CREDIT"}
+{"text": "Anitha settled 500 today", "intent": "PAYMENT"}
+{"text": "சந்தியா 2,500 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "ராஜா கடன் அடைச்சிட்டார் 75", "intent": "PAYMENT"}
+{"text": "write இருநூறு udhaar for Arun", "intent": "CREDIT"}
+{"text": "கணேஷ் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "விஜய் கேஷ் கொடுத்தாங்க 25", "intent": "PAYMENT"}
+{"text": "Vignesh account la 25 add pannu", "intent": "CREDIT"}
+{"text": "collected 450 from Dinesh", "intent": "PAYMENT"}
+{"text": "மணிக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "சுரேஷ் மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "ping Mani for payment", "intent": "REMINDER"}
+{"text": "Vijay gpay pannitaar 450", "intent": "PAYMENT"}
+{"text": "Ganesh account la 150 add pannu", "intent": "CREDIT"}
+{"text": "பாஸ்கர் ஜிபே பண்ணிட்டார் ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "Kavin ku message anuppu", "intent": "REMINDER"}
+{"text": "அனிதா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "சுரேஷ் கணக்குல ஒரு லட்ச சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "check Deepa balance", "intent": "BALANCE_QUERY"}
+{"text": "what is Deepa phone number", "intent": "CUSTOMER_QUERY"}
+{"text": "Kavitha phonepe pannitaa 250", "intent": "PAYMENT"}
+{"text": "ரமேஷ் 120 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "Arun kanakku paaru", "intent": "BALANCE_QUERY"}
+{"text": "கவிதா கணக்குல 1,250 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "மணிக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "ping Raja for payment", "intent": "REMINDER"}
+{"text": "follow up with Ganesh", "intent": "REMINDER"}
+{"text": "மீனா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "Baskar upi la anupitaar ஆயிரம்", "intent": "PAYMENT"}
+{"text": "மணி வாங்கிட்டு போனார் ஐநூறு ரூபாய்", "intent": "CREDIT"}
+{"text": "அருண் பணம் கொடுத்தார் ஒரு லட்ச", "intent": "PAYMENT"}
+{"text": "notify Harish on whatsapp", "intent": "REMINDER"}
+{"text": "Harish account la 450 add pannu", "intent": "CREDIT"}
+{"text": "விக்னேஷ் அப்புறம் தரேன்னு சொன்னார் நூறு", "intent": "CREDIT"}
+{"text": "Ramesh 450 kuduthaa", "intent": "PAYMENT"}
+{"text": "Raja-ku ஆயிரம் kadan podu", "intent": "CREDIT"}
+{"text": "விக்னேஷ் பைசா கொடுத்துட்டாங்க 25", "intent": "PAYMENT"}
+{"text": "மணி கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "Deepa gpay pannitaar 250", "intent": "PAYMENT"}
+{"text": "Vignesh cleared 200 balance", "intent": "PAYMENT"}
+{"text": "கணேஷ் பில் போடு 250", "intent": "CREDIT"}
+{"text": "Suresh upi la anupitaar 25", "intent": "PAYMENT"}
+{"text": "மணி 250 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "send reminder to Suresh", "intent": "REMINDER"}
+{"text": "Dinesh gpay pannitaar 2,500", "intent": "PAYMENT"}
+{"text": "Vijay gpay pannitaar ஆயிரம்", "intent": "PAYMENT"}
+{"text": "Dinesh gpay pannitaar 50", "intent": "PAYMENT"}
+{"text": "collected 100 from Vijay", "intent": "PAYMENT"}
+{"text": "சுரேஷ் நாளைக்கு தரேன்னு சொன்னாங்க ஆயிரம்", "intent": "CREDIT"}
+{"text": "Harish phonepe pannitaa 300", "intent": "PAYMENT"}
+{"text": "find customer phone for Baskar", "intent": "CUSTOMER_QUERY"}
+{"text": "கவிதா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "மணி பாக்கி எழுதி வை இருநூறு", "intent": "CREDIT"}
+{"text": "Priya-ku ஆயிரம் kadan podu", "intent": "CREDIT"}
+{"text": "collected ஆயிரம் from Vignesh", "intent": "PAYMENT"}
+{"text": "check customer profile for Anitha", "intent": "CUSTOMER_QUERY"}
+{"text": "அருண் கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "விஜய் கடன் அடைச்சிட்டார் 750", "intent": "PAYMENT"}
+{"text": "விஜய் அப்புறம் தரேன்னு சொன்னார் 500", "intent": "CREDIT"}
+{"text": "how much does Harish owe", "intent": "BALANCE_QUERY"}
+{"text": "மீனாக்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "charge 300 to Priya for sugar", "intent": "CREDIT"}
+{"text": "how much does Suresh owe", "intent": "BALANCE_QUERY"}
+{"text": "மீனா எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "charge 2,500 to Vijay for flour", "intent": "CREDIT"}
+{"text": "ராஜா பில் போடு 75", "intent": "CREDIT"}
+{"text": "அருண் ஜிபே பண்ணிட்டார் 450", "intent": "PAYMENT"}
+{"text": "தீபா பணம் கொடுத்தார் 450", "intent": "PAYMENT"}
+{"text": "send reminder to Meena", "intent": "REMINDER"}
+{"text": "what is Ganesh balance", "intent": "BALANCE_QUERY"}
+{"text": "அருண் கேஷ் கொடுத்தாங்க 200", "intent": "PAYMENT"}
+{"text": "தினேஷ் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "Dinesh settled 750 today", "intent": "PAYMENT"}
+{"text": "ராஜா பாக்கி எழுதி வை இருநூறு", "intent": "CREDIT"}
+{"text": "தினேஷ் நாளைக்கு தரேன்னு சொன்னாங்க இருநூறு", "intent": "CREDIT"}
+{"text": "Vignesh will pay 120 tomorrow", "intent": "CREDIT"}
+{"text": "Ganesh phonepe pannitaa 50", "intent": "PAYMENT"}
+{"text": "charge நூறு to Dinesh for groceries", "intent": "CREDIT"}
+{"text": "put 100 in Priya account", "intent": "CREDIT"}
+{"text": "collected 1,250 from Raja", "intent": "PAYMENT"}
+{"text": "கணேஷ்க்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "தினேஷ் கடன் அடைச்சிட்டார் 750", "intent": "PAYMENT"}
+{"text": "ராஜா கணக்குல 2,500 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "Arun upi la anupitaar ஐநூறு", "intent": "PAYMENT"}
+{"text": "கணேஷ் விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "மணி பாக்கி எழுதி வை 200", "intent": "CREDIT"}
+{"text": "put 300 in Kavin account", "intent": "CREDIT"}
+{"text": "received ஆயிரம் cash from Vignesh", "intent": "PAYMENT"}
+{"text": "மீனா ஜிபே பண்ணிட்டார் 500", "intent": "PAYMENT"}
+{"text": "தினேஷ் பில் போடு 75", "intent": "CREDIT"}
+{"text": "show Harish customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "Meena-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "follow up with Arun", "intent": "REMINDER"}
+{"text": "பாஸ்கர் பைசா கொடுத்துட்டாங்க ஆயிரம்", "intent": "PAYMENT"}
+{"text": "கணேஷ் பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "charge 75 to Deepa for rice", "intent": "CREDIT"}
+{"text": "Dinesh account la 450 add pannu", "intent": "CREDIT"}
+{"text": "Meena took groceries 120 on credit", "intent": "CREDIT"}
+{"text": "remind Mani about balance", "intent": "REMINDER"}
+{"text": "ராஜா பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "notify Ramesh on whatsapp", "intent": "REMINDER"}
+{"text": "அனிதா கணக்கு என்ன ஆச்சு", "intent": "BALANCE_QUERY"}
+{"text": "Vijay-ku ஆயிரம் kadan podu", "intent": "CREDIT"}
+{"text": "who has not paid yet", "intent": "BALANCE_QUERY"}
+{"text": "notify Anitha on whatsapp", "intent": "REMINDER"}
+{"text": "Kavitha-oda kanakku la 75 serthu", "intent": "CREDIT"}
+{"text": "check Anitha balance", "intent": "BALANCE_QUERY"}
+{"text": "மணி 120 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "விக்னேஷ்க்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "ராஜா போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "check customer profile for Raja", "intent": "CUSTOMER_QUERY"}
+{"text": "Anitha-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "அனிதா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "find customer phone for Mani", "intent": "CUSTOMER_QUERY"}
+{"text": "கணேஷ் வாங்கிட்டு போனார் 150 ரூபாய்", "intent": "CREDIT"}
+{"text": "Dinesh took tea 2,500 on credit", "intent": "CREDIT"}
+{"text": "அனிதா வாங்கிட்டு போனார் இருநூறு ரூபாய்", "intent": "CREDIT"}
+{"text": "Vijay took bread இருநூறு on credit", "intent": "CREDIT"}
+{"text": "remind Suresh about balance", "intent": "REMINDER"}
+{"text": "விக்னேஷ் பைசா கொடுத்துட்டாங்க ஆயிரம்", "intent": "PAYMENT"}
+{"text": "write 50 udhaar for Deepa", "intent": "CREDIT"}
+{"text": "check customer profile for Vignesh", "intent": "CUSTOMER_QUERY"}
+{"text": "check customer profile for Deepa", "intent": "CUSTOMER_QUERY"}
+{"text": "கவிதா நாளைக்கு தரேன்னு சொன்னாங்க 450", "intent": "CREDIT"}
+{"text": "பாஸ்கர்க்கு ஞாபகப்படுத்து", "intent": "REMINDER"}
+{"text": "Ramesh will pay 200 tomorrow", "intent": "CREDIT"}
+{"text": "Kavitha-ku ஆயிரம் kadan podu", "intent": "CREDIT"}
+{"text": "Ganesh-ku 25 kadan podu", "intent": "CREDIT"}
+{"text": "Raja evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "Deepa took பிரட் 450 on credit", "intent": "CREDIT"}
+{"text": "விஜய் அப்புறம் தரேன்னு சொன்னார் நூறு", "intent": "CREDIT"}
+{"text": "தீபா மொபைல் நம்பர் சொல்லு", "intent": "CUSTOMER_QUERY"}
+{"text": "Priya gpay pannitaar 100", "intent": "PAYMENT"}
+{"text": "அருண் பைசா கொடுத்துட்டாங்க 750", "intent": "PAYMENT"}
+{"text": "மீனா கணக்குல ஐநூறு சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "remind Raja about balance", "intent": "REMINDER"}
+{"text": "விக்னேஷ் கணக்குல ஐநூறு சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "அனிதா அப்புறம் தரேன்னு சொன்னார் 300", "intent": "CREDIT"}
+{"text": "சுரேஷ் பாக்கி எழுதி வை 75", "intent": "CREDIT"}

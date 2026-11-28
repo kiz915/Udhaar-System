@@ -15,10 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = Path(__file__).resolve().parent / "dataset_udhaar.jsonl"
 
-NAMES_TA = ["அருண்", "ரமேஷ்", "பாஸ்கர்", "கவிதா", "சுரேஷ்", "ராஜா", "அனிதா", "தீபா", "மணி", "பிரியா"]
-NAMES_EN = ["Arun", "Ramesh", "Baskar", "Kavitha", "Suresh", "Raja", "Anitha", "Deepa", "Mani", "Priya", "Kavin", "Vignesh", "Meena", "Ganesh"]
-AMOUNTS = ["50", "100", "150", "200", "250", "300", "450", "500", "750", "1,250", "நூறு", "இருநூறு", "ஐநூறு", "ஒரு லட்ச"]
-ITEMS = ["பால்", "அரிசி", "சர்க்கரை", "பிரட்", "எண்ணெய்", "milk", "rice", "sugar", "bread", "oil", "groceries"]
+NAMES_TA = ["அருண்", "ரமேஷ்", "பாஸ்கர்", "கவிதா", "சுரேஷ்", "ராஜா", "அனிதா", "தீபா", "மணி", "பிரியா", "விஜய்", "மீனா", "சந்தியா", "கணேஷ்", "விக்னேஷ்", "தினேஷ்"]
+NAMES_EN = ["Arun", "Ramesh", "Baskar", "Kavitha", "Suresh", "Raja", "Anitha", "Deepa", "Mani", "Priya", "Kavin", "Vignesh", "Meena", "Ganesh", "Vijay", "Sandhya", "Dinesh", "Harish"]
+AMOUNTS = ["25", "50", "75", "100", "120", "150", "200", "250", "300", "450", "500", "750", "1,250", "2,500", "நூறு", "இருநூறு", "ஐநூறு", "ஆயிரம்", "ஒரு லட்ச"]
+ITEMS = ["பால்", "அரிசி", "சர்க்கரை", "பிரட்", "எண்ணெய்", "டீ", "பிஸ்கட்", "milk", "rice", "sugar", "bread", "oil", "groceries", "tea", "flour"]
 
 TEMPLATES = {
     "CREDIT": [
@@ -137,11 +137,11 @@ def main() -> None:
     seen: set[str] = set()
     rows: list[dict[str, str]] = []
 
-    target_per_intent = 120  # 720 total balanced examples
+    target_per_intent = 450  # ~2,400+ total balanced examples
     for intent, tmpls in TEMPLATES.items():
         count = 0
         attempts = 0
-        while count < target_per_intent and attempts < 2000:
+        while count < target_per_intent and attempts < 8000:
             attempts += 1
             t = rng.choice(tmpls).format(
                 n_ta=rng.choice(NAMES_TA),

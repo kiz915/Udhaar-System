@@ -1608,6 +1608,11 @@ els.resetDemoBtn.addEventListener("click", async () => {
   await refreshLedger();
 });
 
+document.getElementById("clearFailureLogBtn")?.addEventListener("click", async () => {
+  const res = await api("/api/failure-log/clear", { method: "POST" });
+  els.resetDemoNote.textContent = `Failure log cleared (${res.deleted} rows).`;
+});
+
 const FEATURE_FLAG_META = [
   { key: "feature_onboarding", label: "First-run voice onboarding" },
   { key: "feature_voice_cancel_promise", label: "Voice cancel & promise-to-pay" },

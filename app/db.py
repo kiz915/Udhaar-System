@@ -85,6 +85,20 @@ def init_db() -> None:
                 corrected_intent TEXT NOT NULL CHECK (corrected_intent IN ('credit', 'payment', 'query', 'remind')),
                 created_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS failure_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT NOT NULL,
+                transcript TEXT NOT NULL,
+                engine TEXT NOT NULL,
+                predicted_intent TEXT,
+                predicted_name TEXT,
+                predicted_amount REAL,
+                final_intent TEXT,
+                final_name TEXT,
+                final_amount REAL,
+                reason TEXT NOT NULL
+            );
             """
         )
 
@@ -567,6 +581,62 @@ def reset_app_data_and_pin() -> None:
         conn.execute("DELETE FROM customers")
         conn.execute("DELETE FROM settings")
         conn.execute("DELETE FROM intent_corrections")
+        conn.execute("DELETE FROM failure_log")
+
+
+def log_failure(
+    transcript: str,
+    engine: str,
+    predicted_intent: str | None,
+    predicted_name: str | None,
+    predicted_amount: float | None,
+    reason: str,
+    final_intent: str | None = None,
+    final_name: str | None = None,
+    final_amount: float | None = None,
+) -> int:
+    """Append a local-only failure/correction record (never stores audio)."""
+    now = datetime.now(timezone.utc).isoformat()
+    with get_conn() as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO failure_log (
+                timestamp, transcript, engine,
+                predicted_intent, predicted_name, predicted_amount,
+                final_intent, final_name, final_amount, reason
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                now,
+                (transcript or "")[:500],
+                engine or "unknown",
+                predicted_intent,
+                predicted_name,
+                predicted_amount,
+                final_intent,
+                final_name,
+                final_amount,
+                reason,
+            ),
+        )
+        return int(cur.lastrowid)
+
+
+def get_failure_log(limit: int = 500) -> list[dict[str, Any]]:
+    """Return recent failure_log entries."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM failure_log ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def clear_failure_log() -> int:
+    """Delete all rows from failure_log and return deleted count."""
+    with get_conn() as conn:
+        cur = conn.execute("DELETE FROM failure_log")
+        return int(cur.rowcount)
 
 
 def get_daily_summary() -> dict[str, Any]:

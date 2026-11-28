@@ -119,7 +119,7 @@ The core demo flow is **speak -> confirm -> save -> remind**. Secondary shop-man
 
 ## Privacy Note
 
-- By default, all customer, transaction, alias, and intent-correction data stays locally in SQLite (`udhaar_data` volume), and no external LLM is called.
+- By default, all customer, transaction, alias, failure-log, and intent-correction data stays locally in SQLite (`udhaar_data` volume), and no external LLM is called. Note: `failure_log` stays on the device (no audio) and may hold customer names from transcripts.
 - **Third-party LLM disclosure:** If you configure `LLM_API_KEY`, low-confidence transcripts and saved customer names are sent to your configured third-party LLM provider (`LLM_PROVIDER` / `LLM_BASE_URL`) for repair.
 - WhatsApp reminders are never sent automatically; the owner opens a prefilled `wa.me` link from their own WhatsApp.
 

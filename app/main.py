@@ -235,7 +235,19 @@ async def api_ingest(
                 "caption_en": str(exc),
             }
 
-    return gate.evaluate_utterance(text=text, lang=active_lang, session_id=request.headers.get("x-session-id"))
+    res = gate.evaluate_utterance(text=text, lang=active_lang, session_id=request.headers.get("x-session-id"))
+    if res.get("needs_question"):
+        qt = str(res.get("question_type") or "unknown")
+        reason = "low confidence" if qt in ("intent", "retry") else f"gate question: {qt}"
+        db.log_failure(
+            transcript=text,
+            engine=asr.get_asr_engine(),
+            predicted_intent=res.get("intent"),  # type: ignore[arg-type]
+            predicted_name=res.get("name"),  # type: ignore[arg-type]
+            predicted_amount=res.get("amount"),  # type: ignore[arg-type]
+            reason=reason,
+        )
+    return res
 
 
 _BATCH_BOUNDARY_RE = re.compile(
@@ -707,6 +719,41 @@ def api_pin_reset_app(payload: PinResetRequest) -> dict[str, object]:
         raise HTTPException(status_code=400, detail="Explicit confirm=true required to reset app data")
     db.reset_app_data_and_pin()
     return {"reset": True}
+
+
+@app.get("/api/failure-log/export")
+def api_export_failure_log() -> Response:
+    """Export local failure_log table as CSV (no audio)."""
+    rows = db.get_failure_log(limit=2000)
+    buf = io.StringIO()
+    fieldnames = [
+        "id",
+        "timestamp",
+        "transcript",
+        "engine",
+        "predicted_intent",
+        "predicted_name",
+        "predicted_amount",
+        "final_intent",
+        "final_name",
+        "final_amount",
+        "reason",
+    ]
+    writer = csv.DictWriter(buf, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(rows)
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="failure_log.csv"'},
+    )
+
+
+@app.post("/api/failure-log/clear")
+def api_clear_failure_log() -> dict[str, int]:
+    """Clear local failure_log rows."""
+    deleted = db.clear_failure_log()
+    return {"deleted": deleted}
 
 
 @app.get("/api/receipt/{customer_id}")

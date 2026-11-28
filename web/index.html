@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#FAF6EE" />
   <title>உதார் வாய்ஸ் | Udhaar Voice</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/static/styles.css" />
@@ -13,15 +13,18 @@
     <header class="topbar">
       <div class="brand">
         <h1 id="shopTitle">உதார் வாய்ஸ்</h1>
-        <div class="subtitle" id="subTitle">Udhaar Voice Ledger</div>
         <div class="live-datetime" id="liveDateTime"></div>
       </div>
       <div class="topbar-actions">
-        <button id="ttsToggleBtn" type="button" title="Voice Readback" aria-label="Toggle Voice Readback">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="langTaBtn" type="button" class="lang-btn active">தமிழ்</button>
+          <span class="lang-sep" aria-hidden="true">|</span>
+          <button id="langEnBtn" type="button" class="lang-btn">English</button>
+        </div>
+        <button id="ttsToggleBtn" type="button" class="btn-ghost" title="Voice Readback" aria-label="Toggle Voice Readback">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         </button>
-        <button id="langToggleBtn" type="button">தமிழ் / EN</button>
-        <button id="settingsBtn" type="button" aria-label="Settings">
+        <button id="settingsBtn" type="button" class="btn-ghost" aria-label="Settings">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
@@ -29,84 +32,82 @@
 
     <section class="mic-zone">
       <button id="micBtn" class="mic-btn" type="button">
-        <span id="micLabel">அழுத்திப் பேசுங்கள்</span>
-        <small id="micSub">Hold to speak (or tap)</small>
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span id="micLabel">பேச அழுத்துங்கள்</span>
       </button>
 
       <form id="commandForm" class="command-form">
-        <input
-          id="commandInput"
-          type="text"
-          placeholder="Type or dictate..."
-          autocomplete="off"
-        />
-        <button class="btn-primary" type="submit" id="sendBtn">Go</button>
+        <input id="commandInput" type="text" autocomplete="off" />
+        <button class="btn-primary" type="submit" id="sendBtn" data-i18n="add_btn">Add</button>
       </form>
 
-      <div id="dynamicSamples" class="samples"></div>
+      <div id="samplesWrap" class="samples-wrap hidden">
+        <span id="samplesLabel" class="samples-label" data-i18n="try_label">Try</span>
+        <div id="dynamicSamples" class="samples"></div>
+      </div>
       <div id="speechNote" class="note"></div>
     </section>
 
     <section id="onboardingCard" class="card hidden">
       <div class="section-header">
         <div>
-          <h2 id="onbTitle" style="margin:0">கடை அமைப்பு / Shop Setup</h2>
+          <h2 id="onbTitle" data-i18n="shop_setup_heading">Shop Setup</h2>
           <div class="cust-meta" id="onbStepLabel"></div>
         </div>
         <div class="action-row">
-          <button type="button" id="tryDemoBtn" class="btn-ghost">Try demo data</button>
-          <button type="button" id="skipOnbBtn" class="btn-ghost">Skip</button>
+          <button type="button" id="tryDemoBtn" class="btn-ghost" data-i18n="try_demo_btn">Try demo data</button>
+          <button type="button" id="skipOnbBtn" class="btn-ghost" data-i18n="skip_btn">Skip</button>
         </div>
       </div>
-      <div id="onbPrompt" class="note" style="margin:8px 0"></div>
+      <div id="onbPrompt" class="note"></div>
       <div class="command-form">
         <input id="onbInput" type="text" />
-        <button type="button" id="onbNextBtn" class="btn-primary">Next</button>
+        <button type="button" id="onbNextBtn" class="btn-primary" data-i18n="next_btn">Next</button>
       </div>
-      <div id="onbError" class="note" style="color:var(--danger);margin-top:6px"></div>
+      <div id="onbError" class="note" style="color:var(--red-ink)"></div>
     </section>
 
     <section id="resultCard" class="card hidden"></section>
 
     <details id="moreToolsSection" class="card">
-      <summary style="cursor:pointer;font-weight:600">More tools</summary>
-      <div id="dailySummaryStrip" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:10px 0;padding:8px 0">
-        <div><div class="cust-meta">Today Credit</div><strong id="sumCredit">₹0</strong></div>
-        <div><div class="cust-meta">Today Paid</div><strong id="sumPaid" style="color:var(--accent)">₹0</strong></div>
-        <div><div class="cust-meta">Total Pending</div><strong id="sumPending">₹0</strong></div>
+      <summary style="cursor:pointer;font-weight:600" data-i18n="more_tools">More tools</summary>
+      <div id="dailySummaryStrip" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:12px 0;padding:8px 0">
+        <div><div class="cust-meta" data-i18n="today_credit">Today Credit</div><strong id="sumCredit">₹0</strong></div>
+        <div><div class="cust-meta" data-i18n="today_paid">Today Paid</div><strong id="sumPaid" style="color:var(--accent)">₹0</strong></div>
+        <div><div class="cust-meta" data-i18n="total_pending">Total Pending</div><strong id="sumPending">₹0</strong></div>
       </div>
       <div class="action-row">
-        <button id="todaySummaryBtn" type="button" class="btn-primary">Today Summary</button>
-        <button id="eodBtn" type="button" class="btn-ghost">Day-Close</button>
-        <a href="/api/export/csv" download="udhaar_ledger.csv"><button type="button" class="btn-ghost">CSV Export</button></a>
-        <a href="/api/backup" download="udhaar_backup.json"><button type="button" id="backupBtn" class="btn-ghost">Backup JSON</button></a>
-        <label class="btn-like btn-ghost">Restore JSON<input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none" /></label>
-        <button type="button" id="pinSetupBtn" class="btn-ghost">PIN Lock</button>
+        <button id="todaySummaryBtn" type="button" class="btn-primary" data-i18n="today_summary">Today Summary</button>
+        <button id="eodBtn" type="button" class="btn-ghost" data-i18n="day_close">Day-Close</button>
+        <a href="/api/export/csv" download="udhaar_ledger.csv"><button type="button" class="btn-ghost" data-i18n="csv_export">CSV Export</button></a>
+        <a href="/api/backup" download="udhaar_backup.json"><button type="button" id="backupBtn" class="btn-ghost" data-i18n="backup_json">Backup JSON</button></a>
+        <label class="btn-like btn-ghost"><span data-i18n="restore_json">Restore JSON</span><input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none" /></label>
+        <button type="button" id="pinSetupBtn" class="btn-ghost" data-i18n="pin_lock">PIN Lock</button>
       </div>
-      <div class="note" style="margin-top:6px">Backup JSON is not encrypted and contains customer names and phone numbers. PIN lock is a casual lock against family/staff, not database encryption.</div>
+      <div class="note" data-i18n="more_tools_note">Backup JSON is not encrypted and contains customer names and phone numbers. PIN lock is a casual lock against family/staff, not database encryption.</div>
       <div id="pinSetupBox" class="hidden" style="margin-top:8px"></div>
       <div id="restorePreviewBox" class="hidden" style="margin-top:8px"></div>
     </details>
 
     <section>
       <div class="section-header">
-        <h2 id="ledgerHeading">பாக்கி பட்டியல் / Ledger</h2>
-        <span id="retryQueueBadge" class="badge-overdue hidden" title="Commit retry queue"></span>
+        <h2 id="ledgerHeading" data-i18n="ledger_heading">Ledger</h2>
+        <span id="retryQueueBadge" class="overdue-days hidden" title="Commit retry queue"></span>
         <div class="action-row">
-          <button id="remindAllBtn" type="button" class="btn-ghost">Remind Overdue</button>
-          <button id="addCustBtn" type="button" class="btn-primary">+ Customer</button>
+          <button id="remindAllBtn" type="button" class="btn-ghost" data-i18n="remind_overdue">Remind Overdue</button>
+          <button id="addCustBtn" type="button" class="btn-primary" data-i18n="add_customer">+ Customer</button>
         </div>
       </div>
-      <div class="command-form" style="margin-bottom:10px">
-        <input id="ledgerSearchInput" type="search" placeholder="Search customer name or phone..." />
+      <div class="command-form" style="margin-bottom:8px">
+        <input id="ledgerSearchInput" type="search" />
       </div>
-      <div class="samples" style="margin-bottom:10px">
-        <button type="button" class="sample-chip filter-pill active" data-filter="all">All</button>
-        <button type="button" class="sample-chip filter-pill" data-filter="overdue">Overdue</button>
-        <button type="button" class="sample-chip filter-pill" data-filter="due_today">Due today</button>
-        <button type="button" class="sample-chip filter-pill" data-filter="settled">Settled</button>
+      <div class="filter-tabs" role="tablist">
+        <button type="button" class="filter-tab active" data-filter="all" data-i18n="tab_all">All</button>
+        <button type="button" class="filter-tab" data-filter="overdue" data-i18n="tab_overdue">Overdue</button>
+        <button type="button" class="filter-tab" data-filter="due_today" data-i18n="tab_due_today">Due today</button>
+        <button type="button" class="filter-tab" data-filter="settled" data-i18n="tab_settled">Settled</button>
       </div>
-      <div id="collectFirstCard" class="card hidden" style="margin-bottom:10px"></div>
+      <div id="collectFirstCard" class="card hidden"></div>
       <div id="ledgerList" class="ledger-list"></div>
     </section>
   </div>
@@ -120,7 +121,7 @@
   <div id="settingsSheet" class="sheet-backdrop hidden">
     <div class="sheet">
       <div class="section-header">
-        <h2>Shop Settings</h2>
+        <h2 data-i18n="settings_heading">Shop Settings</h2>
         <button type="button" id="closeSettingsBtn" aria-label="Close">✕</button>
       </div>
       <form id="settingsForm">
@@ -139,21 +140,22 @@
         <div class="field">
           <label for="setLang">Default Language</label>
           <select id="setLang">
-            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="ta">தமிழ்</option>
             <option value="en">English</option>
           </select>
         </div>
-        <div id="featureFlagsContainer" style="margin:12px 0"></div>
-        <button type="submit" class="btn-primary" style="width:100%">Save Settings</button>
+        <div id="featureFlagsContainer" style="margin:16px 0"></div>
+        <button type="submit" class="btn-primary" style="width:100%" data-i18n="save_settings">Save Settings</button>
       </form>
-      <hr style="border-color:var(--border);margin:16px 0" />
-      <div class="note" id="pipelineStatus" style="margin-bottom:6px"></div>
-      <div class="note" id="llmStatusNote" style="margin-bottom:10px"></div>
-      <div class="action-row" style="margin-bottom:10px">
-        <a href="/api/failure-log/export" download="failure_log.csv"><button type="button" class="btn-ghost">Export Failure Log (CSV)</button></a>
-        <button type="button" id="clearFailureLogBtn" class="btn-ghost">Clear Failure Log</button>
+      <hr style="border-color:var(--rule);margin:16px 0" />
+      <h3 style="margin:0 0 8px" data-i18n="about_heading">About</h3>
+      <div class="note" id="pipelineStatus" style="margin-bottom:8px"></div>
+      <div class="note" id="llmStatusNote" style="margin-bottom:12px"></div>
+      <div class="action-row" style="margin-bottom:12px">
+        <a href="/api/failure-log/export" download="failure_log.csv"><button type="button" class="btn-ghost" data-i18n="export_failure_log">Export Failure Log</button></a>
+        <button type="button" id="clearFailureLogBtn" class="btn-ghost" data-i18n="clear_failure_log">Clear Failure Log</button>
       </div>
-      <button type="button" id="resetDemoBtn" class="btn-danger" style="width:100%">Reset Demo Data</button>
+      <button type="button" id="resetDemoBtn" class="btn-danger" style="width:100%" data-i18n="reset_demo">Reset Demo Data</button>
       <div id="resetDemoNote" class="note"></div>
     </div>
   </div>
@@ -162,7 +164,7 @@
   <div id="addCustomerSheet" class="sheet-backdrop hidden">
     <div class="sheet">
       <div class="section-header">
-        <h2>Add Customer</h2>
+        <h2 data-i18n="add_customer_heading">Add Customer</h2>
         <button type="button" id="closeAddCustBtn" aria-label="Close">✕</button>
       </div>
       <div id="contactPickerWrap" class="hidden" style="margin-bottom:12px">
@@ -170,14 +172,14 @@
       </div>
       <form id="addCustomerForm">
         <div class="field">
-          <label for="newCustName">Customer Name</label>
+          <label for="newCustName">Name</label>
           <input id="newCustName" required />
         </div>
         <div class="field">
-          <label for="newCustPhone">Phone (optional)</label>
+          <label for="newCustPhone">Phone</label>
           <input id="newCustPhone" type="tel" />
         </div>
-        <button type="submit" class="btn-accent" style="width:100%">Save Customer</button>
+        <button type="submit" class="btn-accent" style="width:100%" data-i18n="save_customer_btn">Save Customer</button>
       </form>
     </div>
   </div>
@@ -185,14 +187,13 @@
   <!-- PIN Lock Overlay -->
   <div id="pinLockOverlay" class="sheet-backdrop hidden">
     <div class="sheet">
-      <h2>Enter 4-digit PIN</h2>
-      <div class="note">Casual lock against family/staff (not database encryption).</div>
-      <div class="command-form" style="margin:10px 0">
+      <h2 data-i18n="pin_overlay_heading">Enter 4-digit PIN</h2>
+      <div class="command-form" style="margin:12px 0">
         <input id="pinUnlockInput" type="password" maxlength="4" inputmode="numeric" placeholder="4-digit PIN" />
-        <button type="button" id="pinUnlockBtn" class="btn-primary">Unlock</button>
+        <button type="button" id="pinUnlockBtn" class="btn-primary" data-i18n="unlock_btn">Unlock</button>
       </div>
-      <div id="pinUnlockErr" class="note" style="color:var(--danger)"></div>
-      <button type="button" id="forgotPinBtn" class="btn-danger" style="margin-top:8px">Forgot PIN (Restore Backup / Reset App)</button>
+      <div id="pinUnlockErr" class="note" style="color:var(--red-ink)"></div>
+      <button type="button" id="forgotPinBtn" class="btn-danger" style="margin-top:8px" data-i18n="forgot_pin_btn">Forgot PIN (Restore Backup / Reset App)</button>
     </div>
   </div>
 

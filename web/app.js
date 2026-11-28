@@ -20,7 +20,8 @@ const state = {
 const els = {
   shopTitle: document.getElementById("shopTitle"),
   ttsToggleBtn: document.getElementById("ttsToggleBtn"),
-  langToggleBtn: document.getElementById("langToggleBtn"),
+  langTaBtn: document.getElementById("langTaBtn"),
+  langEnBtn: document.getElementById("langEnBtn"),
   settingsBtn: document.getElementById("settingsBtn"),
   micBtn: document.getElementById("micBtn"),
   micLabel: document.getElementById("micLabel"),
@@ -56,16 +57,39 @@ async function api(url, opts = {}) {
   return res.json();
 }
 
+const i18nDicts = { ta: {}, en: {} };
+
+async function loadI18n() {
+  try {
+    const [taRes, enRes] = await Promise.all([
+      fetch("/static/i18n/ta.json").then((r) => (r.ok ? r.json() : {})),
+      fetch("/static/i18n/en.json").then((r) => (r.ok ? r.json() : {})),
+    ]);
+    i18nDicts.ta = taRes;
+    i18nDicts.en = enRes;
+  } catch {
+    // Fallback to HTML defaults
+  }
+}
+
+function t(key, fallback = "") {
+  const dict = i18nDicts[state.lang] || i18nDicts.en || {};
+  return dict[key] || (i18nDicts.en && i18nDicts.en[key]) || fallback || key;
+}
+
 function updateLangUI() {
   const isTa = state.lang === "ta";
-  els.langToggleBtn.textContent = isTa ? "தமிழ் ✓ / EN" : "TA / English ✓";
-  els.micLabel.textContent = state.listening
-    ? (isTa ? "🔴 கேட்கிறது..." : "🔴 Listening...")
-    : (isTa ? "🎤 அழுத்திப் பேசுங்கள்" : "🎤 Hold or Tap to Speak");
-  els.micSub.textContent = isTa
-    ? "Hold to speak (Tamil default)"
-    : "Speak in English or Tanglish";
-  els.ledgerHeading.textContent = isTa ? "பாக்கி பட்டியல் / Ledger" : "Customer Balances";
+  document.documentElement.lang = isTa ? "ta" : "en";
+  if (els.langTaBtn) els.langTaBtn.classList.toggle("active", isTa);
+  if (els.langEnBtn) els.langEnBtn.classList.toggle("active", !isTa);
+  els.micLabel.textContent = state.listening ? t("mic_listening", "Listening...") : t("mic_hold", "Hold to speak");
+  if (els.commandInput) els.commandInput.placeholder = t("cmd_placeholder", "Type name, amount, credit or paid");
+  const searchIn = document.getElementById("ledgerSearchInput");
+  if (searchIn) searchIn.placeholder = t("search_placeholder", "Search customer name or phone...");
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (key) el.textContent = t(key, el.textContent);
+  });
 }
 
 const RETRY_DB_NAME = "udhaar_retry_queue";
@@ -157,11 +181,12 @@ async function drainRetryQueue() {
 }
 
 async function loadInitial() {
+  await loadI18n();
   try {
     state.settings = await api("/api/settings");
     state.lang = state.settings.default_lang || "ta";
     state.asrEngine = state.settings.asr_engine || "browser";
-    els.shopTitle.textContent = state.settings.shop_name || "உதார் வாய்ஸ்";
+    els.shopTitle.textContent = state.settings.shop_name || t("app_title", "உதார் வாய்ஸ்");
     const pEl = document.getElementById("pipelineStatus");
     if (pEl) {
       const nlpLabel = state.settings.nlp_status?.loaded === "yes" ? "IndicBERT v2" : "CPU N-Gram ML";
@@ -445,10 +470,16 @@ function initOnboardingUI() {
 }
 
 function renderDynamicSamples() {
+  const outer = document.getElementById("samplesWrap");
   const wrap = document.getElementById("dynamicSamples");
-  if (!wrap) return;
+  if (!wrap || !outer) return;
   const hideDemo = state.settings?.feature_onboarding && !state.settings?.show_demo_data;
   const visible = state.customers.filter((c) => !(hideDemo && c.is_demo));
+  if (visible.length >= 3 && !state.settings?.show_demo_data) {
+    outer.classList.add("hidden");
+    return;
+  }
+  outer.classList.remove("hidden");
   const firstCust = visible[0]?.name || (state.lang === "ta" ? "செல்வி" : "Selvi");
   const chips = state.lang === "ta"
     ? [
@@ -477,8 +508,8 @@ function renderLedger() {
   renderDynamicSamples();
   const q = state.ledgerSearch.trim().toLowerCase();
   const hideDemo = state.settings?.feature_onboarding && !state.settings?.show_demo_data;
-  const filtered = state.customers.filter((c) => {
-    if (hideDemo && c.is_demo) return false;
+  const visible = state.customers.filter((c) => !(hideDemo && c.is_demo));
+  const filtered = visible.filter((c) => {
     if (state.ledgerFilter === "overdue" && !c.overdue) return false;
     if (state.ledgerFilter === "due_today" && !c.promise_due_today) return false;
     if (state.ledgerFilter === "settled" && c.balance > 0) return false;
@@ -486,36 +517,48 @@ function renderLedger() {
     return true;
   });
   if (!filtered.length) {
-    els.ledgerList.innerHTML = `<div class="card">${state.lang === "ta" ? "வாடிக்கையாளர்கள் இல்லை." : "No matching customers."}</div>`;
+    const emptyMsg = visible.length === 0 ? t("empty_ledger", "No customers yet.") : t("empty_search", "No matching customers.");
+    els.ledgerList.innerHTML = `<div class="empty-ledger">${escapeHtml(emptyMsg)}</div>`;
     return;
   }
+  const nowMs = Date.now();
   els.ledgerList.innerHTML = filtered
     .map((c) => {
-      const brokenBadge = c.promise_broken ? `<span class="badge-danger">${state.lang === "ta" ? "வாக்கு தவறியது" : "Broken Promise"}</span>` : "";
-      const dueBadge = c.promise_due_today ? `<span class="badge-info">${state.lang === "ta" ? "இன்று தருவார்" : "Due Today"}</span>` : "";
-      const overdueBadge = c.overdue ? `<span class="badge-overdue">${state.lang === "ta" ? "தாமதம்" : "OVERDUE"}</span>` : "";
-      const snoozeBadge = c.is_snoozed ? `<span class="badge-demo">Snoozed</span>` : "";
-      const dnrBadge = c.do_not_remind ? `<span class="badge-demo">Do Not Remind</span>` : "";
-      const demoBadge = c.is_demo ? `<span class="badge-demo">DEMO</span>` : "";
+      let subLine = "";
+      if (c.overdue && c.last_activity) {
+        const d = Math.max(1, Math.floor((nowMs - new Date(c.last_activity).getTime()) / 86400000));
+        subLine = `<div class="overdue-days">${d} ${escapeHtml(t("days_suffix", "days"))}</div>`;
+      } else if (c.balance <= 0) {
+        subLine = `<div class="settled-tag">${escapeHtml(t("settled_tag", "Settled"))}</div>`;
+      } else {
+        const metaParts = [c.phone || t("no_phone", "No phone")];
+        if (c.last_activity) metaParts.push(formatDateTime(c.last_activity));
+        if (c.promised_date) metaParts.push(c.promised_date);
+        subLine = `<div class="cust-meta">${escapeHtml(metaParts.join(" • "))}</div>`;
+      }
       return `
-        <button type="button" class="customer-row ${c.overdue ? "overdue" : ""}" data-cid="${c.id}">
+        <button type="button" class="ledger-row" data-cid="${c.id}">
           <div>
-            <div class="cust-name">${escapeHtml(c.name)}${brokenBadge}${dueBadge}${overdueBadge}${snoozeBadge}${dnrBadge}${demoBadge}</div>
-            <div class="cust-meta">${c.phone ? escapeHtml(c.phone) : (state.lang === "ta" ? "எண் இல்லை" : "No phone")}${c.last_activity ? " • " + formatDateTime(c.last_activity) : ""}${c.promised_date ? " • Promise: " + escapeHtml(c.promised_date) : ""}</div>
+            <div class="cust-name">${escapeHtml(c.name)}</div>
+            ${subLine}
           </div>
-          <div class="cust-balance">₹${formatAmt(c.balance)}</div>
+          <div class="cust-balance ${c.overdue ? "overdue-amt" : ""}">₹${formatAmt(c.balance)}</div>
         </button>
       `;
     })
     .join("");
 
-  els.ledgerList.querySelectorAll(".customer-row").forEach((btn) => {
+  els.ledgerList.querySelectorAll(".ledger-row").forEach((btn) => {
     btn.addEventListener("click", () => openCustomerDetail(Number(btn.dataset.cid)));
   });
 }
 
 function formatAmt(n) {
-  return Number.isInteger(n) ? String(n) : Number(n).toFixed(2);
+  const num = Number(n || 0);
+  return num.toLocaleString("en-IN", {
+    minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 function formatDateTime(isoStr) {
@@ -1412,8 +1455,8 @@ function setupSpeech() {
     } catch {
       state.listening = false;
       els.micBtn.classList.remove("listening");
-      els.micLabel.textContent = "🎤 Tap to speak";
-      els.micSub.textContent = "Browser blocked auto-start — tap this button to speak";
+      els.micLabel.textContent = t("mic_tap", "Tap to speak");
+      if (els.micSub) els.micSub.textContent = "";
     }
   };
 
@@ -1443,7 +1486,8 @@ function setupSpeech() {
 
 els.ttsToggleBtn.addEventListener("click", () => {
   state.ttsEnabled = !state.ttsEnabled;
-  els.ttsToggleBtn.textContent = state.ttsEnabled ? "🔊" : "🔇";
+  els.ttsToggleBtn.setAttribute("aria-pressed", String(state.ttsEnabled));
+  els.ttsToggleBtn.style.opacity = state.ttsEnabled ? "1" : "0.45";
 });
 
 document.getElementById("ledgerSearchInput")?.addEventListener("input", (e) => {
@@ -1537,9 +1581,9 @@ async function renderCollectFirst() {
   }
 }
 
-document.querySelectorAll(".filter-pill").forEach((pill) => {
+document.querySelectorAll(".filter-tab").forEach((pill) => {
   pill.addEventListener("click", () => {
-    document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+    document.querySelectorAll(".filter-tab").forEach((p) => p.classList.remove("active"));
     pill.classList.add("active");
     state.ledgerFilter = pill.dataset.filter || "all";
     renderLedger();
@@ -1592,8 +1636,14 @@ document.getElementById("remindAllBtn")?.addEventListener("click", async () => {
   showStep();
 });
 
-els.langToggleBtn.addEventListener("click", () => {
-  state.lang = state.lang === "ta" ? "en" : "ta";
+els.langTaBtn?.addEventListener("click", () => {
+  state.lang = "ta";
+  updateLangUI();
+  renderLedger();
+  renderCollectFirst();
+});
+els.langEnBtn?.addEventListener("click", () => {
+  state.lang = "en";
   updateLangUI();
   renderLedger();
   renderCollectFirst();

@@ -138,6 +138,39 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "udhaar-voice"}
 
 
+def rerank_nbest_alternatives(
+    alternatives: list[str],
+    lang: str = "ta",
+    session_id: str | None = None,
+) -> dict[str, object] | None:
+    """Score N-best speech alternatives by customer/alias fuzzy match, valid amount, and gate cleanliness."""
+    from app.engine.aliases import match_customer
+    from app.engine.parser import parse_utterance
+
+    customers = db.list_customers_with_aliases()
+    best_res: dict[str, object] | None = None
+    best_rank = (-1.0, -1.0, -999)
+    for idx, cand_text in enumerate([str(a) for a in alternatives[:5] if str(a).strip()]):
+        res = gate.evaluate_utterance(text=cand_text, lang=lang, session_id=session_id)
+        cust_score = 1.0 if res.get("customer_id") is not None else 0.0
+        if cust_score == 0.0:
+            parsed_name = parse_utterance(cand_text).get("name")
+            if parsed_name:
+                m = match_customer(parsed_name, customers)
+                if m["status"] == "clear":
+                    cust_score = 1.0
+                elif m["status"] == "ambiguous":
+                    cust_score = 0.6
+        amt_score = 1.0 if (res.get("amount") is not None and float(res["amount"]) > 0) else 0.0
+        clean_score = 2.0 if not res.get("needs_question") else 0.0
+        total_score = clean_score + cust_score + amt_score
+        rank = (total_score, float(res.get("confidence") or 0.0), -idx)
+        if rank > best_rank:
+            best_rank = rank
+            best_res = res
+    return best_res
+
+
 @app.post("/api/ingest")
 async def api_ingest(
     request: Request,
@@ -157,19 +190,7 @@ async def api_ingest(
         rerank_enabled = os.getenv("RERANK_NBEST", "1").strip().lower() not in ("0", "false", "off")
         if rerank_enabled and isinstance(raw_alts, list) and len(raw_alts) > 1:
             sid = request.headers.get("x-session-id")
-            best_res = None
-            best_rank = (-1, -1.0)
-            for cand_text in [str(a) for a in raw_alts[:5] if str(a).strip()]:
-                res = gate.evaluate_utterance(text=cand_text, lang=active_lang, session_id=sid)
-                rank = (
-                    int(not res["needs_question"]) * 2
-                    + int(res["customer_id"] is not None)
-                    + int(res["amount"] is not None),
-                    float(res.get("confidence") or 0.0),
-                )
-                if rank > best_rank:
-                    best_rank = rank
-                    best_res = res
+            best_res = rerank_nbest_alternatives(raw_alts, lang=active_lang, session_id=sid)
             if best_res is not None:
                 return best_res
     elif file is not None:

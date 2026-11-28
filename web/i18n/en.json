@@ -66,7 +66,7 @@
   "save_customer_btn": "Save Customer",
   "pin_overlay_heading": "Enter 4-digit PIN",
   "unlock_btn": "Unlock",
-  "forgot_pin_btn": "Forgot PIN (Restore Backup / Reset App)",
+  "forgot_pin_btn": "Reset ledger with current PIN",
   "credit_label": "Credit",
   "payment_label": "Payment",
   "balance_label": "Balance",

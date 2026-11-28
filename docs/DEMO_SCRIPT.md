@@ -10,7 +10,7 @@
 - **0:00 – 0:25 | The Problem & Tamil Voice Entry**
   - Show the home screen (`Kaveri Stores (Demo)`).
   - Say/tap: `"செல்வி 100 கொடுத்தார்"` (or type/Wispr Flow dictate `"Selvi-kku 150 rupai kadan"`).
-  - Point out: large Tamil result card + English caption, 3-second countdown, `"Saved in X.X s"`, and instant **Undo** button.
+  - Point out: large Tamil result card + English caption, explicit Save tap, `"Saved in X.X s"`, and instant **Undo** button.
 
 - **0:25 – 1:10 | Safety Gate & 2-Turn Dialogue (Never Saves a Guess)**
   - Run `"Murugan-ukku 150 rupai kadan"` -> show `"Which Murugan?"` (`Murugan S` vs `Murugan K`) — tap `Murugan S` (auto-learns alias).

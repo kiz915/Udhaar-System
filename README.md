@@ -16,7 +16,7 @@ flowchart LR
     R --> G
     L --> G
     G -->|Ambiguous / >2000 / Dup| Q[Tap-to-Confirm Question Card]
-    G -->|Clear| CM[3s Countdown + Undo -> POST /api/commit]
+    G -->|Clear| CM[Explicit Save + Undo -> POST /api/commit]
     CM -->|Network error| RQ[IndexedDB Commit Retry Queue]
     Q --> AL[aliases.py + intent_corrections]
     CM --> DB[(SQLite: udhaar_data volume)]
@@ -96,6 +96,8 @@ python app/tests/run_heldout_eval.py
 - `sentences.csv` was written alongside the rules and is **not an accuracy estimate**.
 - `heldout.csv` currently has `0` of `30` filled rows (`>= 20` human-written rows required before held-out evaluation runs).
 
+For an independent speech trial, fill the existing rows in `app/tests/heldout.csv` with speaker-written utterances, fictional customer names, and expected amounts. Record them at `/bench?prompts=heldout`, then run `python app/tests/bakeoff_asr.py --mode browser --prompts heldout`. Results go to `docs/asr_bakeoff_heldout.csv`. Name accuracy compares the parsed name with the reference using phonetic normalization.
+
 ### Measured ASR Bake-off (`docs/asr_bakeoff.csv`)
 
 | Engine | Model | Clips | Speakers | Noisy Clips | Intent Acc | Name Acc | Amount Acc | Avg Latency | P95 Latency |
@@ -114,7 +116,7 @@ The core demo flow is **speak -> confirm -> save -> remind**. Secondary shop-man
 - Per-customer reminder preferences: `reminder_language`, `snooze_until`, `do_not_remind` (Feature 5)
 - JSON Backup & dry-run/atomic Restore (Feature 7) — **Warning:** backup JSON files are **not encrypted** and contain customer names and phone numbers.
 - Item notes & `"last five entries"` history readback (Feature 8)
-- Optional 4-digit PIN lock (Feature 9, default OFF) — **Honest limit:** this is a casual lock against family/staff using a salted PBKDF2-HMAC hash (`hashlib.pbkdf2_hmac`), **not** database encryption. Forgot PIN requires restoring from backup or resetting app data.
+- Optional 4-digit PIN lock (Feature 9, default OFF) — **Honest limit:** this is a casual lock against family/staff using a salted PBKDF2-HMAC hash (`hashlib.pbkdf2_hmac`), **not** database encryption. Enabling the PIN requires an idle-expiring server session for API access. Confirmed restores and resets require the current PIN. Keep backups for recovery on a fresh local installation. The optional Telegram bot cannot access a PIN-locked ledger. Configure the PIN locally before exposing the app through an HTTPS proxy.
 - Customer Statement, Repeat Last Entry, UPI QR, Waive / Settle, and Edit / Delete customer details
 
 ## Privacy Note

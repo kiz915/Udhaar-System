@@ -46,3 +46,12 @@ def test_idempotency_key_still_deduplicates_retries(client: TestClient) -> None:
     assert r1["duplicate_prevented"] is False
     assert r2["duplicate_prevented"] is True
     assert r1["transaction_id"] == r2["transaction_id"]
+
+
+
+def test_retry_key_conflict_preserves_original_entry(client):
+    customer = client.post("/api/customers", json={"name": "Retry Test"}).json()
+    payload = {"customer_id": customer["id"], "type": "payment", "amount": 10, "idempotency_key": "same"}
+    assert client.post("/api/commit", json=payload).status_code == 200
+    assert client.post("/api/commit", json={**payload, "amount": 20}).status_code == 409
+    assert client.get(f"/api/customers/{customer['id']}").json()["balance"] == -10

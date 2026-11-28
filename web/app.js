@@ -8,7 +8,6 @@ const state = {
   ledgerFilter: "all",
   ledgerSearch: "",
   customers: [],
-  countdownTimer: null,
   pendingAction: null,
   lastTransactionId: null,
   recognition: null,
@@ -52,7 +51,9 @@ async function api(url, opts = {}) {
   const res = await fetch(url, opts);
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Request failed");
+    const message = typeof err.detail === "string" ? err.detail : res.statusText;
+    if (res.status === 401) document.getElementById("pinLockOverlay").classList.remove("hidden");
+    throw Object.assign(new Error(message || "Request failed"), { status: res.status });
   }
   return res.json();
 }
@@ -109,11 +110,15 @@ function openRetryDb() {
   });
 }
 
-async function enqueueCommitRetry(payload) {
+function permanentCommitError(error) {
+  return error.status >= 400 && error.status < 500 && ![401, 408, 425, 429].includes(error.status);
+}
+
+async function enqueueCommitRetry(payload, problem = "") {
   const db = await openRetryDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(RETRY_STORE, "readwrite");
-    tx.objectStore(RETRY_STORE).add({ payload, queued_at: Date.now() });
+    tx.objectStore(RETRY_STORE).add({ payload, problem, queued_at: Date.now() });
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -147,10 +152,25 @@ async function updateRetryBadge() {
   const items = await getPendingRetries();
   if (!els.retryQueueBadge) return;
   if (items.length > 0) {
-    els.retryQueueBadge.textContent = `${items.length} pending`;
+    const problems = items.filter(item => item.problem);
+    els.retryQueueBadge.textContent = [items.length > problems.length && `${items.length - problems.length} pending`,
+      problems.length && `${problems.length} need review`].filter(Boolean).join(" · ");
+    const panel = document.getElementById("retryProblems");
+    panel.replaceChildren();
+    for (const item of problems) {
+      const line = document.createElement("div");
+      const entry = item.payload;
+      line.textContent = `Customer #${entry.customer_id} · ${entry.type} ₹${entry.amount} · ${entry.raw_text || ""} · ${item.problem} `;
+      const dismiss = document.createElement("button");
+      dismiss.textContent = "Dismiss failed entry";
+      dismiss.onclick = async () => { await deleteRetryItem(item.id); await updateRetryBadge(); };
+      line.append(dismiss);
+      panel.append(line);
+    }
     els.retryQueueBadge.classList.remove("hidden");
   } else {
     els.retryQueueBadge.classList.add("hidden");
+    document.getElementById("retryProblems").replaceChildren();
   }
 }
 
@@ -162,6 +182,7 @@ async function drainRetryQueue() {
   }
   let synced = 0;
   for (const item of items) {
+    if (item.problem) continue;
     try {
       await api("/api/commit", {
         method: "POST",
@@ -170,8 +191,15 @@ async function drainRetryQueue() {
       });
       await deleteRetryItem(item.id);
       synced += 1;
-    } catch {
-      break;
+    } catch (error) {
+      if (!permanentCommitError(error)) break;
+      const db = await openRetryDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(RETRY_STORE, "readwrite");
+        tx.objectStore(RETRY_STORE).put({ ...item, problem: error.message });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
     }
   }
   await updateRetryBadge();
@@ -194,8 +222,9 @@ async function loadInitial() {
       pEl.textContent = `ASR: ${asrLabel} • Primary NLP: ${nlpLabel}`;
     }
     initOnboardingUI();
-    initPinLockUI();
+
   } catch (e) {
+    if (e.status === 401) return;
     console.warn(e);
   }
   updateLangUI();
@@ -226,44 +255,6 @@ async function refreshLedger() {
         <button type="button" id="closeTodayBtn">Close</button>
       `;
       document.getElementById("closeTodayBtn").onclick = () => els.resultCard.classList.add("hidden");
-    };
-  }
-
-  const rf = document.getElementById("restoreFileInput");
-  if (rf) {
-    rf.onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const box = document.getElementById("restorePreviewBox");
-      try {
-        const backupObj = JSON.parse(await file.text());
-        const dry = await api("/api/restore", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ backup: backupObj, confirm: false }),
-        });
-        box.classList.remove("hidden");
-        box.innerHTML = `
-          <div class="note">Dry-run: ${dry.counts.customers} customers, ${dry.counts.transactions} transactions, ${dry.counts.aliases} aliases. Replace current data?</div>
-          <div class="action-row">
-            <button type="button" class="btn-danger" id="confirmRestoreBtn">Confirm Replace</button>
-            <button type="button" class="btn-ghost" id="cancelRestoreBtn">Cancel</button>
-          </div>
-        `;
-        document.getElementById("cancelRestoreBtn").onclick = () => box.classList.add("hidden");
-        document.getElementById("confirmRestoreBtn").onclick = async () => {
-          await api("/api/restore", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ backup: backupObj, confirm: true }),
-          });
-          box.innerHTML = `<div class="note">Restore completed.</div>`;
-          await refreshLedger();
-        };
-      } catch (err) {
-        box.classList.remove("hidden");
-        box.innerHTML = `<div class="note" style="color:#f87171">${escapeHtml(err.message || "Invalid backup file")}</div>`;
-      }
     };
   }
 
@@ -336,6 +327,7 @@ function initPinLockUI() {
         const pin = document.getElementById("newPinInput").value.trim();
         try {
           await api("/api/pin/set", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
+          await api("/api/pin/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
           state.settings.feature_pin_lock = true;
           state.settings.has_pin = true;
           document.getElementById("pinSetupMsg").textContent = "PIN saved & enabled.";
@@ -359,7 +351,7 @@ function initPinLockUI() {
   };
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, resetIdle));
   resetIdle();
-  if (state.settings?.feature_pin_lock && state.settings?.has_pin) lockNow();
+
 
   document.getElementById("pinUnlockBtn").onclick = async () => {
     const pin = document.getElementById("pinUnlockInput").value.trim();
@@ -368,15 +360,22 @@ function initPinLockUI() {
       overlay.classList.add("hidden");
       document.getElementById("pinUnlockInput").value = "";
       document.getElementById("pinUnlockErr").textContent = "";
-      resetIdle();
+      location.reload();
     } else {
       document.getElementById("pinUnlockErr").textContent = `Wrong PIN. Wait ${res.retry_after_sec}s.`;
     }
   };
   document.getElementById("forgotPinBtn").onclick = async () => {
-    if (confirm("Forgot PIN: This will wipe all app data unless you restore from a backup JSON. Reset app data?")) {
-      await api("/api/pin/reset-app", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: true }) });
+    const pin = document.getElementById("pinUnlockInput").value.trim();
+    if (!confirm("Erase the ledger and remove its PIN?")) return;
+    try {
+      const send = (url, body) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const checked = await send("/api/pin/verify", { pin });
+      if (!checked.verified) throw new Error("Current PIN required");
+      await send("/api/pin/reset-app", { pin, confirm: true });
       location.reload();
+    } catch (err) {
+      document.getElementById("pinUnlockErr").textContent = err.message;
     }
   };
 }
@@ -606,16 +605,10 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
-function clearCountdown() {
-  if (state.countdownTimer) {
-    clearInterval(state.countdownTimer);
-    state.countdownTimer = null;
-  }
-}
+
 
 async function submitText(text, alternatives = null) {
   if (state.onbCapture && state.onbCapture(text)) return;
-  clearCountdown();
   const isMultiBoundary = /\b(?:kadan|baaki|baki|credit|kuduthaar|koduthaar|kuduthanga|koduthanga|varavu|paid|payment|received|gave|settled|கடன்|பாக்கி|வரவு|கொடுத்தார்|கொடுத்தாங்க)\s+[A-Za-z\u0B80-\u0BFF]/i.test(text);
   const segments = text.split(/[\r\n;]+|,(?!\d)/).map((s) => s.trim()).filter(Boolean);
   if (segments.length >= 2 || isMultiBoundary) {
@@ -774,7 +767,7 @@ function handleIngestResult(res, rawText) {
   }
 
   if (res.intent === "credit" || res.intent === "payment") {
-    startAutoSaveCountdown(res, rawText);
+    showEntryConfirmation(res, rawText);
     return;
   }
 
@@ -801,26 +794,26 @@ function handleIngestResult(res, rawText) {
   }
 }
 
-function startAutoSaveCountdown(res, rawText) {
-  let remainingMs = 3000;
+function showEntryConfirmation(res, rawText) {
   const altIntent = res.intent === "credit" ? "payment" : "credit";
   const altLabel = altIntent === "payment" ? "Switch to Payment (வரவு)" : "Switch to Credit (கடன்)";
   els.resultCard.innerHTML = `
     <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
     <div class="result-en">${escapeHtml(res.caption_en)}</div>
-    <div class="countdown-bar"><div class="countdown-fill" id="cdFill"></div></div>
     ${state.settings?.feature_item_notes_history ? `<div class="field" style="margin:8px 0"><input id="txNoteInput" type="text" placeholder="Item note (optional)" value="${escapeHtml(res.note || "")}" /></div>` : ""}
     <div class="action-row">
-      <button type="button" class="btn-accent" id="saveNowBtn">Save Now</button>
+      <button type="button" class="btn-accent" id="saveNowBtn">சேமி · Save</button>
       <button type="button" class="btn-primary" id="switchIntentBtn">${altLabel}</button>
-      <button type="button" class="btn-danger" id="cancelSaveBtn">Undo (Cancel)</button>
+      <button type="button" class="btn-danger" id="cancelSaveBtn">ரத்து · Cancel</button>
     </div>
     <div id="learnStatusRow" class="note" style="margin-top:8px"></div>
   `;
 
-  const fill = document.getElementById("cdFill");
+  let saving = false;
   const commitNow = async () => {
-    clearCountdown();
+    if (saving) return;
+    saving = true;
+    els.resultCard.querySelectorAll("button").forEach(button => { button.disabled = true; });
     const commitPayload = {
       customer_id: res.customer_id,
       type: res.intent,
@@ -838,11 +831,12 @@ function startAutoSaveCountdown(res, rawText) {
         body: JSON.stringify(commitPayload),
       });
     } catch (err) {
-      await enqueueCommitRetry(commitPayload);
+      const problem = permanentCommitError(err) ? err.message : "";
+      await enqueueCommitRetry(commitPayload, problem);
       await updateRetryBadge();
       els.resultCard.innerHTML = `
-        <div class="result-ta">இணைப்பு இல்லை — வரிசையில் சேமிக்கப்பட்டது</div>
-        <div class="result-en">Commit failed — saved to commit retry queue. Will retry on reconnect.</div>
+        <div class="result-ta">${problem ? "பதிவைச் சரிபார்க்கவும்" : "பதிவு காத்திருக்கிறது"}</div>
+        <div class="result-en">${problem ? "Needs review: " + escapeHtml(problem) : "Entry pending. Will retry on reconnect."}</div>
         <button type="button" id="doneRetryBtn">OK</button>
       `;
       document.getElementById("doneRetryBtn").onclick = () => els.resultCard.classList.add("hidden");
@@ -895,7 +889,6 @@ function startAutoSaveCountdown(res, rawText) {
 
   document.getElementById("saveNowBtn").onclick = commitNow;
   document.getElementById("switchIntentBtn").onclick = async () => {
-    clearCountdown();
     const corr = await api("/api/intent-correction", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -907,7 +900,7 @@ function startAutoSaveCountdown(res, rawText) {
       caption_ta: `${res.name} — ₹${formatAmt(res.amount)} ${altIntent === "payment" ? "வரவு" : "கடன்"}`,
       caption_en: `${res.name}, Rs ${formatAmt(res.amount)}, ${altIntent}`,
     };
-    startAutoSaveCountdown(updatedRes, rawText);
+    showEntryConfirmation(updatedRes, rawText);
     const learnRow = document.getElementById("learnStatusRow");
     if (learnRow) {
       learnRow.innerHTML = `Learned "${escapeHtml(rawText)}" → ${altIntent} <button type="button" class="btn-ghost" id="forgetCorrBtn" style="padding:2px 8px;font-size:12px">Forget this</button>`;
@@ -918,20 +911,11 @@ function startAutoSaveCountdown(res, rawText) {
     }
   };
   document.getElementById("cancelSaveBtn").onclick = () => {
-    clearCountdown();
     els.resultCard.innerHTML = `
       <div class="result-ta">ரத்து செய்யப்பட்டது</div>
       <div class="result-en">Cancelled — nothing was saved.</div>
     `;
   };
-
-  state.countdownTimer = setInterval(() => {
-    remainingMs -= 100;
-    fill.style.width = `${Math.max(0, (remainingMs / 3000) * 100)}%`;
-    if (remainingMs <= 0) {
-      commitNow();
-    }
-  }, 100);
 }
 
 function renderQuestionCard(res, rawText) {
@@ -1354,7 +1338,6 @@ async function openCustomerDetail(cid, autoRemind = false) {
 }
 
 async function submitAudioBlob(blob) {
-  clearCountdown();
   const form = new FormData();
   form.append("file", blob, "recording.webm");
   form.append("lang", state.lang);
@@ -1527,19 +1510,24 @@ if (rf) {
       box.innerHTML = `
         <div class="note">Dry-run: ${dry.counts.customers} customers, ${dry.counts.transactions} transactions, ${dry.counts.aliases} aliases. Replace current data?</div>
         <div class="action-row">
+          ${state.settings?.feature_pin_lock && state.settings?.has_pin ? '<input id="restorePin" type="password" inputmode="numeric" maxlength="4" placeholder="Current PIN">' : ""}
           <button type="button" class="btn-danger" id="confirmRestoreBtn">Confirm Replace</button>
           <button type="button" class="btn-ghost" id="cancelRestoreBtn">Cancel</button>
         </div>
       `;
       document.getElementById("cancelRestoreBtn").onclick = () => box.classList.add("hidden");
       document.getElementById("confirmRestoreBtn").onclick = async () => {
-        await api("/api/restore", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ backup: backupObj, confirm: true }),
-        });
-        box.innerHTML = `<div class="note">Restore completed.</div>`;
-        await refreshLedger();
+        try {
+          await api("/api/restore", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ backup: backupObj, confirm: true, pin: document.getElementById("restorePin")?.value }),
+          });
+          box.textContent = "Restore completed.";
+          await refreshLedger();
+        } catch (err) {
+          box.textContent = err.message;
+        }
       };
     } catch (err) {
       box.classList.remove("hidden");
@@ -1783,4 +1771,5 @@ window.addEventListener("online", () => {
 
 setupSpeech();
 startLiveClock();
+initPinLockUI();
 loadInitial();

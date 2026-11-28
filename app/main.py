@@ -7,6 +7,7 @@ import io
 import json
 import os
 import re
+import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -14,7 +15,8 @@ from typing import Literal
 from urllib.parse import quote
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, Response
+from starlette.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -36,6 +38,22 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Udhaar Voice", version="0.2.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def enforce_pin(request: Request, call_next):
+    path = request.url.path.rstrip("/")
+    if path.startswith("/api/") and path != "/api/pin/verify":
+        if await run_in_threadpool(db.pin_session_required, request.cookies.get("udhaar_session", "")):
+            return JSONResponse({"detail": "Unlock the ledger with your PIN"}, status_code=401)
+    return await call_next(request)
+
+
+def verify_destructive_action(pin: str | None) -> None:
+    settings = db.get_settings()
+    if settings["has_pin"] and settings["feature_pin_lock"]:
+        if not pin or not db.verify_pin(pin)["verified"]:
+            raise HTTPException(status_code=403, detail="Current PIN required")
 
 
 class CustomerCreate(BaseModel):
@@ -448,14 +466,17 @@ def api_commit(payload: CommitRequest) -> dict[str, object]:
     If `heard_name` is provided and differs from the saved customer name,
     it is automatically saved as an alias (confidence-weighted auto-learning).
     """
-    result = db.commit_transaction(
-        customer_id=payload.customer_id,
-        tx_type=payload.type,
-        amount=payload.amount,
-        raw_text=payload.raw_text,
-        idempotency_key=payload.idempotency_key,
-        note=payload.note,
-    )
+    try:
+        result = db.commit_transaction(
+            customer_id=payload.customer_id,
+            tx_type=payload.type,
+            amount=payload.amount,
+            raw_text=payload.raw_text,
+            idempotency_key=payload.idempotency_key,
+            note=payload.note,
+        )
+    except db.CommitConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     if not result:
         raise HTTPException(status_code=404, detail="Customer not found")
 
@@ -629,6 +650,7 @@ def api_backup() -> Response:
 
 
 class RestoreRequest(BaseModel):
+    pin: str | None = None
     backup: dict[str, object]
     confirm: bool = False
 
@@ -643,7 +665,9 @@ def api_restore(payload: RestoreRequest) -> dict[str, object]:
         if not payload.confirm:
             counts = db.validate_and_summarize_backup(payload.backup)
             return {"dry_run": True, "counts": counts}
+        verify_destructive_action(payload.pin)
         counts = db.restore_backup(payload.backup)
+        nlp_classifier.reload_classifier(db.list_intent_corrections())
         return {"dry_run": False, "restored": True, "counts": counts}
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=f"Invalid backup: {exc}") from exc
@@ -654,6 +678,7 @@ class PinRequest(BaseModel):
 
 
 class PinResetRequest(BaseModel):
+    pin: str | None = None
     confirm: bool = False
 
 
@@ -707,9 +732,14 @@ def api_pin_set(payload: PinRequest) -> dict[str, object]:
 
 
 @app.post("/api/pin/verify")
-def api_pin_verify(payload: PinRequest) -> dict[str, object]:
+def api_pin_verify(payload: PinRequest, request: Request, response: Response) -> dict[str, object]:
     """Verify 4-digit PIN with growing delay on wrong attempts."""
-    return db.verify_pin(payload.pin)
+    token = secrets.token_urlsafe(32)
+    result = db.verify_pin(payload.pin, session_token=token)
+    if result["verified"]:
+        response.set_cookie("udhaar_session", token, httponly=True, samesite="strict",
+                            secure=request.url.scheme == "https")
+    return result
 
 
 @app.post("/api/pin/reset-app")
@@ -717,6 +747,7 @@ def api_pin_reset_app(payload: PinResetRequest) -> dict[str, object]:
     """Forgot PIN: requires explicit confirm to wipe app data and reset PIN."""
     if not payload.confirm:
         raise HTTPException(status_code=400, detail="Explicit confirm=true required to reset app data")
+    verify_destructive_action(payload.pin)
     db.reset_app_data_and_pin()
     return {"reset": True}
 
@@ -917,9 +948,9 @@ def bench_page() -> FileResponse:
 
 
 @app.get("/api/bench/sentences")
-def api_bench_sentences() -> dict[str, object]:
+def api_bench_sentences(prompts: Literal["sentences", "heldout"] = "sentences") -> dict[str, object]:
     """Return sample sentences from app/tests/sentences.csv for /bench."""
-    csv_path = Path(__file__).resolve().parent / "tests" / "sentences.csv"
+    csv_path = Path(__file__).resolve().parent / "tests" / f"{prompts}.csv"
     with csv_path.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     return {"sentences": rows}

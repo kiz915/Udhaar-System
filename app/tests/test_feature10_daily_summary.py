@@ -44,3 +44,18 @@ def test_daily_summary_disabled_flag(client: TestClient) -> None:
     client.patch("/api/settings", json={"feature_daily_summary": False})
     res = client.get("/api/daily-summary?lang=en")
     assert res.status_code == 403
+
+
+def test_shop_midnight(client, monkeypatch):
+    from datetime import date
+    from app import db
+    from app.engine import promise
+
+    monkeypatch.setattr(promise, "ist_today", lambda: date(2026, 1, 2))
+    with db.get_conn() as conn:
+        conn.execute("DELETE FROM transactions")
+        for stamp, amount in [("2026-01-01T18:29:00Z", 10), ("2026-01-01T18:31:00Z", 20),
+                              ("2026-01-02T18:29:00Z", 30), ("2026-01-02T18:30:00Z", 40)]:
+            conn.execute("INSERT INTO transactions(customer_id,type,amount,created_at) VALUES (1,'credit',?,?)",
+                         (amount, stamp))
+    assert client.get("/api/ledger").json()["summary"]["today_credit"] == 50

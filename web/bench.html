@@ -54,19 +54,23 @@
     };
 
     async function load() {
-      const res = await fetch("/api/bench/sentences");
+      const prompts = new URLSearchParams(location.search).get("prompts") === "heldout" ? "heldout" : "sentences";
+      const res = await fetch("/api/bench/sentences?prompts=" + prompts);
+      if (!res.ok) { els.progress.textContent = "Unlock the ledger, then reload this page."; return; }
       const data = await res.json();
       state.rows = (data.sentences || []).filter((r) => r.transcript && r.transcript.trim());
+      if (!state.rows.length) { els.progress.textContent = "No filled prompts in " + prompts + ".csv"; return; }
       renderPrompt();
     }
 
     function renderPrompt() {
+      els.speakBtn.disabled = state.idx >= state.rows.length;
       els.saveRow.classList.add("hidden");
       els.preview.textContent = "";
       if (state.idx >= state.rows.length) {
         els.progress.textContent = "All prompts completed! Saved to app/tests/browser_transcripts.csv.";
         els.id.textContent = "Done";
-        els.text.textContent = "Run: python app/tests/bakeoff_asr.py --mode browser";
+        els.text.textContent = "Run: python app/tests/bakeoff_asr.py --mode browser" + (location.search.includes("heldout") ? " --prompts heldout" : "");
         els.meta.textContent = "";
         return;
       }
@@ -103,7 +107,7 @@
 
     els.saveBtn.onclick = async () => {
       const row = state.rows[state.idx];
-      await fetch("/api/bench/save", {
+      const response = await fetch("/api/bench/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -114,6 +118,10 @@
           latency_s: Number(state.lastLatency.toFixed(3)),
         }),
       });
+      if (!response.ok) {
+        els.preview.textContent = "Save failed. Unlock the ledger and try again.";
+        return;
+      }
       state.idx += 1;
       renderPrompt();
     };

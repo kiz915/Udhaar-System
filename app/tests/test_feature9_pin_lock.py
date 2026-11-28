@@ -55,8 +55,28 @@ def test_wrong_pin_adds_growing_delay_and_forgot_pin_requires_confirm(client: Te
     assert r2["verified"] is False
     assert r2["retry_after_sec"] == 2
 
-    # Reset requires confirm=true
+    assert client.get("/api/backup").status_code == 401
+    assert client.post("/api/pin/verify", json={"pin": "1234"}).json()["verified"]
+    # Reset requires confirm=true and fresh verification.
     no_conf = client.post("/api/pin/reset-app", json={"confirm": False})
     assert no_conf.status_code == 400
     yes_conf = client.post("/api/pin/reset-app", json={"confirm": True})
-    assert yes_conf.status_code == 200
+    assert yes_conf.status_code == 403
+    assert client.post("/api/pin/reset-app", json={"confirm": True, "pin": "1234"}).status_code == 200
+
+
+def test_pin_session_expires_and_restore_preserves_device_lock(client):
+    from app import db
+
+    backup = client.get("/api/backup").json()
+    client.post("/api/pin/set", json={"pin": "1234"})
+    for url in ("/api/ledger", "/api/settings", "/api/backup"):
+        assert client.get(url).status_code == 401
+    assert client.post("/api/pin/verify", json={"pin": "1234"}).json()["verified"]
+    assert client.get("/api/ledger").status_code == 200
+    assert client.post("/api/restore", json={"backup": backup, "confirm": True}).status_code == 403
+    assert client.post("/api/restore", json={"backup": backup, "confirm": True, "pin": "1234"}).status_code == 200
+    assert client.get("/api/settings").json()["has_pin"]
+    with db.get_conn() as conn:
+        conn.execute("UPDATE pin_sessions SET expires_at=0")
+    assert client.get("/api/ledger").status_code == 401

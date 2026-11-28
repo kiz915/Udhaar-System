@@ -695,6 +695,8 @@ els.settingsBtn.addEventListener("click", async () => {
   document.getElementById("setUpi").value = s.upi_id;
   document.getElementById("setOverdue").value = s.overdue_days;
   document.getElementById("setLang").value = s.default_lang;
+  const llmNote = document.getElementById("llmStatusNote");
+  if (llmNote) llmNote.textContent = `Optional LLM: ${s.llm_status || "LLM not set"}`;
   els.settingsSheet.classList.remove("hidden");
 });
 

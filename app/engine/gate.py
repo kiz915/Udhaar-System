@@ -11,6 +11,7 @@ import time
 from typing import Any
 
 from app import db
+from app.engine import llm_repair
 from app.engine.aliases import match_customer
 from app.engine.parser import parse_utterance
 
@@ -111,6 +112,24 @@ def evaluate_utterance(
     amount = parsed["amount"]
     amount_conf = parsed["amount_confidence"]
     intent_conf = parsed["intent_confidence"]
+
+    # --- Optional LLM repair (only when rules + statistical NLP are below threshold) ---
+    llm_used = False
+    if text.strip() and (intent is None or intent_conf < 0.65):
+        customers_for_llm = db.list_customers_with_aliases()
+        repaired = llm_repair.repair_utterance(
+            transcript=text,
+            customer_names=[c["name"] for c in customers_for_llm],
+        )
+        if repaired:
+            intent = repaired["intent"]
+            intent_conf = repaired["confidence"]
+            if repaired.get("name"):
+                spoken_name = repaired["name"]
+            if repaired.get("amount") is not None:
+                amount = repaired["amount"]
+                amount_conf = max(amount_conf, 0.8)
+            llm_used = True
 
     # --- 2-turn dialogue: merge missing fields from previous turn ---
     ctx = _session_get(session_id)

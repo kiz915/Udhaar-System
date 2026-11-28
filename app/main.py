@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app import db
-from app.engine import asr, audio, gate
+from app.engine import asr, audio, gate, llm_repair
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
@@ -274,8 +274,10 @@ def api_remind(
 
 @app.get("/api/settings")
 def api_get_settings() -> dict[str, object]:
-    """Return current shop settings."""
-    return db.get_settings()
+    """Return current shop settings and optional LLM status."""
+    settings = db.get_settings()
+    settings["llm_status"] = llm_repair.get_llm_status()
+    return settings
 
 
 @app.post("/api/settings")

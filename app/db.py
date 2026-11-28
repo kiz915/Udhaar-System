@@ -1,0 +1,396 @@
+"""SQLite persistence for Udhaar Voice: customers, transactions, aliases, settings."""
+
+from __future__ import annotations
+
+import os
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Iterator
+
+
+def get_db_path() -> Path:
+    """Resolve the SQLite database path from DB_PATH env or local fallback."""
+    env_path = os.getenv("DB_PATH")
+    if env_path:
+        return Path(env_path)
+    return Path(__file__).resolve().parent.parent / "data" / "udhaar.db"
+
+
+@contextmanager
+def get_conn() -> Iterator[sqlite3.Connection]:
+    """Yield a SQLite connection with row_factory and foreign keys enabled."""
+    db_path = get_db_path()
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db_path), check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def init_db() -> None:
+    """Create tables if missing and seed initial settings and demo customers."""
+    with get_conn() as conn:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS customers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                phone TEXT,
+                is_demo INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS transactions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+                type TEXT NOT NULL CHECK (type IN ('credit', 'payment')),
+                amount REAL NOT NULL CHECK (amount > 0),
+                raw_text TEXT DEFAULT '',
+                is_undone INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS aliases (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+                alias TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                UNIQUE(customer_id, alias)
+            );
+
+            CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
+            """
+        )
+
+        default_settings = {
+            "shop_name": "Kaveri Stores (Demo)",
+            "upi_id": "kaveristores@upi",
+            "overdue_days": "7",
+            "default_lang": os.getenv("DEFAULT_LANG", "ta"),
+        }
+        for key, value in default_settings.items():
+            conn.execute(
+                "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                (key, value),
+            )
+
+        existing = conn.execute("SELECT COUNT(*) AS c FROM customers").fetchone()["c"]
+        if existing == 0:
+            _seed_demo_data(conn)
+
+
+def _seed_demo_data(conn: sqlite3.Connection) -> None:
+    """Insert clearly marked demo customers and sample transactions."""
+    now = datetime.now(timezone.utc)
+    demo_customers = [
+        ("Murugan S", "9876543210", 450, 10),
+        ("Murugan K", "9876501234", 120, 2),
+        ("Selvi", "9840112233", 820, 12),
+        ("Karthik", None, 300, 5),
+        ("Lakshmi", "9894055667", 0, 1),
+    ]
+    for name, phone, balance, days_ago in demo_customers:
+        created = (now - timedelta(days=days_ago)).isoformat()
+        cur = conn.execute(
+            "INSERT INTO customers (name, phone, is_demo, created_at) VALUES (?, ?, 1, ?)",
+            (name, phone, created),
+        )
+        cid = cur.lastrowid
+        if balance > 0:
+            conn.execute(
+                """
+                INSERT INTO transactions (customer_id, type, amount, raw_text, is_undone, created_at)
+                VALUES (?, 'credit', ?, '[DEMO SEED]', 0, ?)
+                """,
+                (cid, float(balance), created),
+            )
+
+
+def get_settings() -> dict[str, Any]:
+    """Return all shop settings with typed defaults."""
+    with get_conn() as conn:
+        rows = conn.execute("SELECT key, value FROM settings").fetchall()
+        data = {r["key"]: r["value"] for r in rows}
+    return {
+        "shop_name": data.get("shop_name", "Kaveri Stores (Demo)"),
+        "upi_id": data.get("upi_id", "kaveristores@upi"),
+        "overdue_days": int(data.get("overdue_days", "7")),
+        "default_lang": data.get("default_lang", "ta"),
+    }
+
+
+def update_settings(updates: dict[str, Any]) -> dict[str, Any]:
+    """Persist provided settings keys and return updated settings."""
+    allowed = {"shop_name", "upi_id", "overdue_days", "default_lang"}
+    with get_conn() as conn:
+        for key, val in updates.items():
+            if key in allowed and val is not None:
+                conn.execute(
+                    """
+                    INSERT INTO settings (key, value) VALUES (?, ?)
+                    ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                    """,
+                    (key, str(val)),
+                )
+    return get_settings()
+
+
+def _compute_balance_expr() -> str:
+    return """
+        COALESCE(SUM(
+            CASE
+                WHEN t.is_undone = 0 AND t.type = 'credit' THEN t.amount
+                WHEN t.is_undone = 0 AND t.type = 'payment' THEN -t.amount
+                ELSE 0
+            END
+        ), 0)
+    """
+
+
+def get_ledger() -> list[dict[str, Any]]:
+    """Return all customers with balances, overdue status, and last activity."""
+    settings = get_settings()
+    overdue_days = settings["overdue_days"]
+    cutoff = datetime.now(timezone.utc) - timedelta(days=overdue_days)
+
+    with get_conn() as conn:
+        rows = conn.execute(
+            f"""
+            SELECT
+                c.id,
+                c.name,
+                c.phone,
+                c.is_demo,
+                c.created_at,
+                {_compute_balance_expr()} AS balance,
+                MAX(CASE WHEN t.is_undone = 0 THEN t.created_at ELSE NULL END) AS last_activity,
+                MIN(CASE WHEN t.is_undone = 0 AND t.type = 'credit' THEN t.created_at ELSE NULL END) AS first_credit_at
+            FROM customers c
+            LEFT JOIN transactions t ON t.customer_id = c.id
+            GROUP BY c.id
+            """
+        ).fetchall()
+
+    items: list[dict[str, Any]] = []
+    for r in rows:
+        balance = round(float(r["balance"]), 2)
+        last_act = r["last_activity"] or r["created_at"]
+        overdue = False
+        if balance > 0 and last_act:
+            try:
+                last_dt = datetime.fromisoformat(last_act)
+                if last_dt.tzinfo is None:
+                    last_dt = last_dt.replace(tzinfo=timezone.utc)
+                overdue = last_dt <= cutoff
+            except ValueError:
+                overdue = False
+        items.append(
+            {
+                "id": r["id"],
+                "name": r["name"],
+                "phone": r["phone"],
+                "is_demo": bool(r["is_demo"]),
+                "balance": balance,
+                "overdue": overdue,
+                "last_activity": last_act,
+            }
+        )
+
+    # Sort overdue first, then highest balance, then name
+    items.sort(key=lambda x: (not x["overdue"], -x["balance"], x["name"].lower()))
+    return items
+
+
+def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
+    """Return customer metadata, balance, aliases, and transaction history."""
+    with get_conn() as conn:
+        cust = conn.execute(
+            "SELECT id, name, phone, is_demo, created_at FROM customers WHERE id = ?",
+            (customer_id,),
+        ).fetchone()
+        if not cust:
+            return None
+
+        tx_rows = conn.execute(
+            """
+            SELECT id, customer_id, type, amount, raw_text, is_undone, created_at
+            FROM transactions
+            WHERE customer_id = ?
+            ORDER BY id DESC
+            """,
+            (customer_id,),
+        ).fetchall()
+
+        alias_rows = conn.execute(
+            "SELECT alias FROM aliases WHERE customer_id = ? ORDER BY id ASC",
+            (customer_id,),
+        ).fetchall()
+
+    balance = 0.0
+    history = []
+    for t in tx_rows:
+        undone = bool(t["is_undone"])
+        if not undone:
+            balance += t["amount"] if t["type"] == "credit" else -t["amount"]
+        history.append(
+            {
+                "id": t["id"],
+                "type": t["type"],
+                "amount": float(t["amount"]),
+                "raw_text": t["raw_text"],
+                "is_undone": undone,
+                "created_at": t["created_at"],
+            }
+        )
+
+    return {
+        "id": cust["id"],
+        "name": cust["name"],
+        "phone": cust["phone"],
+        "is_demo": bool(cust["is_demo"]),
+        "balance": round(balance, 2),
+        "aliases": [a["alias"] for a in alias_rows],
+        "transactions": history,
+    }
+
+
+def add_customer(name: str, phone: str | None = None, is_demo: bool = False) -> dict[str, Any]:
+    """Create a new customer and return its record."""
+    clean_name = name.strip()
+    clean_phone = phone.strip() if phone and phone.strip() else None
+    now = datetime.now(timezone.utc).isoformat()
+    with get_conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO customers (name, phone, is_demo, created_at) VALUES (?, ?, ?, ?)",
+            (clean_name, clean_phone, 1 if is_demo else 0, now),
+        )
+        cid = cur.lastrowid
+    return {
+        "id": cid,
+        "name": clean_name,
+        "phone": clean_phone,
+        "is_demo": is_demo,
+        "balance": 0.0,
+    }
+
+
+def commit_transaction(
+    customer_id: int,
+    tx_type: str,
+    amount: float,
+    raw_text: str = "",
+) -> dict[str, Any] | None:
+    """Record a confirmed credit or payment and return the new balance."""
+    if tx_type not in ("credit", "payment"):
+        raise ValueError("tx_type must be 'credit' or 'payment'")
+    if amount <= 0:
+        raise ValueError("amount must be positive")
+
+    now = datetime.now(timezone.utc).isoformat()
+    with get_conn() as conn:
+        cust = conn.execute(
+            "SELECT id, name FROM customers WHERE id = ?",
+            (customer_id,),
+        ).fetchone()
+        if not cust:
+            return None
+
+        cur = conn.execute(
+            """
+            INSERT INTO transactions (customer_id, type, amount, raw_text, is_undone, created_at)
+            VALUES (?, ?, ?, ?, 0, ?)
+            """,
+            (customer_id, tx_type, float(amount), raw_text, now),
+        )
+        tx_id = cur.lastrowid
+
+        bal_row = conn.execute(
+            f"SELECT {_compute_balance_expr()} AS balance FROM transactions t WHERE t.customer_id = ?",
+            (customer_id,),
+        ).fetchone()
+
+    return {
+        "transaction_id": tx_id,
+        "customer_id": customer_id,
+        "name": cust["name"],
+        "type": tx_type,
+        "amount": float(amount),
+        "new_balance": round(float(bal_row["balance"]), 2),
+    }
+
+
+def undo_transaction(transaction_id: int) -> dict[str, Any] | None:
+    """Mark a transaction as undone and return the updated balance."""
+    with get_conn() as conn:
+        tx = conn.execute(
+            "SELECT id, customer_id, is_undone FROM transactions WHERE id = ?",
+            (transaction_id,),
+        ).fetchone()
+        if not tx:
+            return None
+
+        conn.execute(
+            "UPDATE transactions SET is_undone = 1 WHERE id = ?",
+            (transaction_id,),
+        )
+        bal_row = conn.execute(
+            f"SELECT {_compute_balance_expr()} AS balance FROM transactions t WHERE t.customer_id = ?",
+            (tx["customer_id"],),
+        ).fetchone()
+
+    return {
+        "transaction_id": transaction_id,
+        "customer_id": tx["customer_id"],
+        "is_undone": True,
+        "new_balance": round(float(bal_row["balance"]), 2),
+    }
+
+
+def add_alias(customer_id: int, alias: str) -> dict[str, Any] | None:
+    """Attach a spoken name variant to an existing customer."""
+    clean_alias = alias.strip().lower()
+    if not clean_alias:
+        raise ValueError("alias must not be empty")
+    now = datetime.now(timezone.utc).isoformat()
+    with get_conn() as conn:
+        cust = conn.execute("SELECT id, name FROM customers WHERE id = ?", (customer_id,)).fetchone()
+        if not cust:
+            return None
+        conn.execute(
+            "INSERT OR IGNORE INTO aliases (customer_id, alias, created_at) VALUES (?, ?, ?)",
+            (customer_id, clean_alias, now),
+        )
+    return {"customer_id": customer_id, "name": cust["name"], "alias": clean_alias}
+
+
+def list_customers_with_aliases() -> list[dict[str, Any]]:
+    """Return all customers and their aliases for name matching."""
+    with get_conn() as conn:
+        custs = conn.execute("SELECT id, name, phone FROM customers ORDER BY id ASC").fetchall()
+        aliases = conn.execute("SELECT customer_id, alias FROM aliases").fetchall()
+
+    alias_map: dict[int, list[str]] = {}
+    for a in aliases:
+        alias_map.setdefault(a["customer_id"], []).append(a["alias"])
+
+    return [
+        {
+            "id": c["id"],
+            "name": c["name"],
+            "phone": c["phone"],
+            "aliases": alias_map.get(c["id"], []),
+        }
+        for c in custs
+    ]

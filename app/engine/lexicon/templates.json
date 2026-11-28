@@ -1,0 +1,5 @@
+{
+  "_note": "Tamil template marked as needing review by a native speaker.",
+  "ta": "அண்ணா, {amount} ரூபாய் பாக்கி உள்ளது. வசதிப்படும்போது கொடுங்கள். நன்றி! - {shop_name}. UPI: {upi_id}",
+  "en": "Hello, a balance of Rs {amount} is pending. Please pay when convenient. Thank you! - {shop_name}. UPI: {upi_id}"
+}

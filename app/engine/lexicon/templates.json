@@ -8,5 +8,10 @@
   "ta_direct": "அண்ணா, {amount} ரூபாய் நீண்ட நாளாய் நிலுவையில் உள்ளது. இன்று கொடுங்கள். - {shop_name}. UPI: {upi_id}",
   "en_polite": "Hello, a balance of Rs {amount} is pending. Please pay when convenient. Thank you! - {shop_name}. UPI: {upi_id}",
   "en_gentle": "Hi, your balance of Rs {amount} has been pending for a while. Kindly settle when possible. - {shop_name}. UPI: {upi_id}",
-  "en_direct": "Your balance of Rs {amount} has been outstanding for a long time. Please pay today. - {shop_name}. UPI: {upi_id}"
+  "en_direct": "Your balance of Rs {amount} has been outstanding for a long time. Please pay today. - {shop_name}. UPI: {upi_id}",
+  "_receipt_note": "All Tamil receipt templates marked as needing native speaker review.",
+  "receipt_ta_partial": "நன்றி! ₹{paid_amount} பெறப்பட்டது. புதிய பாக்கி ₹{balance}. - {shop_name}",
+  "receipt_ta_full": "நன்றி! ₹{paid_amount} பெறப்பட்டது. கணக்கு முழுமையாக முடிந்தது (all clear). - {shop_name}",
+  "receipt_en_partial": "Thank you! Received Rs {paid_amount}. New balance: Rs {balance}. - {shop_name}",
+  "receipt_en_full": "Thank you! Received Rs {paid_amount}. Account all clear (Rs 0 balance). - {shop_name}"
 }

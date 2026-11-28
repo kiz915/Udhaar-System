@@ -575,10 +575,26 @@ function startAutoSaveCountdown(res, rawText) {
       <div class="result-ta">சேமிக்கப்பட்டது — புதிய பாக்கி ₹${formatAmt(saved.new_balance)}</div>
       <div class="result-en">Saved in ${elapsedSec} s — ${escapeHtml(saved.name)} new balance: ₹${formatAmt(saved.new_balance)}</div>
       <div class="action-row">
+        ${res.intent === "payment" && state.settings?.feature_payment_receipt ? `<button type="button" class="btn-accent" id="sendThanksBtn">🙏 Send thanks</button>` : ""}
         <button type="button" class="btn-danger" id="undoTxBtn">Undo</button>
         <button type="button" id="doneTxBtn">Done</button>
       </div>
+      <div id="receiptBox" class="hidden" style="margin-top:8px"></div>
     `;
+    const thanksBtn = document.getElementById("sendThanksBtn");
+    if (thanksBtn) {
+      thanksBtn.onclick = async () => {
+        const rec = await api(`/api/receipt/${saved.customer_id}?amount=${saved.amount}&lang=${state.lang}`);
+        const box = document.getElementById("receiptBox");
+        box.classList.remove("hidden");
+        if (rec.has_phone && rec.wa_me_url) {
+          box.innerHTML = `<div class="note">${escapeHtml(rec.message)}</div><a href="${rec.wa_me_url}" target="_blank" rel="noopener"><button type="button" class="btn-accent">📲 Open WhatsApp</button></a>`;
+        } else {
+          box.innerHTML = `<div class="note">${escapeHtml(rec.message)}</div><button type="button" class="btn-primary" id="copyRecBtn">📋 Copy receipt</button>`;
+          document.getElementById("copyRecBtn").onclick = () => navigator.clipboard?.writeText(rec.message);
+        }
+      };
+    }
     document.getElementById("undoTxBtn").onclick = async () => {
       const undone = await api("/api/undo", {
         method: "POST",

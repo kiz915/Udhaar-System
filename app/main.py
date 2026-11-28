@@ -548,6 +548,59 @@ def api_remind(
     }
 
 
+@app.get("/api/receipt/{customer_id}")
+def api_receipt(
+    customer_id: int,
+    amount: float = Query(..., gt=0),
+    lang: Literal["ta", "en"] | None = Query(default=None),
+) -> dict[str, object]:
+    """Build a payment thank-you receipt message and optional wa.me link."""
+    settings = db.get_settings()
+    if not settings.get("feature_payment_receipt", True):
+        raise HTTPException(status_code=403, detail="Payment receipt feature is disabled")
+    detail = db.get_customer_detail(customer_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail="Customer not found")
+
+    chosen_lang = lang or detail.get("reminder_language") or settings.get("default_lang", "ta")
+    if chosen_lang not in ("ta", "en"):
+        chosen_lang = "ta"
+
+    templates = json.loads(TEMPLATES_PATH.read_text(encoding="utf-8"))
+    new_bal = max(0.0, float(detail["balance"]))
+    is_settled = new_bal <= 0.0
+    tpl_key = f"receipt_{chosen_lang}_{'full' if is_settled else 'partial'}"
+    template = templates[tpl_key]
+
+    paid_str = str(int(amount)) if float(amount).is_integer() else f"{amount:.2f}"
+    bal_str = str(int(new_bal)) if float(new_bal).is_integer() else f"{new_bal:.2f}"
+    message = template.format(
+        paid_amount=paid_str,
+        balance=bal_str,
+        shop_name=settings["shop_name"],
+    )
+
+    phone_digits = re.sub(r"\D", "", detail["phone"] or "")
+    wa_link = None
+    if phone_digits:
+        if len(phone_digits) == 10:
+            phone_digits = f"91{phone_digits}"
+        wa_link = f"https://wa.me/{phone_digits}?text={quote(message)}"
+
+    return {
+        "customer_id": detail["id"],
+        "customer_name": detail["name"],
+        "paid_amount": amount,
+        "balance": new_bal,
+        "is_settled": is_settled,
+        "lang": chosen_lang,
+        "message": message,
+        "has_phone": bool(phone_digits),
+        "wa_me_url": wa_link,
+        "tamil_needs_review": chosen_lang == "ta",
+    }
+
+
 @app.post("/api/nlp/predict")
 def api_nlp_predict(payload: NLPPredictRequest) -> dict[str, object]:
     """Run Udhaar NLP + entity extraction + safety check without saving to DB."""

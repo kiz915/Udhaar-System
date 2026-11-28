@@ -161,8 +161,9 @@ def _build_training_samples(corrections: list[dict[str, Any]] | None = None) -> 
         data = json.loads(TRAIN_PATH.read_text(encoding="utf-8"))
         for intent, phrases in data.get("intents", {}).items():
             for p in phrases:
-                samples.append((p, intent))
-                samples.append((p.replace("name", "").strip(), intent))
+                for _ in range(5):
+                    samples.append((p, intent))
+                    samples.append((p.replace("name", "").strip(), intent))
     if KEYWORDS_PATH.exists():
         kw = json.loads(KEYWORDS_PATH.read_text(encoding="utf-8"))
         for intent, phrases in kw.get("intents", {}).items():

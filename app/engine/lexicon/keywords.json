@@ -8,11 +8,11 @@
     "payment": [
       "kuduthaar", "kuduthanga", "kuduthaan", "kuduthuttaan", "kuduthu",
       "koduthaar", "koduthaan", "paid", "received", "vandhuchu", "vandhadhu",
-      "tharu", "vaangiyachu", "payment", "varavu",
-      "கொடுத்தார்", "கொடுத்தாங்க", "கொடுத்தான்", "கொடுத்துட்டான்", "வந்துச்சு", "வந்தது", "வாங்கியாச்சு", "வரவு"
+      "tharu", "vaangiyachu", "payment", "varavu", "paid off",
+      "கொடுத்தார்", "கொடுத்தாங்க", "கொடுத்தான்", "கொடுத்துட்டான்", "வந்துச்சு", "வந்தது", "வாங்கியாச்சு", "வரவு", "கடன் அடைச்சிட்டார்"
     ],
     "query": [
-      "yaar yaar", "who owes", "balance", "evlo", "evvalavu", "baaki",
+      "yaar yaar", "who owes", "who has not paid", "balance", "evlo", "evvalavu", "baaki",
       "baki", "how much", "check", "kanakku",
       "யார் யார்", "எவ்வளவு", "பாக்கி", "கணக்கு"
     ],

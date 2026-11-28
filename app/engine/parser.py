@@ -262,8 +262,8 @@ def parse_utterance(text: str) -> dict[str, Any]:
                 intent_6 = ib["intent"]
                 nlp_backend = "indicbert"
 
-    # 2. Primary CPU ML (when IndicBERT weights are not loaded): N-gram NLP classifier
-    if not primary_intent and backend_mode in ("auto", "ngram") and not indicbert_is_other:
+    # 2. Primary CPU ML (when IndicBERT weights are not loaded & no unambiguous rule match):
+    if not primary_intent and not intents and backend_mode in ("auto", "ngram") and not indicbert_is_other:
         num_set = {nt.lower() for nt in num_tokens}
         content_tokens = [
             t for t in norm.lower().split()

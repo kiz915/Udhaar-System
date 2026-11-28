@@ -52,9 +52,9 @@ def _extract_ngrams(text: str) -> list[str]:
         if i + 2 < len(words):
             feats.append(f"w3:{w}_{words[i + 1]}_{words[i + 2]}")
             feats.append(f"ws:{w}_{words[i + 2]}")
-    # Character 2-6 grams (captures Tamil morphology & ASR spelling drift)
+    # Character 3-5 grams (captures Tamil morphology & ASR spelling drift without 2-char noise)
     padded = f"^{norm}$"
-    for n in (2, 3, 4, 5, 6):
+    for n in (3, 4, 5):
         if len(padded) >= n:
             for i in range(len(padded) - n + 1):
                 feats.append(f"c{n}:{padded[i : i + n]}")
@@ -113,7 +113,7 @@ class NgramIntentClassifier:
 
         self.classes = sorted(class_counts.keys())
         vocab_size = max(1, len(self.vocab))
-        alpha = 0.35
+        alpha = 1.0
 
         for c in self.classes:
             self.class_log_prior[c] = math.log(class_counts[c] / self.n_samples)

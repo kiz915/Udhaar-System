@@ -1,4 +1,4 @@
 config,set,n,intent_acc,name_acc,amount_acc,avg_latency_ms
-rules,sentences,35,1.0,1.0,1.0,0.198
-rules+nlp,sentences,35,0.9714,1.0,1.0,0.358
+rules,sentences,35,1.0,1.0,1.0,0.504
+rules+nlp,sentences,35,1.0,1.0,1.0,0.211
 rules+nlp+llm,sentences,not run,not run,not run,not run,not run

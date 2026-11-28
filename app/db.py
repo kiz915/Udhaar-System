@@ -55,6 +55,7 @@ def init_db() -> None:
                 type TEXT NOT NULL CHECK (type IN ('credit', 'payment')),
                 amount REAL NOT NULL CHECK (amount > 0),
                 raw_text TEXT DEFAULT '',
+                idempotency_key TEXT,
                 is_undone INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL
             );
@@ -98,6 +99,15 @@ def init_db() -> None:
         cols = {r[1] for r in conn.execute("PRAGMA table_info(aliases)").fetchall()}
         if "source_heard" not in cols:
             conn.execute("ALTER TABLE aliases ADD COLUMN source_heard TEXT")
+
+        # Safe migration: add idempotency_key column + unique partial index on transactions
+        tx_cols = {r[1] for r in conn.execute("PRAGMA table_info(transactions)").fetchall()}
+        if "idempotency_key" not in tx_cols:
+            conn.execute("ALTER TABLE transactions ADD COLUMN idempotency_key TEXT")
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_idempotency "
+            "ON transactions(idempotency_key) WHERE idempotency_key IS NOT NULL"
+        )
 
         existing = conn.execute("SELECT COUNT(*) AS c FROM customers").fetchone()["c"]
         if existing == 0:
@@ -312,13 +322,15 @@ def commit_transaction(
     tx_type: str,
     amount: float,
     raw_text: str = "",
+    idempotency_key: str | None = None,
 ) -> dict[str, Any] | None:
-    """Record a confirmed credit or payment and return the new balance."""
+    """Record a confirmed credit or payment atomically, preventing duplicate retries."""
     if tx_type not in ("credit", "payment"):
         raise ValueError("tx_type must be 'credit' or 'payment'")
     if amount <= 0:
         raise ValueError("amount must be positive")
 
+    clean_key = idempotency_key.strip() if idempotency_key and idempotency_key.strip() else None
     now = datetime.now(timezone.utc).isoformat()
     with get_conn() as conn:
         cust = conn.execute(
@@ -328,12 +340,32 @@ def commit_transaction(
         if not cust:
             return None
 
+        if clean_key:
+            existing = conn.execute(
+                "SELECT id, customer_id, type, amount FROM transactions WHERE idempotency_key = ?",
+                (clean_key,),
+            ).fetchone()
+            if existing:
+                bal_row = conn.execute(
+                    f"SELECT {_compute_balance_expr()} AS balance FROM transactions t WHERE t.customer_id = ?",
+                    (existing["customer_id"],),
+                ).fetchone()
+                return {
+                    "transaction_id": existing["id"],
+                    "customer_id": existing["customer_id"],
+                    "name": cust["name"],
+                    "type": existing["type"],
+                    "amount": float(existing["amount"]),
+                    "new_balance": round(float(bal_row["balance"]), 2),
+                    "duplicate_prevented": True,
+                }
+
         cur = conn.execute(
             """
-            INSERT INTO transactions (customer_id, type, amount, raw_text, is_undone, created_at)
-            VALUES (?, ?, ?, ?, 0, ?)
+            INSERT INTO transactions (customer_id, type, amount, raw_text, idempotency_key, is_undone, created_at)
+            VALUES (?, ?, ?, ?, ?, 0, ?)
             """,
-            (customer_id, tx_type, float(amount), raw_text, now),
+            (customer_id, tx_type, float(amount), raw_text, clean_key, now),
         )
         tx_id = cur.lastrowid
 
@@ -349,6 +381,7 @@ def commit_transaction(
         "type": tx_type,
         "amount": float(amount),
         "new_balance": round(float(bal_row["balance"]), 2),
+        "duplicate_prevented": False,
     }
 
 

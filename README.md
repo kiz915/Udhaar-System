@@ -23,9 +23,11 @@ flowchart LR
 
 1. **ASR:** Browser Web Speech API (`ta-IN` / `en-IN`), Wispr Flow dictation bar, sample chips, or optional `asr` profile (`faster-whisper`).
 2. **Rules:** Deterministic Tamil/Tanglish/English keyword & number-word parser ([parser.py](app/engine/parser.py)) + Tamil sandhi & `confusions.json` normalization ([aliases.py](app/engine/aliases.py)).
-3. **CPU Statistical Classifier:** Zero-dependency char 3–5 gram + word 1–2 gram classifier ([nlp_classifier.py](app/engine/nlp_classifier.py)) trained on [training_utterances.json](app/engine/lexicon/training_utterances.json) and updated live when the owner corrects an intent (with `"Forget this"` support).
+3. **CPU Statistical Classifier + Optional IndicBERT v2 (`ai4bharat/IndicBERTv2-MLM-only`):**
+   - By default, a zero-dependency char 3–5 gram + word 1–2 gram classifier ([nlp_classifier.py](app/engine/nlp_classifier.py)) runs on CPU (`< 1 ms`) and updates live when the owner corrects an intent (with `"Forget this"` support).
+   - When fine-tuned weights are present at `INDICBERT_MODEL_DIR` (`models/indicbert-udhaar`) and `torch`/`transformers` are installed (`--profile nlp`), [indicbert.py](app/engine/indicbert.py) classifies 6 intents (`CREDIT`, `PAYMENT`, `BALANCE_QUERY`, `REMINDER`, `CUSTOMER_QUERY`, `OTHER`) on CPU or CUDA.
 4. **Optional LLM Repair:** Provider-agnostic layer ([llm_repair.py](app/engine/llm_repair.py)) called **only** when rules and the statistical classifier are below `0.65` confidence. Strictly validates `intent`, `name`, and literal `amount` in transcript (`5s` timeout); never saves directly.
-5. **Safety Gate:** Always asks before saving on ambiguous names, missing/low-confidence amounts, unclear intent, or amounts `> ₹2000`.
+5. **Safety Gate & Idempotency:** Always asks before saving on ambiguous names, missing/low-confidence amounts, unclear intent, or amounts `> ₹2000`. `POST /api/commit` enforces `idempotency_key` to prevent duplicate writes on network/queue retries.
 
 ## Quick Start (Zero Keys Required)
 
@@ -48,6 +50,26 @@ Open `http://localhost:8000` (`GET /healthz`, `GET /bench` for ASR bake-off capt
 | Local ASR (`asr` profile) | Browser Web Speech + text/Wispr Flow bar | `docker compose --profile asr up` + `ASR_MODEL` |
 | Telegram Bot (`bot` profile) | Not started | `docker compose --profile bot up` + `TELEGRAM_BOT_TOKEN` |
 | Optional Transformer (`nlp` profile) | Not started; rules + CPU NLP active | `docker compose --profile nlp up` |
+
+## IndicBERT v2 (`ai4bharat/IndicBERTv2-MLM-only`) Setup & Training
+
+- **Base checkpoint:** `ai4bharat/IndicBERTv2-MLM-only` (masked language model; requires fine-tuning with a 6-class sequence classification head: `CREDIT`, `PAYMENT`, `BALANCE_QUERY`, `REMINDER`, `CUSTOMER_QUERY`, `OTHER`).
+- **Dataset format:** JSONL in [nlp/dataset_udhaar.jsonl](nlp/dataset_udhaar.jsonl) (`{"text": "...", "intent": "..."}`), strictly separate from `app/tests/sentences.csv` and `app/tests/heldout.csv`.
+- **Install NLP dependencies** (separate from default light image):
+  ```bash
+  pip install -r nlp/requirements.txt
+  ```
+- **Fine-tune locally (tuned for NVIDIA RTX 3050A 4 GB VRAM: `fp16`, `max_length=64`, `batch_size=4`, `grad_accum=4`) or on Google Colab T4:**
+  ```bash
+  python nlp/train_indicbert.py --dataset nlp/dataset_udhaar.jsonl --output-dir models/indicbert-udhaar
+  ```
+- **Load locally for CPU/CUDA inference:** Place the saved `models/indicbert-udhaar/` folder in the project root (or set `INDICBERT_MODEL_DIR`), set `NLP_BACKEND=auto` (or `indicbert`), and start the app.
+- **Structured inference endpoint (`POST /api/nlp/predict`):**
+  ```bash
+  curl -X POST http://localhost:8000/api/nlp/predict \
+    -H "Content-Type: application/json" \
+    -d '{"transcript": "முருகனுக்கு 500 ரூபாய் கடன் எழுதுங்க"}'
+  ```
 
 ## Tests & Benchmarks
 

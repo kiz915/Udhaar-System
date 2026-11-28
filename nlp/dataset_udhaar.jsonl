@@ -1,0 +1,50 @@
+{"text": "முருகனுக்கு 500 ரூபாய் கடன் எழுதுங்க", "intent": "CREDIT"}
+{"text": "செல்விக்கு 200 ரூபாய் கடன் போடு", "intent": "CREDIT"}
+{"text": "அருண் கணக்குல 350 சேர்த்துக்கோ", "intent": "CREDIT"}
+{"text": "ரமேஷ் அப்புறம் தரேன்னு சொன்னார் 150", "intent": "CREDIT"}
+{"text": "பாஸ்கர் பால் பிரட் 120 கடன்", "intent": "CREDIT"}
+{"text": "Kavin-ku 400 kadan podu", "intent": "CREDIT"}
+{"text": "Deepa account la 250 add pannu", "intent": "CREDIT"}
+{"text": "Prakash took 600 on credit", "intent": "CREDIT"}
+{"text": "Write 300 udhaar for Ganesh", "intent": "CREDIT"}
+{"text": "Senthil bought rice 450 later pay", "intent": "CREDIT"}
+{"text": "ரவி 200 ரூபாய் கொடுத்துட்டான்", "intent": "PAYMENT"}
+{"text": "மணி 500 ரூபாய் வரவு வச்சுக்கோ", "intent": "PAYMENT"}
+{"text": "கவிதா 300 ரூபா தந்துட்டா", "intent": "PAYMENT"}
+{"text": "சுரேஷ் பணம் கொடுத்தார் 1,250", "intent": "PAYMENT"}
+{"text": "ராஜா பைசா கொடுத்துட்டாங்க 400", "intent": "PAYMENT"}
+{"text": "Anitha 250 kuduthaa", "intent": "PAYMENT"}
+{"text": "Vignesh settled 500 today", "intent": "PAYMENT"}
+{"text": "Received 350 cash from Priya", "intent": "PAYMENT"}
+{"text": "Meena gpay pannitaa 200", "intent": "PAYMENT"}
+{"text": "Bala cleared 800", "intent": "PAYMENT"}
+{"text": "குமார் கணக்கு என்ன", "intent": "BALANCE_QUERY"}
+{"text": "அருண் எவ்வளவு தரணும்", "intent": "BALANCE_QUERY"}
+{"text": "மொத்த பாக்கி எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "யார் யார் கொடுக்கணும்", "intent": "BALANCE_QUERY"}
+{"text": "தீபா நிலுவை எவ்வளவு", "intent": "BALANCE_QUERY"}
+{"text": "Kavin evlo baaki", "intent": "BALANCE_QUERY"}
+{"text": "Show all pending balances", "intent": "BALANCE_QUERY"}
+{"text": "Who owes me money", "intent": "BALANCE_QUERY"}
+{"text": "Check Vijay balance", "intent": "BALANCE_QUERY"}
+{"text": "Total baaki evlo irukku", "intent": "BALANCE_QUERY"}
+{"text": "முருகனுக்கு நினைவூட்டல் அனுப்பு", "intent": "REMINDER"}
+{"text": "ரமேஷுக்கு வாட்ஸ்அப்ல போடு", "intent": "REMINDER"}
+{"text": "தீபாவுக்கு மெசேஜ் அனுப்பு", "intent": "REMINDER"}
+{"text": "கவிதாவுக்கு நினைவூட்டு", "intent": "REMINDER"}
+{"text": "Send reminder to Anand", "intent": "REMINDER"}
+{"text": "Prakash-ku whatsapp reminder podu", "intent": "REMINDER"}
+{"text": "Ping Priya for payment", "intent": "REMINDER"}
+{"text": "Remind Ganesh about balance", "intent": "REMINDER"}
+{"text": "சுரேஷ் போன் நம்பர் என்ன", "intent": "CUSTOMER_QUERY"}
+{"text": "அனிதா விவரம் காட்டு", "intent": "CUSTOMER_QUERY"}
+{"text": "புதிய வாடிக்கையாளர் சேர்க்கணும்", "intent": "CUSTOMER_QUERY"}
+{"text": "Show Rajesh customer details", "intent": "CUSTOMER_QUERY"}
+{"text": "Find customer phone for Meena", "intent": "CUSTOMER_QUERY"}
+{"text": "Check customer profile for Bala", "intent": "CUSTOMER_QUERY"}
+{"text": "வணக்கம் எப்படி இருக்கீங்க", "intent": "OTHER"}
+{"text": "இன்று கடை எப்போ திறக்கும்", "intent": "OTHER"}
+{"text": "நல்லா இருக்கேன் நன்றி", "intent": "OTHER"}
+{"text": "Hello good morning", "intent": "OTHER"}
+{"text": "What is the weather today", "intent": "OTHER"}
+{"text": "Open the door please", "intent": "OTHER"}

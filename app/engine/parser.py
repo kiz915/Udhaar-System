@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from app.engine import nlp_classifier
+from app.engine import indicbert, nlp_classifier
 from app.engine.aliases import strip_case_suffix
 
 LEXICON_DIR = Path(__file__).resolve().parent / "lexicon"
@@ -37,8 +37,10 @@ ALL_INTENT_WORDS = {
 
 
 def normalize_text(text: str) -> str:
-    """Normalize punctuation and whitespace while preserving Tamil and Latin chars."""
+    """Normalize punctuation and whitespace while preserving Tamil, Latin, and comma-numbers."""
     cleaned = text.strip()
+    # Join thousand-separator commas inside numbers (e.g. "1,250" -> "1250")
+    cleaned = re.sub(r"(?<=\d),(?=\d)", "", cleaned)
     cleaned = re.sub(r"[₹?!.,;:\"'()\[\]]+", " ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned)
     return cleaned.strip()
@@ -176,12 +178,17 @@ def parse_utterance(text: str) -> dict[str, Any]:
     if not norm:
         return {
             "raw_text": text,
+            "normalized_text": "",
             "intent": None,
+            "intent_6": "OTHER",
             "secondary_intent": None,
             "name": None,
             "amount": None,
             "amount_confidence": 0.0,
             "intent_confidence": 0.0,
+            "nlp_used": False,
+            "nlp_backend": "none",
+            "language": "en",
         }
 
     intents = detect_intents(norm)
@@ -197,9 +204,42 @@ def parse_utterance(text: str) -> dict[str, Any]:
         secondary_intent = None
 
     nlp_used = False
+    nlp_backend = "rules" if primary_intent else "none"
+    intent_6 = {
+        "credit": "CREDIT",
+        "payment": "PAYMENT",
+        "query": "BALANCE_QUERY",
+        "remind": "REMINDER",
+    }.get(primary_intent or "", "OTHER")
     intent_conf = 0.9 if primary_intent else 0.0
-    if not primary_intent:
-        # Only invoke NLP intent classifier if there are >= 2 non-number, non-filler tokens
+
+    # Try fine-tuned IndicBERT v2 first when configured/available
+    backend_mode = indicbert.get_backend_mode()
+    indicbert_is_other = False
+    if backend_mode in ("auto", "indicbert") and len(norm.split()) >= 1:
+        ib = indicbert.predict_intent(norm)
+        if ib is not None:
+            if ib["intent"] == "OTHER" and ib["confidence"] >= indicbert.get_conf_threshold():
+                primary_intent = None
+                intent_6 = "OTHER"
+                intent_conf = float(ib["confidence"])
+                nlp_used = True
+                nlp_backend = "indicbert"
+                indicbert_is_other = True
+            elif ib["gate_intent"] is not None and ib["confidence"] >= indicbert.get_conf_threshold():
+                primary_intent = ib["gate_intent"]
+                intent_6 = ib["intent"]
+                intent_conf = float(ib["confidence"])
+                nlp_used = True
+                nlp_backend = "indicbert"
+            elif backend_mode == "indicbert" and ib["confidence"] < indicbert.get_conf_threshold():
+                # Low-confidence IndicBERT -> do not silently accept
+                intent_conf = float(ib["confidence"])
+                intent_6 = ib["intent"]
+                nlp_backend = "indicbert"
+
+    if not primary_intent and backend_mode != "rules" and not indicbert_is_other:
+        # Only invoke CPU N-gram classifier if there are >= 2 non-number, non-filler tokens
         # (so bare "Selvi 150" or "Selvi-kku 300" always asks Credit vs Payment instead of guessing)
         num_set = {nt.lower() for nt in num_tokens}
         content_tokens = [
@@ -212,19 +252,31 @@ def parse_utterance(text: str) -> dict[str, Any]:
             nlp_res = nlp_classifier.predict_intent(norm)
             if nlp_res["intent"] and nlp_res["confidence"] >= 0.65:
                 primary_intent = nlp_res["intent"]
+                intent_6 = {
+                    "credit": "CREDIT",
+                    "payment": "PAYMENT",
+                    "query": "BALANCE_QUERY",
+                    "remind": "REMINDER",
+                }.get(primary_intent, "OTHER")
                 intent_conf = float(nlp_res["confidence"])
                 nlp_used = True
-        if not primary_intent and name and amount is not None:
-            # Do not guess intent silently; surface low confidence for gate
-            intent_conf = 0.3
+                nlp_backend = "ngram"
+
+    if not primary_intent and name and amount is not None:
+        # Do not guess intent silently; surface low confidence for gate
+        intent_conf = 0.3
 
     return {
         "raw_text": text,
+        "normalized_text": norm,
         "intent": primary_intent,
+        "intent_6": intent_6,
         "secondary_intent": secondary_intent,
         "name": name,
         "amount": amount,
         "amount_confidence": amount_conf,
         "intent_confidence": intent_conf,
         "nlp_used": nlp_used,
+        "nlp_backend": nlp_backend,
+        "language": indicbert.detect_language_tag(norm),
     }

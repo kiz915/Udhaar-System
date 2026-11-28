@@ -289,6 +289,7 @@ function startAutoSaveCountdown(res, rawText) {
       amount: res.amount,
       raw_text: rawText,
       heard_name: res.spoken_name || null,
+      idempotency_key: (crypto?.randomUUID ? crypto.randomUUID() : `tx-${Date.now()}-${Math.random().toString(36).slice(2)}`),
     };
     let saved;
     try {

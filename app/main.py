@@ -17,7 +17,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app import db
-from app.engine import asr, audio, gate, llm_repair, nlp_classifier
+from app.engine import asr, audio, gate, indicbert, llm_repair, nlp_classifier
+from app.engine.parser import parse_utterance
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
@@ -46,6 +47,7 @@ class CommitRequest(BaseModel):
     amount: float = Field(..., gt=0)
     raw_text: str = ""
     heard_name: str | None = None  # spoken name the ASR heard; saved as alias automatically
+    idempotency_key: str | None = None  # prevents duplicate writes on network/queue retries
 
 
 class UndoRequest(BaseModel):
@@ -75,6 +77,10 @@ class BenchSaveRequest(BaseModel):
 class IntentCorrectionRequest(BaseModel):
     utterance: str = Field(..., min_length=1, max_length=300)
     corrected_intent: Literal["credit", "payment", "query", "remind"]
+
+
+class NLPPredictRequest(BaseModel):
+    transcript: str = Field(..., min_length=1, max_length=500)
 
 
 @app.get("/health")
@@ -175,6 +181,7 @@ def api_commit(payload: CommitRequest) -> dict[str, object]:
         tx_type=payload.type,
         amount=payload.amount,
         raw_text=payload.raw_text,
+        idempotency_key=payload.idempotency_key,
     )
     if not result:
         raise HTTPException(status_code=404, detail="Customer not found")
@@ -278,11 +285,41 @@ def api_remind(
     }
 
 
+@app.post("/api/nlp/predict")
+def api_nlp_predict(payload: NLPPredictRequest) -> dict[str, object]:
+    """Run Udhaar NLP + entity extraction + safety check without saving to DB."""
+    text = payload.transcript.strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="Transcript must not be empty")
+
+    parsed = parse_utterance(text)
+    gated = gate.evaluate_utterance(text=text, lang="ta")
+    return {
+        "intent": parsed.get("intent_6", "OTHER"),
+        "confidence": round(float(parsed.get("intent_confidence") or 0.0), 4),
+        "customer_name": gated.get("name") or parsed.get("name"),
+        "customer_id": gated.get("customer_id"),
+        "amount": gated.get("amount") if gated.get("amount") is not None else parsed.get("amount"),
+        "currency": "INR",
+        "original_transcript": text,
+        "normalized_transcript": parsed.get("normalized_text", ""),
+        "language": parsed.get("language", "ta"),
+        "backend": parsed.get("nlp_backend", "rules"),
+        "requires_confirmation": bool(
+            gated.get("needs_question")
+            or gated.get("intent") in ("credit", "payment")
+        ),
+        "question": gated.get("question"),
+        "question_type": gated.get("question_type"),
+    }
+
+
 @app.get("/api/settings")
 def api_get_settings() -> dict[str, object]:
-    """Return current shop settings and optional LLM status."""
+    """Return current shop settings and optional LLM/NLP status."""
     settings = db.get_settings()
     settings["llm_status"] = llm_repair.get_llm_status()
+    settings["nlp_status"] = indicbert.get_status()
     return settings
 
 

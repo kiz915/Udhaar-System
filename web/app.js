@@ -892,10 +892,16 @@ function renderQuestionCard(res, rawText) {
       <button type="button" class="btn-accent" id="confirmAmtBtn">Yes, ₹${formatAmt(res.amount)}</button>
     `;
   } else if (res.question_type === "intent") {
-    buttonsHtml = `
-      <button type="button" class="btn-primary intent-pick-btn" data-intent="credit">Credit (கடன்)</button>
-      <button type="button" class="btn-accent intent-pick-btn" data-intent="payment">Payment (வரவு)</button>
-    `;
+    const opts = res.intent_options || ["credit", "payment", "query", "remind"];
+    const labels = {
+      credit: "Credit (கடன்)",
+      payment: "Payment (வரவு)",
+      query: "Balance (பாக்கி)",
+      remind: "Remind (நினைவூட்டு)",
+    };
+    buttonsHtml = opts
+      .map((opt, idx) => `<button type="button" class="${idx === 0 ? "btn-primary" : "btn-ghost"} intent-pick-btn" data-intent="${opt}">${labels[opt] || opt}</button>`)
+      .join("");
   } else if (res.question_type === "promise_date") {
     buttonsHtml = `
       <button type="button" class="btn-primary promise-pick-btn" data-phrase="today">Today</button>

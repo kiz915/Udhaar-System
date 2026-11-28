@@ -4,3 +4,4 @@ step1_nbest_rerank,not run,not run,not run,not run,not run,not run,not run,34,0.
 step2_asr_biasing,not run,not run,not run,not run,not run,not run,not run,34,0.0882,1.088,3.043
 step3_amount_sanity,not run,not run,not run,not run,not run,not run,not run,34,0.0882,1.088,3.388
 step4_failure_log,not run,not run,not run,not run,not run,not run,not run,34,0.0882,1.088,4.579
+step5_question_ordering,not run,not run,not run,not run,not run,not run,not run,34,0.0882,1.088,5.562

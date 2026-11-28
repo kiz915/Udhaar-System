@@ -283,6 +283,25 @@ def evaluate_utterance(
             session_id,
             {"intent": None, "spoken_name": spoken_name, "amount": amount, "amount_conf": amount_conf},
         )
+        lowered_txt = text.lower()
+        has_remind_word = any(
+            w in lowered_txt
+            for w in ("remind", "reminder", "ninaivootu", "whatsapp", "anuppu", "நினைவூட்டு", "ரிமைண்ட்", "அனுப்பு")
+        )
+        has_pos_bal = False
+        if spoken_name:
+            m_prior = match_customer(spoken_name, db.list_customers_with_aliases())
+            if m_prior["status"] == "clear":
+                det = db.get_customer_detail(m_prior["customer"]["id"])
+                has_pos_bal = bool(det and det["balance"] > 0)
+
+        if has_remind_word:
+            intent_options = ["remind", "payment", "credit", "query"]
+        elif has_pos_bal:
+            intent_options = ["payment", "credit", "query", "remind"]
+        else:
+            intent_options = ["credit", "payment", "query", "remind"]
+
         return {
             "intent": None,
             "customer_id": None,
@@ -293,6 +312,7 @@ def evaluate_utterance(
             "needs_question": True,
             "question_type": "intent",
             "question": "Is this a credit or a payment?",
+            "intent_options": intent_options,
             "candidates": [],
             "secondary_intent": None,
             "caption_ta": "கடனா அல்லது வரவா? (Credit or Payment?)",

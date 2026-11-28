@@ -132,27 +132,25 @@ def main() -> None:
     use_fp16 = torch.cuda.is_available()
     import inspect
     ta_sig = inspect.signature(TrainingArguments.__init__).parameters
-    eval_kw = (
-        {"eval_strategy": "epoch" if val_rows else "no"}
-        if "eval_strategy" in ta_sig
-        else {"evaluation_strategy": "epoch" if val_rows else "no"}
-    )
-    train_args = TrainingArguments(
-        output_dir=str(args.output_dir / "checkpoints"),
-        num_train_epochs=args.epochs,
-        per_device_train_batch_size=args.batch_size,
-        per_device_eval_batch_size=args.batch_size,
-        gradient_accumulation_steps=args.grad_accum,
-        learning_rate=args.lr,
-        weight_decay=args.weight_decay,
-        warmup_ratio=args.warmup_ratio,
-        fp16=use_fp16,
-        save_strategy="no",
-        seed=args.seed,
-        logging_steps=10,
-        report_to="none",
-        **eval_kw,
-    )
+    raw_kwargs = {
+        "output_dir": str(args.output_dir / "checkpoints"),
+        "num_train_epochs": args.epochs,
+        "per_device_train_batch_size": args.batch_size,
+        "per_device_eval_batch_size": args.batch_size,
+        "gradient_accumulation_steps": args.grad_accum,
+        "learning_rate": args.lr,
+        "weight_decay": args.weight_decay,
+        "warmup_ratio": args.warmup_ratio,
+        "fp16": use_fp16,
+        "save_strategy": "no",
+        "seed": args.seed,
+        "logging_steps": 10,
+        "report_to": "none",
+        "eval_strategy": "epoch" if val_rows else "no",
+        "evaluation_strategy": "epoch" if val_rows else "no",
+    }
+    filtered_kwargs = {k: v for k, v in raw_kwargs.items() if k in ta_sig}
+    train_args = TrainingArguments(**filtered_kwargs)
 
     trainer = Trainer(
         model=model,

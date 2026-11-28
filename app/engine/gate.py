@@ -494,6 +494,46 @@ def evaluate_utterance(
                 "session_id": session_id,
             }
 
+        if customer_id is not None and settings.get("feature_amount_sanity", True):
+            detail = db.get_customer_detail(customer_id)
+            recent_amts = [float(t["amount"]) for t in (detail["transactions"] if detail else []) if not t["is_undone"]]
+            if len(recent_amts) >= 3:
+                import statistics
+
+                med = statistics.median(recent_amts)
+                mult = int(settings.get("amount_sanity_multiplier", 8))
+                amt_str = str(int(amount)) if float(amount).is_integer() else str(amount)
+
+                def _one_digit_edit(a: str, b: str) -> bool:
+                    if abs(len(a) - len(b)) != 1:
+                        return False
+                    longer, shorter = (a, b) if len(a) > len(b) else (b, a)
+                    return any(longer[:i] + longer[i + 1 :] == shorter for i in range(len(longer)))
+
+                is_outlier = med > 0 and amount > (mult * med)
+                is_digit_typo = any(
+                    _one_digit_edit(amt_str, str(int(r)) if float(r).is_integer() else str(r))
+                    for r in recent_amts[:10]
+                )
+                if is_outlier or is_digit_typo:
+                    q_text = f"Rs {amt_str}, is that right?"
+                    return {
+                        "intent": intent,
+                        "customer_id": customer_id,
+                        "name": resolved_name,
+                        "spoken_name": spoken_name,
+                        "amount": amount,
+                        "confidence": round(min(intent_conf, amount_conf, match_score), 2),
+                        "needs_question": True,
+                        "question_type": "amount_sanity",
+                        "question": q_text,
+                        "candidates": candidates,
+                        "secondary_intent": secondary_intent,
+                        "caption_ta": f"₹{amt_str} — இது சரியான தொகையா?",
+                        "caption_en": q_text,
+                        "session_id": session_id,
+                    }
+
     # 5. Two intents in one sentence -> handle first, ask about second
     overall_conf = round(
         min(intent_conf, amount_conf if intent in ("credit", "payment") else 1.0, match_score or 1.0),

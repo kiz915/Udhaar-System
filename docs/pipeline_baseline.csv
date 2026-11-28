@@ -2,3 +2,4 @@ step,heldout_n,heldout_intent_acc,heldout_name_acc,heldout_amount_acc,audio_n_cl
 baseline,not run,not run,not run,not run,not run,not run,not run,34,0.0882,1.088,3.907
 step1_nbest_rerank,not run,not run,not run,not run,not run,not run,not run,34,0.0882,1.088,3.035
 step2_asr_biasing,not run,not run,not run,not run,not run,not run,not run,34,0.0882,1.088,3.043
+step3_amount_sanity,not run,not run,not run,not run,not run,not run,not run,34,0.0882,1.088,3.388

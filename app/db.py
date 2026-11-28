@@ -194,6 +194,8 @@ def get_settings() -> dict[str, Any]:
         "pin_idle_minutes": int(data.get("pin_idle_minutes", "5")),
         "has_pin": bool(data.get("pin_hash")),
         "feature_daily_summary": data.get("feature_daily_summary", "1") == "1",
+        "feature_amount_sanity": data.get("feature_amount_sanity", "1") == "1",
+        "amount_sanity_multiplier": int(data.get("amount_sanity_multiplier", "8")),
     }
 
 
@@ -218,6 +220,8 @@ def update_settings(updates: dict[str, Any]) -> dict[str, Any]:
         "feature_pin_lock",
         "pin_idle_minutes",
         "feature_daily_summary",
+        "feature_amount_sanity",
+        "amount_sanity_multiplier",
     }
     bool_keys = {
         "onboarding_completed",
@@ -232,6 +236,7 @@ def update_settings(updates: dict[str, Any]) -> dict[str, Any]:
         "feature_item_notes_history",
         "feature_pin_lock",
         "feature_daily_summary",
+        "feature_amount_sanity",
     }
     with get_conn() as conn:
         for key, val in updates.items():

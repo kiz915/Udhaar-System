@@ -874,6 +874,11 @@ function renderQuestionCard(res, rawText) {
         )
         .join("")}
     `;
+  } else if (res.question_type === "amount_sanity") {
+    buttonsHtml = `
+      <button type="button" class="btn-accent" id="confirmAmtBtn">Confirm</button>
+      <button type="button" class="btn-primary" id="editSanityAmtBtn">Edit</button>
+    `;
   } else if (res.question_type === "duplicate_entry") {
     buttonsHtml = `
       <button type="button" class="btn-accent" id="confirmAmtBtn">Save again</button>
@@ -990,6 +995,26 @@ function renderQuestionCard(res, rawText) {
         },
         rawText
       );
+    };
+  }
+
+  const editSanityBtn = document.getElementById("editSanityAmtBtn");
+  if (editSanityBtn) {
+    editSanityBtn.onclick = () => {
+      const valStr = window.prompt("Enter amount (Rs):", String(res.amount || ""));
+      const val = Number(valStr);
+      if (val > 0) {
+        handleIngestResult(
+          {
+            ...res,
+            amount: val,
+            needs_question: false,
+            caption_ta: `${res.name} — ₹${formatAmt(val)}`,
+            caption_en: `${res.name}, Rs ${formatAmt(val)}, ${res.intent}`,
+          },
+          rawText
+        );
+      }
     };
   }
 

@@ -97,6 +97,8 @@ class SettingsUpdate(BaseModel):
     feature_pin_lock: bool | None = None
     pin_idle_minutes: int | None = Field(default=None, ge=1, le=120)
     feature_daily_summary: bool | None = None
+    feature_amount_sanity: bool | None = None
+    amount_sanity_multiplier: int | None = Field(default=None, ge=2, le=50)
 
 
 _UPI_RE = re.compile(r"^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9.-]{2,}$")

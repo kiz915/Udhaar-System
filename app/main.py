@@ -9,12 +9,13 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app import db
+from app.engine import asr, audio, gate
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
@@ -63,6 +64,64 @@ class SettingsUpdate(BaseModel):
 def health() -> dict[str, str]:
     """Health check endpoint for container and local verification."""
     return {"status": "ok", "service": "udhaar-voice"}
+
+
+@app.post("/api/ingest")
+async def api_ingest(
+    request: Request,
+    file: UploadFile | None = File(default=None),
+    lang: str = Form(default="ta"),
+) -> dict[str, object]:
+    """Parse text or audio into a structured intent without saving to the ledger."""
+    content_type = request.headers.get("content-type", "")
+    text = ""
+    active_lang = lang
+
+    if "application/json" in content_type:
+        body = await request.json()
+        text = str(body.get("text", "") or "")
+        active_lang = str(body.get("lang", "ta") or "ta")
+    elif file is not None:
+        raw_bytes = await file.read()
+        suffix = Path(file.filename or "audio.webm").suffix or ".webm"
+        try:
+            wav_bytes = audio.convert_to_wav_16k(raw_bytes, suffix=suffix)
+            asr_res = asr.transcribe_audio(wav_bytes, lang=active_lang)
+            if not asr_res["ok"]:
+                return {
+                    "intent": None,
+                    "customer_id": None,
+                    "name": None,
+                    "spoken_name": None,
+                    "amount": None,
+                    "confidence": 0.0,
+                    "needs_question": True,
+                    "question_type": "asr_unavailable",
+                    "question": asr_res["error"],
+                    "candidates": [],
+                    "secondary_intent": None,
+                    "caption_ta": "உள்ளூர் ASR அமைக்கப்படவில்லை; உரை அல்லது உலாவி குரலைப் பயன்படுத்தவும்",
+                    "caption_en": str(asr_res["error"]),
+                }
+            text = asr_res["text"]
+        except RuntimeError as exc:
+            return {
+                "intent": None,
+                "customer_id": None,
+                "name": None,
+                "spoken_name": None,
+                "amount": None,
+                "confidence": 0.0,
+                "needs_question": True,
+                "question_type": "audio_error",
+                "question": str(exc),
+                "candidates": [],
+                "secondary_intent": None,
+                "caption_ta": "ஒலி மாற்றத்தில் பிழை; மீண்டும் முயற்சிக்கவும்",
+                "caption_en": str(exc),
+            }
+
+    return gate.evaluate_utterance(text=text, lang=active_lang)
 
 
 @app.get("/api/ledger")

@@ -1,0 +1,36 @@
+transcript,expected_intent,expected_name,expected_amount,language
+Murugan S-ukku 150 rupai kadan,credit,Murugan S,150,tanglish
+முருகன் எஸ்-க்கு 150 ரூபாய் கடன்,credit,Murugan S,150,ta
+Murugan S 150 credit,credit,Murugan S,150,en
+Selvi-kku 250 udhaar ezhudhu,credit,Selvi,250,tanglish
+செல்விக்கு 250 ரூபாய் கடன் எழுது,credit,Selvi,250,ta
+Karthik 300 credit,credit,Karthik,300,en
+Lakshmi-kku ainooru rupai kadan,credit,Lakshmi,500,tanglish
+லக்ஷ்மிக்கு ஐநூறு ரூபாய் கடன்,credit,Lakshmi,500,ta
+Selvi-kku nooru aimbadhu kadan,credit,Selvi,150,tanglish
+Karthik-ukku irunooru rupai udhaar,credit,Karthik,200,tanglish
+Lakshmi-kku aayiram rupai kadan,credit,Lakshmi,1000,tanglish
+Selvi-kku naanooru credit podu,credit,Selvi,400,tanglish
+Karthik-kku muppadhu rupai kadan,credit,Karthik,30,tanglish
+Lakshmi 100 kuduthaar,payment,Lakshmi,100,tanglish
+செல்வி 200 கொடுத்தார்,payment,Selvi,200,ta
+Karthik paid 150,payment,Karthik,150,en
+Murugan K 50 kuduthanga,payment,Murugan K,50,tanglish
+Selvi received 300,payment,Selvi,300,en
+Lakshmi aimbadhu vandhuchu,payment,Lakshmi,50,tanglish
+கார்த்திக் நூறு கொடுத்தான்,payment,Karthik,100,ta
+Murugan K paid two hundred,payment,Murugan K,200,en
+yaar yaar baaki,query,,0,tanglish
+who owes me,query,,0,en
+Selvi-kku evlo baaki,query,Selvi,0,tanglish
+செல்வி பாக்கி எவ்வளவு,query,Selvi,0,ta
+Karthik balance,query,Karthik,0,en
+யார் யார் பாக்கி,query,,0,ta
+Selvi-kku remind pannu,remind,Selvi,0,tanglish
+remind Karthik,remind,Karthik,0,en
+செல்விக்கு நினைவூட்டு,remind,Selvi,0,ta
+Lakshmi reminder pannu,remind,Lakshmi,0,tanglish
+Selvi-kku 2500 kadan,credit,Selvi,2500,tanglish
+Murugan-ukku 150 rupai kadan,credit,Murugan,150,tanglish
+Selvi-kku kadan podu,credit,Selvi,0,tanglish
+"",none,,0,en

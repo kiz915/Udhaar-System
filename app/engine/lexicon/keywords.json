@@ -1,0 +1,30 @@
+{
+  "intents": {
+    "credit": [
+      "kadan", "udhaar", "udhar", "credit", "baaki ezhudhu", "ezhudhu",
+      "podu", "pottudu", "kadan podu", "credit podu", "owes",
+      "கடன்", "உதார்", "பாக்கி எழுது", "எழுது", "போடு", "கடன் போடு"
+    ],
+    "payment": [
+      "kuduthaar", "kuduthanga", "kuduthaan", "kuduthuttaan", "kuduthu",
+      "koduthaar", "koduthaan", "paid", "received", "vandhuchu", "vandhadhu",
+      "tharu", "vaangiyachu", "payment",
+      "கொடுத்தார்", "கொடுத்தாங்க", "கொடுத்தான்", "கொடுத்துட்டான்", "வந்துச்சு", "வந்தது", "வாங்கியாச்சு"
+    ],
+    "query": [
+      "yaar yaar", "who owes", "balance", "evlo", "evvalavu", "baaki",
+      "baki", "how much", "check", "kanakku",
+      "யார் யார்", "எவ்வளவு", "பாக்கி", "கணக்கு"
+    ],
+    "remind": [
+      "remind", "reminder", "ninaivootu", "reminder pannu", "remind pannu",
+      "whatsapp", "message anuppu", "anuppu",
+      "நினைவூட்டு", "ரிமைண்ட்", "அனுப்பு"
+    ]
+  },
+  "fillers": [
+    "rupai", "rupees", "rupay", "rs", "inr", "anna", "akka", "thambi",
+    "sir", "ji", "please", "pls", "pannu", "pannungo", "sollu", "me", "to", "for", "from", "of",
+    "ரூபாய்", "ரூபா", "அண்ணா", "அக்கா", "தம்பி", "பண்ணு", "சொல்லு"
+  ]
+}

@@ -1,0 +1,207 @@
+"""Rule-based Tamil, Tanglish, and English parser for Udhaar Voice."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from app.engine.aliases import strip_case_suffix
+
+LEXICON_DIR = Path(__file__).resolve().parent / "lexicon"
+
+
+def _load_json(filename: str) -> dict[str, Any]:
+    return json.loads((LEXICON_DIR / filename).read_text(encoding="utf-8"))
+
+
+def _build_number_lookup() -> tuple[dict[str, int], set[str]]:
+    data = _load_json("numbers_ta.json")
+    lookup: dict[str, int] = {}
+    for group in ("units", "tens", "hundreds", "thousands"):
+        for word, val in data[group].items():
+            lookup[word.lower()] = int(val)
+    return lookup, set(lookup.keys())
+
+
+NUMBER_VALUES, NUMBER_WORDS = _build_number_lookup()
+KEYWORDS_DATA = _load_json("keywords.json")
+FILLERS = {w.lower() for w in KEYWORDS_DATA["fillers"]}
+ALL_INTENT_WORDS = {
+    w.lower()
+    for words in KEYWORDS_DATA["intents"].values()
+    for w in words
+}
+
+
+def normalize_text(text: str) -> str:
+    """Normalize punctuation and whitespace while preserving Tamil and Latin chars."""
+    cleaned = text.strip()
+    cleaned = re.sub(r"[?!.,;:\"'()\[\]]+", " ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return cleaned.strip()
+
+
+def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
+    """Extract numeric amount from digits or Tamil/English number words.
+
+    Returns (amount, confidence, matched_tokens).
+    """
+    norm = normalize_text(text)
+    digit_matches = re.findall(r"\b\d+(?:\.\d+)?\b", norm)
+    if digit_matches:
+        val = float(digit_matches[0])
+        conf = 0.95 if len(digit_matches) == 1 else 0.55
+        return val, conf, [digit_matches[0]]
+
+    tokens = norm.lower().split()
+    matched_tokens: list[str] = []
+    total = 0
+    current = 0
+    in_number = False
+
+    num_data = _load_json("numbers_ta.json")
+    units = {k.lower(): v for k, v in num_data["units"].items()}
+    tens = {k.lower(): v for k, v in num_data["tens"].items()}
+    hundreds = {k.lower(): v for k, v in num_data["hundreds"].items()}
+    thousands = {k.lower(): v for k, v in num_data["thousands"].items()}
+
+    for tok in tokens:
+        if tok in units:
+            current += units[tok]
+            in_number = True
+            matched_tokens.append(tok)
+        elif tok in tens:
+            current += tens[tok]
+            in_number = True
+            matched_tokens.append(tok)
+        elif tok in hundreds:
+            val = hundreds[tok]
+            if val == 100 and 1 <= current <= 9:
+                current = current * 100
+            else:
+                current += val
+            in_number = True
+            matched_tokens.append(tok)
+        elif tok in thousands:
+            if current == 0:
+                current = 1000
+            else:
+                current = current * 1000
+            total += current
+            current = 0
+            in_number = True
+            matched_tokens.append(tok)
+        elif in_number and tok == "and":
+            matched_tokens.append(tok)
+        elif in_number:
+            break
+
+    total += current
+    if in_number and total > 0:
+        return float(total), 0.85, matched_tokens
+
+    return None, 0.0, []
+
+
+def detect_intents(text: str) -> list[str]:
+    """Detect all matching intents in order of appearance."""
+    lowered = normalize_text(text).lower()
+    hits: list[tuple[int, str]] = []
+
+    for intent, phrases in KEYWORDS_DATA["intents"].items():
+        # Sort longest phrase first so multi-word phrases win over single words
+        for phrase in sorted(phrases, key=len, reverse=True):
+            p_low = phrase.lower()
+            # Use substring match for Tamil script or multi-word phrases, word boundary for ASCII single words
+            if any(ord(ch) > 127 for ch in p_low) or " " in p_low:
+                idx = lowered.find(p_low)
+            else:
+                m = re.search(rf"\b{re.escape(p_low)}\b", lowered)
+                idx = m.start() if m else -1
+            if idx != -1:
+                hits.append((idx, intent))
+                break
+
+    hits.sort(key=lambda item: item[0])
+    ordered: list[str] = []
+    for _, intent in hits:
+        if intent not in ordered:
+            ordered.append(intent)
+    return ordered
+
+
+def extract_name(text: str, number_tokens: list[str]) -> str | None:
+    """Extract customer name by removing intent keywords, numbers, and fillers."""
+    norm = normalize_text(text)
+    lowered = norm.lower()
+
+    # Remove multi-word intent phrases first
+    for phrase in sorted(ALL_INTENT_WORDS, key=len, reverse=True):
+        if " " in phrase:
+            lowered = lowered.replace(phrase, " ")
+
+    tokens = lowered.split()
+    num_set = {t.lower() for t in number_tokens}
+    kept: list[str] = []
+
+    for tok in tokens:
+        stripped = strip_case_suffix(tok)
+        if not stripped:
+            continue
+        if tok in num_set or re.fullmatch(r"\d+(?:\.\d+)?", tok):
+            continue
+        if tok in NUMBER_WORDS or stripped in NUMBER_WORDS:
+            continue
+        if tok in FILLERS or stripped in FILLERS:
+            continue
+        if tok in ALL_INTENT_WORDS or stripped in ALL_INTENT_WORDS:
+            continue
+        kept.append(stripped)
+
+    if not kept:
+        return None
+    return " ".join(part.capitalize() if part.isascii() else part for part in kept)
+
+
+def parse_utterance(text: str) -> dict[str, Any]:
+    """Parse a single Tamil, Tanglish, or English utterance into structured fields."""
+    norm = normalize_text(text)
+    if not norm:
+        return {
+            "raw_text": text,
+            "intent": None,
+            "secondary_intent": None,
+            "name": None,
+            "amount": None,
+            "amount_confidence": 0.0,
+            "intent_confidence": 0.0,
+        }
+
+    intents = detect_intents(norm)
+    primary_intent = intents[0] if intents else None
+    secondary_intent = intents[1] if len(intents) > 1 else None
+
+    amount, amount_conf, num_tokens = extract_amount(norm)
+    name = extract_name(norm, num_tokens)
+
+    # Disambiguate: "baaki" alone with a person + amount + credit verb vs query
+    if "query" in intents and "credit" in intents and amount is not None:
+        primary_intent = "credit"
+        secondary_intent = None
+
+    intent_conf = 0.9 if primary_intent else 0.0
+    if not primary_intent and name and amount is not None:
+        # Do not guess intent silently; surface low confidence for gate
+        intent_conf = 0.3
+
+    return {
+        "raw_text": text,
+        "intent": primary_intent,
+        "secondary_intent": secondary_intent,
+        "name": name,
+        "amount": amount,
+        "amount_confidence": amount_conf,
+        "intent_confidence": intent_conf,
+    }

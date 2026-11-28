@@ -1,0 +1,40 @@
+{
+  "units": {
+    "onru": 1, "oru": 1, "onnu": 1, "ஒன்று": 1, "ஒரு": 1, "ஒண்ணு": 1, "one": 1,
+    "rendu": 2, "irandu": 2, "ரெண்டு": 2, "இரண்டு": 2, "two": 2,
+    "moondru": 3, "moonu": 3, "மூன்று": 3, "மூணு": 3, "three": 3,
+    "naangu": 4, "naalu": 4, "நான்கு": 4, "நாலு": 4, "four": 4,
+    "aindhu": 5, "anju": 5, "ஐந்து": 5, "அஞ்சு": 5, "five": 5,
+    "aaru": 6, "ஆறு": 6, "six": 6,
+    "ezhu": 7, "yelu": 7, "ஏழு": 7, "seven": 7,
+    "ettu": 8, "எட்டு": 8, "eight": 8,
+    "onbadhu": 9, "ombadhu": 9, "ஒன்பது": 9, "nine": 9,
+    "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+    "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19
+  },
+  "tens": {
+    "pathu": 10, "paththu": 10, "பத்து": 10,
+    "irubadhu": 20, "iruvathu": 20, "இருபது": 20, "twenty": 20,
+    "muppadhu": 30, "muppathu": 30, "முப்பது": 30, "thirty": 30,
+    "naarpadhu": 40, "naapathu": 40, "நாற்பது": 40, "forty": 40,
+    "aimbadhu": 50, "ambathu": 50, "ஐம்பது": 50, "அம்பது": 50, "fifty": 50,
+    "arubadhu": 60, "aruvathu": 60, "அறுபது": 60, "sixty": 60,
+    "ezhubadhu": 70, "ezhuvathu": 70, "எழுபது": 70, "seventy": 70,
+    "enbadhu": 80, "embathu": 80, "எண்பது": 80, "eighty": 80,
+    "thonnooru": 90, "thonnuru": 90, "தொண்ணூறு": 90, "ninety": 90
+  },
+  "hundreds": {
+    "nooru": 100, "noor": 100, "நூறு": 100, "hundred": 100,
+    "irunooru": 200, "irunuru": 200, "இருநூறு": 200,
+    "mooonooru": 300, "moonooru": 300, "munnooru": 300, "முந்நூறு": 300,
+    "naanooru": 400, "naanuru": 400, "நானூறு": 400,
+    "ainooru": 500, "ainnooru": 500, "ஐநூறு": 500,
+    "arunooru": 600, "அறுநூறு": 600,
+    "ezhunooru": 700, "எழுநூறு": 700,
+    "ennooru": 800, "எண்ணூறு": 800,
+    "thollaayiram": 900, "தொள்ளாயிரம்": 900
+  },
+  "thousands": {
+    "aayiram": 1000, "ayiram": 1000, "ஆயிரம்": 1000, "thousand": 1000
+  }
+}

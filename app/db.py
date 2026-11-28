@@ -108,6 +108,12 @@ def init_db() -> None:
             conn.execute("ALTER TABLE customers ADD COLUMN credit_limit REAL NOT NULL DEFAULT 0.0")
         if "promised_date" not in cust_cols:
             conn.execute("ALTER TABLE customers ADD COLUMN promised_date TEXT")
+        if "reminder_language" not in cust_cols:
+            conn.execute("ALTER TABLE customers ADD COLUMN reminder_language TEXT")
+        if "snooze_until" not in cust_cols:
+            conn.execute("ALTER TABLE customers ADD COLUMN snooze_until TEXT")
+        if "do_not_remind" not in cust_cols:
+            conn.execute("ALTER TABLE customers ADD COLUMN do_not_remind INTEGER NOT NULL DEFAULT 0")
 
         # Safe migration: add idempotency_key column + unique partial index on transactions
         tx_cols = {r[1] for r in conn.execute("PRAGMA table_info(transactions)").fetchall()}
@@ -262,6 +268,9 @@ def get_ledger() -> list[dict[str, Any]]:
                 c.phone,
                 COALESCE(c.credit_limit, 0.0) AS credit_limit,
                 c.promised_date,
+                c.reminder_language,
+                c.snooze_until,
+                COALESCE(c.do_not_remind, 0) AS do_not_remind,
                 c.is_demo,
                 c.created_at,
                 {_compute_balance_expr()} AS balance,
@@ -294,6 +303,12 @@ def get_ledger() -> list[dict[str, Any]]:
         promise_broken = bool(promised_date and balance > 0 and promised_date < today_iso)
         if promised_date and promised_date > today_iso:
             overdue = False
+        snooze_until = r["snooze_until"]
+        do_not_remind = bool(r["do_not_remind"])
+        is_snoozed = bool(snooze_until and snooze_until >= today_iso)
+        prefs_on = settings.get("feature_customer_prefs", True)
+        remind_hidden = bool(prefs_on and (do_not_remind or is_snoozed))
+        remind_eligible = bool(overdue and not remind_hidden)
         items.append(
             {
                 "id": r["id"],
@@ -303,6 +318,12 @@ def get_ledger() -> list[dict[str, Any]]:
                 "promised_date": promised_date,
                 "promise_due_today": promise_due_today,
                 "promise_broken": promise_broken,
+                "reminder_language": r["reminder_language"] or settings.get("default_lang", "ta"),
+                "snooze_until": snooze_until,
+                "do_not_remind": do_not_remind,
+                "is_snoozed": is_snoozed,
+                "remind_hidden": remind_hidden,
+                "remind_eligible": remind_eligible,
                 "is_demo": bool(r["is_demo"]),
                 "balance": balance,
                 "overdue": overdue,
@@ -343,7 +364,7 @@ def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
     """Return customer metadata, balance, aliases, and transaction history."""
     with get_conn() as conn:
         cust = conn.execute(
-            "SELECT id, name, phone, COALESCE(credit_limit, 0.0) AS credit_limit, is_demo, created_at FROM customers WHERE id = ?",
+            "SELECT id, name, phone, COALESCE(credit_limit, 0.0) AS credit_limit, promised_date, reminder_language, snooze_until, COALESCE(do_not_remind, 0) AS do_not_remind, is_demo, created_at FROM customers WHERE id = ?",
             (customer_id,),
         ).fetchone()
         if not cust:
@@ -386,6 +407,10 @@ def get_customer_detail(customer_id: int) -> dict[str, Any] | None:
         "name": cust["name"],
         "phone": cust["phone"],
         "credit_limit": float(cust["credit_limit"]),
+        "promised_date": cust["promised_date"],
+        "reminder_language": cust["reminder_language"],
+        "snooze_until": cust["snooze_until"],
+        "do_not_remind": bool(cust["do_not_remind"]),
         "is_demo": bool(cust["is_demo"]),
         "balance": round(balance, 2),
         "aliases": [a["alias"] for a in alias_rows],
@@ -643,18 +668,29 @@ def update_customer(
     name: str | None = None,
     phone: str | None = None,
     credit_limit: float | None = None,
+    reminder_language: str | None = None,
+    snooze_until: str | None = None,
+    do_not_remind: bool | None = None,
 ) -> dict[str, Any] | None:
-    """Update customer name, phone, and/or credit_limit."""
+    """Update customer metadata and reminder preferences."""
     with get_conn() as conn:
-        cust = conn.execute("SELECT id, name, phone, COALESCE(credit_limit, 5000.0) AS credit_limit FROM customers WHERE id = ?", (customer_id,)).fetchone()
+        cust = conn.execute(
+            "SELECT id, name, phone, COALESCE(credit_limit, 0.0) AS credit_limit, reminder_language, snooze_until, COALESCE(do_not_remind, 0) AS do_not_remind FROM customers WHERE id = ?",
+            (customer_id,),
+        ).fetchone()
         if not cust:
             return None
         new_name = name.strip() if name is not None and name.strip() else cust["name"]
         new_phone = (phone.strip() or None) if phone is not None else cust["phone"]
         new_limit = float(credit_limit) if credit_limit is not None else float(cust["credit_limit"])
+        new_lang = reminder_language if reminder_language in ("ta", "en") else cust["reminder_language"]
+        new_snooze = snooze_until if snooze_until is not None else cust["snooze_until"]
+        if new_snooze == "":
+            new_snooze = None
+        new_dnr = (1 if do_not_remind else 0) if do_not_remind is not None else int(cust["do_not_remind"])
         conn.execute(
-            "UPDATE customers SET name = ?, phone = ?, credit_limit = ? WHERE id = ?",
-            (new_name, new_phone, new_limit, customer_id),
+            "UPDATE customers SET name = ?, phone = ?, credit_limit = ?, reminder_language = ?, snooze_until = ?, do_not_remind = ? WHERE id = ?",
+            (new_name, new_phone, new_limit, new_lang, new_snooze, new_dnr, customer_id),
         )
     return get_customer_detail(customer_id)
 

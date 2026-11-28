@@ -48,6 +48,9 @@ class CustomerUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     phone: str | None = None
     credit_limit: float | None = Field(default=None, ge=0)
+    reminder_language: Literal["ta", "en"] | None = None
+    snooze_until: str | None = None
+    do_not_remind: bool | None = None
 
 
 class TransactionUpdate(BaseModel):
@@ -271,6 +274,9 @@ def api_update_customer(customer_id: int, payload: CustomerUpdate) -> dict[str, 
         name=payload.name,
         phone=clean_phone if payload.phone is not None else None,
         credit_limit=payload.credit_limit,
+        reminder_language=payload.reminder_language,
+        snooze_until=payload.snooze_until,
+        do_not_remind=payload.do_not_remind,
     )
     if not updated:
         raise HTTPException(status_code=404, detail="Customer not found")
@@ -480,7 +486,7 @@ def api_alias(payload: AliasRequest) -> dict[str, object]:
 @app.get("/api/remind/{customer_id}")
 def api_remind(
     customer_id: int,
-    lang: Literal["ta", "en"] = Query(default="ta"),
+    lang: Literal["ta", "en"] | None = Query(default=None),
 ) -> dict[str, object]:
     """Build a tiered Tamil/English reminder message and prefilled wa.me link.
 
@@ -492,6 +498,11 @@ def api_remind(
         raise HTTPException(status_code=404, detail="Customer not found")
 
     settings = db.get_settings()
+    if lang is None:
+        if settings.get("feature_customer_prefs", True) and detail.get("reminder_language") in ("ta", "en"):
+            lang = detail["reminder_language"]
+        else:
+            lang = settings.get("default_lang", "ta")
     templates = json.loads(TEMPLATES_PATH.read_text(encoding="utf-8"))
 
     # Compute days overdue for tiering
@@ -546,6 +557,14 @@ def api_remind(
         "wa_me_url": wa_link,
         "tamil_needs_review": lang == "ta",
     }
+
+
+@app.get("/api/remind-queue")
+def api_remind_queue() -> dict[str, object]:
+    """Return overdue customers eligible for reminders (excludes snoozed, DNR, future promises)."""
+    ledger = db.get_ledger()
+    queue = [c for c in ledger if c.get("remind_eligible")]
+    return {"customers": queue}
 
 
 @app.get("/api/receipt/{customer_id}")

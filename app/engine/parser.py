@@ -61,31 +61,6 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
     Sums multiple item prices when several non-quantity prices appear (e.g. 'milk 120 bread 40' -> 160).
     Returns (amount, confidence, matched_tokens).
     """
-    norm = normalize_text(text)
-    tokens_raw = norm.split()
-    price_digits: list[str] = []
-    ignored_qty_tokens: set[str] = set()
-
-    for idx, tok in enumerate(tokens_raw):
-        if re.fullmatch(r"\d+(?:\.\d+)?", tok):
-            next_tok = tokens_raw[idx + 1].lower() if idx + 1 < len(tokens_raw) else ""
-            if next_tok in _QUANTITY_UNITS:
-                ignored_qty_tokens.add(tok)
-                continue
-            price_digits.append(tok)
-
-    if price_digits:
-        if len(price_digits) == 1:
-            return float(price_digits[0]), 0.95, [price_digits[0]]
-        total_val = sum(float(d) for d in price_digits)
-        return round(total_val, 2), 0.80, price_digits
-
-    tokens = norm.lower().split()
-    matched_tokens: list[str] = []
-    total = 0
-    current = 0
-    in_number = False
-
     num_data = _load_json("numbers_ta.json")
     units = {k.lower(): v for k, v in num_data["units"].items()}
     tens = {k.lower(): v for k, v in num_data["tens"].items()}
@@ -93,6 +68,52 @@ def extract_amount(text: str) -> tuple[float | None, float, list[str]]:
     thousands = {k.lower(): v for k, v in num_data["thousands"].items()}
     lakhs = {k.lower(): v for k, v in num_data.get("lakhs", {}).items()}
     crores = {k.lower(): v for k, v in num_data.get("crores", {}).items()}
+
+    def _multiplier_for(word: str) -> int | None:
+        if word in crores:
+            return 10000000
+        if word in lakhs:
+            return 100000
+        if word in thousands:
+            return 1000
+        if word in hundreds and hundreds[word] == 100:
+            return 100
+        return None
+
+    norm = normalize_text(text)
+    tokens_raw = norm.split()
+    price_values: list[float] = []
+    matched_digit_tokens: list[str] = []
+
+    i = 0
+    while i < len(tokens_raw):
+        tok = tokens_raw[i]
+        if re.fullmatch(r"\d+(?:\.\d+)?", tok):
+            next_tok = tokens_raw[i + 1].lower() if i + 1 < len(tokens_raw) else ""
+            if next_tok in _QUANTITY_UNITS:
+                i += 2
+                continue
+            mult = _multiplier_for(next_tok)
+            if mult is not None:
+                price_values.append(float(tok) * mult)
+                matched_digit_tokens.extend([tok, next_tok])
+                i += 2
+                continue
+            price_values.append(float(tok))
+            matched_digit_tokens.append(tok)
+        i += 1
+
+    if price_values:
+        if len(price_values) == 1:
+            return price_values[0], 0.95, matched_digit_tokens
+        total_val = sum(price_values)
+        return round(total_val, 2), 0.80, matched_digit_tokens
+
+    tokens = norm.lower().split()
+    matched_tokens: list[str] = []
+    total = 0
+    current = 0
+    in_number = False
 
     for tok in tokens:
         if tok in units:

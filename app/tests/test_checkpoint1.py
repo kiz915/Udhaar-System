@@ -65,7 +65,9 @@ def test_number_tamil_script_irunooru() -> None:
 def test_number_tamil_lakh_oru_latcha() -> None:
     from app.engine.parser import extract_amount, parse_utterance
     assert extract_amount("ஒரு லட்ச ரூபாய்")[0] == 100000.0
-    assert extract_amount("2 lakh")[0] == 2.0 or extract_amount("two lakh")[0] == 200000.0
+    assert extract_amount("10 லட்சம் கடன்")[0] == 1000000.0
+    assert extract_amount("2 lakh")[0] == 200000.0
+    assert extract_amount("5 ஆயிரம்")[0] == 5000.0
     parsed = parse_utterance("கிஷோர் ஒரு லட்ச ரூபாய் கடன்")
     assert parsed["intent"] == "credit"
     assert parsed["amount"] == 100000.0

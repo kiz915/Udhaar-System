@@ -48,7 +48,7 @@ def test_amount_over_2000_requires_explicit_confirm(client: TestClient) -> None:
     assert res_1200["needs_question"] is False
 
 
-def test_four_intents_in_three_scripts() -> None:
+def test_four_intents_in_three_scripts(client: TestClient) -> None:
     c1 = parse_utterance("Murugan-ukku 150 rupai kadan")
     assert c1["intent"] == "credit"
     assert c1["amount"] == 150.0
@@ -64,6 +64,12 @@ def test_four_intents_in_three_scripts() -> None:
     r1 = parse_utterance("remind Selvi")
     assert r1["intent"] == "remind"
     assert r1["name"].lower() == "selvi"
+
+    p_ta = client.post("/api/ingest", json={"text": "செல்வி ₹100 வரவு.", "lang": "ta"}).json()
+    assert p_ta["intent"] == "payment"
+    assert p_ta["name"] == "Selvi"
+    assert p_ta["amount"] == 100.0
+    assert p_ta["needs_question"] is False
 
 
 def test_safety_gate_rules(client: TestClient) -> None:

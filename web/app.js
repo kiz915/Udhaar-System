@@ -265,6 +265,11 @@ function renderQuestionCard(res, rawText) {
     buttonsHtml = `
       <button type="button" class="btn-accent" id="confirmAmtBtn">Yes, ₹${formatAmt(res.amount)}</button>
     `;
+  } else if (res.question_type === "intent") {
+    buttonsHtml = `
+      <button type="button" class="btn-primary intent-pick-btn" data-intent="credit">Credit (கடன்)</button>
+      <button type="button" class="btn-accent intent-pick-btn" data-intent="payment">Payment (வரவு)</button>
+    `;
   } else if (res.question_type === "missing_amount") {
     buttonsHtml = `
       <div class="command-form" style="width:100%">
@@ -284,6 +289,12 @@ function renderQuestionCard(res, rawText) {
   `;
 
   document.getElementById("dismissQBtn").onclick = () => els.resultCard.classList.add("hidden");
+
+  els.resultCard.querySelectorAll(".intent-pick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      submitText(`${rawText} ${btn.dataset.intent}`);
+    });
+  });
 
   els.resultCard.querySelectorAll(".cand-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {

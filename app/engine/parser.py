@@ -38,7 +38,7 @@ ALL_INTENT_WORDS = {
 def normalize_text(text: str) -> str:
     """Normalize punctuation and whitespace while preserving Tamil and Latin chars."""
     cleaned = text.strip()
-    cleaned = re.sub(r"[?!.,;:\"'()\[\]]+", " ", cleaned)
+    cleaned = re.sub(r"[₹?!.,;:\"'()\[\]]+", " ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned)
     return cleaned.strip()
 

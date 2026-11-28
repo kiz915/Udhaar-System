@@ -250,9 +250,8 @@ def parse_utterance(text: str) -> dict[str, Any]:
     # 1. Primary ML: Fine-tuned IndicBERT v2 (when weights + torch are present,
     #    >=2 content tokens exist so bare "Selvi 150" asks, and no unambiguous single keyword conflicts)
     if (
-        backend_mode in ("auto", "indicbert")
-        and len(content_tokens) >= 2
-        and len(intents) != 1
+        (backend_mode == "indicbert" and len(content_tokens) >= 2)
+        or (backend_mode == "auto" and len(content_tokens) >= 2 and len(intents) != 1)
     ):
         ib = indicbert.predict_intent(norm)
         if ib is not None:

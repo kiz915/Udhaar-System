@@ -236,5 +236,17 @@ def index() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html")
 
 
+@app.get("/manifest.json")
+def manifest() -> FileResponse:
+    """Serve the PWA manifest at root scope."""
+    return FileResponse(WEB_DIR / "manifest.json", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def service_worker() -> FileResponse:
+    """Serve the PWA service worker at root scope."""
+    return FileResponse(WEB_DIR / "sw.js", media_type="application/javascript")
+
+
 if WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")

@@ -3,47 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
   <title>உதார் வாய்ஸ் | Udhaar Voice</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      margin: 0;
-      padding: 24px;
-      background: #0f172a;
-      color: #f8fafc;
-      display: flex;
-      min-height: 100vh;
-      align-items: center;
-      justify-content: center;
-    }
-    .card {
-      max-width: 480px;
-      width: 100%;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 24px;
-      text-align: center;
-    }
-    h1 { margin: 0 0 8px; font-size: 1.75rem; }
-    p { margin: 8px 0; color: #cbd5e1; }
-    .badge {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: #065f46;
-      color: #a7f3d0;
-      font-size: 0.875rem;
-      font-weight: 600;
-    }
-  </style>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <main class="card">
-    <h1>உதார் வாய்ஸ்</h1>
-    <p>Udhaar Voice — Tamil-first Voice Credit Ledger</p>
-    <div class="badge">Ready (Zero-Key Mode)</div>
-  </main>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="shopTitle">உதார் வாய்ஸ்</h1>
+        <div class="subtitle" id="subTitle">Udhaar Voice Ledger</div>
+      </div>
+      <div class="topbar-actions">
+        <button id="langToggleBtn" type="button">தமிழ் / EN</button>
+        <button id="settingsBtn" type="button" aria-label="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <section class="mic-zone">
+      <button id="micBtn" class="mic-btn" type="button">
+        <span id="micLabel">🎤 அழுத்திப் பேசுங்கள்</span>
+        <small id="micSub">Hold to speak (or tap)</small>
+      </button>
+
+      <form id="commandForm" class="command-form">
+        <input
+          id="commandInput"
+          type="text"
+          placeholder="Type or Wispr Flow dictate (e.g. Murugan-ukku 150 rupai kadan)"
+          autocomplete="off"
+        />
+        <button class="btn-primary" type="submit" id="sendBtn">Go</button>
+      </form>
+
+      <div class="samples">
+        <button type="button" class="sample-chip" data-text="Selvi-kku 150 rupai kadan">Selvi 150 kadan</button>
+        <button type="button" class="sample-chip" data-text="செல்வி 100 கொடுத்தார்">செல்வி 100 வரவு</button>
+        <button type="button" class="sample-chip" data-text="Murugan-ukku 150 rupai kadan">Ambiguous: Murugan</button>
+        <button type="button" class="sample-chip" data-text="yaar yaar baaki?">yaar yaar baaki?</button>
+      </div>
+      <div id="speechNote" class="note"></div>
+    </section>
+
+    <section id="resultCard" class="card hidden"></section>
+
+    <section>
+      <div class="section-header">
+        <h2 id="ledgerHeading">பாக்கி பட்டியல் / Ledger</h2>
+        <button id="addCustBtn" type="button">+ Customer</button>
+      </div>
+      <div id="ledgerList" class="ledger-list"></div>
+    </section>
+  </div>
+
+  <!-- Customer Detail & Reminder Sheet -->
+  <div id="detailSheet" class="sheet-backdrop hidden">
+    <div class="sheet" id="detailContent"></div>
+  </div>
+
+  <!-- Settings Sheet -->
+  <div id="settingsSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <div class="section-header">
+        <h2>Shop Settings</h2>
+        <button type="button" id="closeSettingsBtn">✕</button>
+      </div>
+      <form id="settingsForm">
+        <div class="field">
+          <label for="setShopName">Shop Name</label>
+          <input id="setShopName" required />
+        </div>
+        <div class="field">
+          <label for="setUpi">UPI ID</label>
+          <input id="setUpi" required />
+        </div>
+        <div class="field">
+          <label for="setOverdue">Overdue Days</label>
+          <input id="setOverdue" type="number" min="1" max="365" required />
+        </div>
+        <div class="field">
+          <label for="setLang">Default Language</label>
+          <select id="setLang">
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%">Save Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>

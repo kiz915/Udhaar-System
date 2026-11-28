@@ -1,0 +1,17 @@
+{
+  "name": "Udhaar Voice (உதார் வாய்ஸ்)",
+  "short_name": "Udhaar Voice",
+  "description": "Tamil-first voice credit ledger for neighbourhood shopkeepers",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "shortcuts": [
+    {
+      "name": "Speak",
+      "short_name": "Speak",
+      "description": "Open Udhaar Voice ready to listen",
+      "url": "/?listen=1"
+    }
+  ]
+}

@@ -1,0 +1,559 @@
+const state = {
+  lang: "ta",
+  settings: null,
+  customers: [],
+  countdownTimer: null,
+  pendingAction: null,
+  lastTransactionId: null,
+  recognition: null,
+  listening: false,
+};
+
+const els = {
+  shopTitle: document.getElementById("shopTitle"),
+  langToggleBtn: document.getElementById("langToggleBtn"),
+  settingsBtn: document.getElementById("settingsBtn"),
+  micBtn: document.getElementById("micBtn"),
+  micLabel: document.getElementById("micLabel"),
+  micSub: document.getElementById("micSub"),
+  commandForm: document.getElementById("commandForm"),
+  commandInput: document.getElementById("commandInput"),
+  speechNote: document.getElementById("speechNote"),
+  resultCard: document.getElementById("resultCard"),
+  ledgerHeading: document.getElementById("ledgerHeading"),
+  ledgerList: document.getElementById("ledgerList"),
+  addCustBtn: document.getElementById("addCustBtn"),
+  detailSheet: document.getElementById("detailSheet"),
+  detailContent: document.getElementById("detailContent"),
+  settingsSheet: document.getElementById("settingsSheet"),
+  closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+  settingsForm: document.getElementById("settingsForm"),
+};
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(err.detail || "Request failed");
+  }
+  return res.json();
+}
+
+function updateLangUI() {
+  const isTa = state.lang === "ta";
+  els.langToggleBtn.textContent = isTa ? "தமிழ் ✓ / EN" : "TA / English ✓";
+  els.micLabel.textContent = state.listening
+    ? (isTa ? "🔴 கேட்கிறது..." : "🔴 Listening...")
+    : (isTa ? "🎤 அழுத்திப் பேசுங்கள்" : "🎤 Hold or Tap to Speak");
+  els.micSub.textContent = isTa
+    ? "Hold to speak (Tamil default)"
+    : "Speak in English or Tanglish";
+  els.ledgerHeading.textContent = isTa ? "பாக்கி பட்டியல் / Ledger" : "Customer Balances";
+}
+
+async function loadInitial() {
+  try {
+    state.settings = await api("/api/settings");
+    state.lang = state.settings.default_lang || "ta";
+    els.shopTitle.textContent = state.settings.shop_name || "உதார் வாய்ஸ்";
+  } catch (e) {
+    console.warn(e);
+  }
+  updateLangUI();
+  await refreshLedger();
+}
+
+async function refreshLedger() {
+  const data = await api("/api/ledger");
+  state.customers = data.customers || [];
+  renderLedger();
+}
+
+function renderLedger() {
+  if (!state.customers.length) {
+    els.ledgerList.innerHTML = `<div class="card">No customers yet.</div>`;
+    return;
+  }
+  els.ledgerList.innerHTML = state.customers
+    .map((c) => {
+      const overdueBadge = c.overdue
+        ? `<span class="badge-overdue">${state.lang === "ta" ? "தாமதம் / OVERDUE" : "OVERDUE"}</span>`
+        : "";
+      const demoBadge = c.is_demo ? `<span class="badge-demo">DEMO</span>` : "";
+      return `
+        <button type="button" class="customer-row ${c.overdue ? "overdue" : ""}" data-cid="${c.id}">
+          <div>
+            <div class="cust-name">${escapeHtml(c.name)}${overdueBadge}${demoBadge}</div>
+            <div class="cust-meta">${c.phone ? escapeHtml(c.phone) : "No phone"}</div>
+          </div>
+          <div class="cust-balance">₹${formatAmt(c.balance)}</div>
+        </button>
+      `;
+    })
+    .join("");
+
+  els.ledgerList.querySelectorAll(".customer-row").forEach((btn) => {
+    btn.addEventListener("click", () => openCustomerDetail(Number(btn.dataset.cid)));
+  });
+}
+
+function formatAmt(n) {
+  return Number.isInteger(n) ? String(n) : Number(n).toFixed(2);
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function clearCountdown() {
+  if (state.countdownTimer) {
+    clearInterval(state.countdownTimer);
+    state.countdownTimer = null;
+  }
+}
+
+async function submitText(text) {
+  clearCountdown();
+  const payload = await api("/api/ingest", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, lang: state.lang }),
+  });
+  handleIngestResult(payload, text);
+}
+
+function handleIngestResult(res, rawText) {
+  els.resultCard.classList.remove("hidden");
+
+  if (res.needs_question) {
+    renderQuestionCard(res, rawText);
+    return;
+  }
+
+  if (res.intent === "credit" || res.intent === "payment") {
+    startAutoSaveCountdown(res, rawText);
+    return;
+  }
+
+  if (res.intent === "query") {
+    if (res.customer_id) {
+      openCustomerDetail(res.customer_id);
+    }
+    const totalPending = state.customers.reduce((acc, c) => acc + Math.max(0, c.balance), 0);
+    els.resultCard.innerHTML = `
+      <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
+      <div class="result-en">${escapeHtml(res.caption_en)} — Total pending: ₹${formatAmt(totalPending)}</div>
+      <button type="button" id="dismissCardBtn">OK</button>
+    `;
+    document.getElementById("dismissCardBtn").onclick = () => els.resultCard.classList.add("hidden");
+    return;
+  }
+
+  if (res.intent === "remind" && res.customer_id) {
+    els.resultCard.innerHTML = `
+      <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
+      <div class="result-en">${escapeHtml(res.caption_en)}</div>
+    `;
+    openCustomerDetail(res.customer_id, true);
+  }
+}
+
+function startAutoSaveCountdown(res, rawText) {
+  let remainingMs = 3000;
+  els.resultCard.innerHTML = `
+    <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
+    <div class="result-en">${escapeHtml(res.caption_en)}</div>
+    <div class="countdown-bar"><div class="countdown-fill" id="cdFill"></div></div>
+    <div class="action-row">
+      <button type="button" class="btn-accent" id="saveNowBtn">Save Now</button>
+      <button type="button" class="btn-danger" id="cancelSaveBtn">Undo (Cancel)</button>
+    </div>
+  `;
+
+  const fill = document.getElementById("cdFill");
+  const commitNow = async () => {
+    clearCountdown();
+    const saved = await api("/api/commit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer_id: res.customer_id,
+        type: res.intent,
+        amount: res.amount,
+        raw_text: rawText,
+      }),
+    });
+    state.lastTransactionId = saved.transaction_id;
+    await refreshLedger();
+    els.resultCard.innerHTML = `
+      <div class="result-ta">சேமிக்கப்பட்டது — புதிய பாக்கி ₹${formatAmt(saved.new_balance)}</div>
+      <div class="result-en">Saved! ${escapeHtml(saved.name)} new balance: ₹${formatAmt(saved.new_balance)}</div>
+      <div class="action-row">
+        <button type="button" class="btn-danger" id="undoTxBtn">Undo</button>
+        <button type="button" id="doneTxBtn">Done</button>
+      </div>
+    `;
+    document.getElementById("undoTxBtn").onclick = async () => {
+      const undone = await api("/api/undo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transaction_id: saved.transaction_id }),
+      });
+      await refreshLedger();
+      els.resultCard.innerHTML = `
+        <div class="result-ta">திரும்பப் பெறப்பட்டது (Undo)</div>
+        <div class="result-en">Transaction reversed. Balance: ₹${formatAmt(undone.new_balance)}</div>
+      `;
+    };
+    document.getElementById("doneTxBtn").onclick = () => els.resultCard.classList.add("hidden");
+  };
+
+  document.getElementById("saveNowBtn").onclick = commitNow;
+  document.getElementById("cancelSaveBtn").onclick = () => {
+    clearCountdown();
+    els.resultCard.innerHTML = `
+      <div class="result-ta">ரத்து செய்யப்பட்டது</div>
+      <div class="result-en">Cancelled — nothing was saved.</div>
+    `;
+  };
+
+  state.countdownTimer = setInterval(() => {
+    remainingMs -= 100;
+    fill.style.width = `${Math.max(0, (remainingMs / 3000) * 100)}%`;
+    if (remainingMs <= 0) {
+      commitNow();
+    }
+  }, 100);
+}
+
+function renderQuestionCard(res, rawText) {
+  let buttonsHtml = "";
+
+  if (res.question_type === "ambiguous_name" && res.candidates.length) {
+    buttonsHtml = res.candidates
+      .map(
+        (c) =>
+          `<button type="button" class="btn-primary cand-btn" data-cid="${c.id}" data-cname="${escapeHtml(c.name)}">${escapeHtml(c.name)}</button>`
+      )
+      .join("");
+  } else if (res.question_type === "new_customer") {
+    buttonsHtml = `
+      <button type="button" class="btn-accent" id="addNewCustFromGate">Add "${escapeHtml(res.spoken_name)}"</button>
+      ${res.candidates
+        .map(
+          (c) =>
+            `<button type="button" class="btn-primary cand-btn" data-cid="${c.id}" data-cname="${escapeHtml(c.name)}">Use ${escapeHtml(c.name)} (learn alias)</button>`
+        )
+        .join("")}
+    `;
+  } else if (res.question_type === "high_amount" || res.question_type === "confirm_amount") {
+    buttonsHtml = `
+      <button type="button" class="btn-accent" id="confirmAmtBtn">Yes, ₹${formatAmt(res.amount)}</button>
+    `;
+  } else if (res.question_type === "missing_amount") {
+    buttonsHtml = `
+      <div class="command-form" style="width:100%">
+        <input id="manualAmtInput" type="number" min="1" placeholder="Enter amount (Rs)" />
+        <button type="button" class="btn-accent" id="applyAmtBtn">Confirm</button>
+      </div>
+    `;
+  }
+
+  els.resultCard.innerHTML = `
+    <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
+    <div class="result-en">${escapeHtml(res.caption_en)}</div>
+    <div class="action-row">
+      ${buttonsHtml}
+      <button type="button" class="btn-ghost" id="dismissQBtn">Dismiss</button>
+    </div>
+  `;
+
+  document.getElementById("dismissQBtn").onclick = () => els.resultCard.classList.add("hidden");
+
+  els.resultCard.querySelectorAll(".cand-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const cid = Number(btn.dataset.cid);
+      const cname = btn.dataset.cname;
+      if (res.spoken_name && res.spoken_name.toLowerCase() !== cname.toLowerCase()) {
+        await api("/api/alias", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ customer_id: cid, alias: res.spoken_name }),
+        });
+      }
+      handleIngestResult(
+        {
+          ...res,
+          customer_id: cid,
+          name: cname,
+          needs_question: false,
+          caption_ta: `${cname} — ₹${formatAmt(res.amount || 0)} ${res.intent === "payment" ? "வரவு" : "கடன்"}`,
+          caption_en: `${cname}, Rs ${formatAmt(res.amount || 0)}, ${res.intent}`,
+        },
+        rawText
+      );
+    });
+  });
+
+  const addBtn = document.getElementById("addNewCustFromGate");
+  if (addBtn) {
+    addBtn.onclick = async () => {
+      const created = await api("/api/customers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: res.spoken_name }),
+      });
+      await refreshLedger();
+      handleIngestResult(
+        {
+          ...res,
+          customer_id: created.id,
+          name: created.name,
+          needs_question: res.amount == null,
+          question_type: res.amount == null ? "missing_amount" : null,
+          caption_ta: `${created.name} — ₹${formatAmt(res.amount || 0)}`,
+          caption_en: `${created.name}, Rs ${formatAmt(res.amount || 0)}, ${res.intent}`,
+        },
+        rawText
+      );
+    };
+  }
+
+  const confirmAmtBtn = document.getElementById("confirmAmtBtn");
+  if (confirmAmtBtn) {
+    confirmAmtBtn.onclick = () => {
+      handleIngestResult(
+        {
+          ...res,
+          needs_question: false,
+          caption_ta: `${res.name} — ₹${formatAmt(res.amount)}`,
+          caption_en: `${res.name}, Rs ${formatAmt(res.amount)}, ${res.intent}`,
+        },
+        rawText
+      );
+    };
+  }
+
+  const applyAmtBtn = document.getElementById("applyAmtBtn");
+  if (applyAmtBtn) {
+    applyAmtBtn.onclick = () => {
+      const val = Number(document.getElementById("manualAmtInput").value);
+      if (val > 0) {
+        handleIngestResult(
+          {
+            ...res,
+            amount: val,
+            needs_question: false,
+            caption_ta: `${res.name} — ₹${formatAmt(val)}`,
+            caption_en: `${res.name}, Rs ${formatAmt(val)}, ${res.intent}`,
+          },
+          rawText
+        );
+      }
+    };
+  }
+}
+
+async function openCustomerDetail(cid, autoRemind = false) {
+  const detail = await api(`/api/customers/${cid}`);
+  const txHtml = detail.transactions.length
+    ? detail.transactions
+        .map(
+          (t) => `
+      <div class="tx-item ${t.is_undone ? "tx-undone" : ""}">
+        <div>
+          <strong>${t.type.toUpperCase()}</strong> ₹${formatAmt(t.amount)}
+          <div class="cust-meta">${escapeHtml(t.raw_text || "")}</div>
+        </div>
+        ${!t.is_undone ? `<button type="button" class="btn-ghost undo-item-btn" data-tid="${t.id}">Undo</button>` : ""}
+      </div>
+    `
+        )
+        .join("")
+    : `<div class="note">No transactions yet.</div>`;
+
+  els.detailContent.innerHTML = `
+    <div class="section-header">
+      <div>
+        <h2 style="margin:0">${escapeHtml(detail.name)}</h2>
+        <div class="cust-meta">Balance: ₹${formatAmt(detail.balance)} ${detail.aliases.length ? "| Aliases: " + escapeHtml(detail.aliases.join(", ")) : ""}</div>
+      </div>
+      <button type="button" id="closeDetailBtn">✕</button>
+    </div>
+    <div class="action-row" style="margin-bottom:12px">
+      <button type="button" class="btn-accent" id="remindBtn">📲 Remind (WhatsApp)</button>
+    </div>
+    <div id="remindArea"></div>
+    <h3>History</h3>
+    ${txHtml}
+  `;
+
+  els.detailSheet.classList.remove("hidden");
+  document.getElementById("closeDetailBtn").onclick = () => els.detailSheet.classList.add("hidden");
+
+  els.detailContent.querySelectorAll(".undo-item-btn").forEach((btn) => {
+    btn.onclick = async () => {
+      await api("/api/undo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transaction_id: Number(btn.dataset.tid) }),
+      });
+      await refreshLedger();
+      openCustomerDetail(cid);
+    };
+  });
+
+  const loadReminder = async () => {
+    const rem = await api(`/api/remind/${cid}?lang=${state.lang}`);
+    const area = document.getElementById("remindArea");
+    const reviewNote = rem.tamil_needs_review
+      ? `<div class="note">Note: Tamil template should be reviewed by a native speaker.</div>`
+      : "";
+    if (rem.has_phone && rem.wa_me_url) {
+      area.innerHTML = `
+        <div class="reminder-box">${escapeHtml(rem.message)}</div>
+        ${reviewNote}
+        <a href="${rem.wa_me_url}" target="_blank" rel="noopener">
+          <button type="button" class="btn-accent" style="width:100%">Open WhatsApp (wa.me)</button>
+        </a>
+      `;
+    } else {
+      area.innerHTML = `
+        <div class="reminder-box">${escapeHtml(rem.message)}</div>
+        <div class="note">No phone saved — remind in person or copy message.</div>
+        ${reviewNote}
+        <button type="button" class="btn-primary" id="copyRemBtn" style="width:100%;margin-top:8px">Copy Message</button>
+      `;
+      document.getElementById("copyRemBtn").onclick = () => navigator.clipboard?.writeText(rem.message);
+    }
+  };
+
+  document.getElementById("remindBtn").onclick = loadReminder;
+  if (autoRemind) loadReminder();
+}
+
+function setupSpeech() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    els.speechNote.textContent = "Browser speech recognition unavailable here — use the text/Wispr Flow box or sample buttons.";
+    return;
+  }
+
+  const startListening = () => {
+    if (state.listening) return;
+    const rec = new SpeechRec();
+    rec.lang = state.lang === "ta" ? "ta-IN" : "en-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    state.recognition = rec;
+    state.listening = true;
+    els.micBtn.classList.add("listening");
+    updateLangUI();
+
+    rec.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      els.commandInput.value = transcript;
+      submitText(transcript);
+    };
+    rec.onerror = (event) => {
+      els.speechNote.textContent = `Speech error (${event.error}) — try again or use the text box.`;
+    };
+    rec.onend = () => {
+      state.listening = false;
+      els.micBtn.classList.remove("listening");
+      updateLangUI();
+    };
+    try {
+      rec.start();
+    } catch {
+      state.listening = false;
+      els.micBtn.classList.remove("listening");
+      updateLangUI();
+    }
+  };
+
+  els.micBtn.addEventListener("click", () => {
+    if (state.listening && state.recognition) {
+      state.recognition.stop();
+    } else {
+      startListening();
+    }
+  });
+
+  if (new URLSearchParams(window.location.search).get("listen") === "1") {
+    startListening();
+  }
+}
+
+els.langToggleBtn.addEventListener("click", () => {
+  state.lang = state.lang === "ta" ? "en" : "ta";
+  updateLangUI();
+  renderLedger();
+});
+
+els.commandForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = els.commandInput.value.trim();
+  submitText(text);
+});
+
+document.querySelectorAll(".sample-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    els.commandInput.value = chip.dataset.text;
+    submitText(chip.dataset.text);
+  });
+});
+
+els.addCustBtn.addEventListener("click", async () => {
+  const name = prompt("Customer name:");
+  if (!name || !name.trim()) return;
+  const phone = prompt("Phone (optional):") || null;
+  await api("/api/customers", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: name.trim(), phone }),
+  });
+  await refreshLedger();
+});
+
+els.settingsBtn.addEventListener("click", async () => {
+  const s = await api("/api/settings");
+  document.getElementById("setShopName").value = s.shop_name;
+  document.getElementById("setUpi").value = s.upi_id;
+  document.getElementById("setOverdue").value = s.overdue_days;
+  document.getElementById("setLang").value = s.default_lang;
+  els.settingsSheet.classList.remove("hidden");
+});
+
+els.closeSettingsBtn.addEventListener("click", () => els.settingsSheet.classList.add("hidden"));
+
+els.settingsForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const updated = await api("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      shop_name: document.getElementById("setShopName").value,
+      upi_id: document.getElementById("setUpi").value,
+      overdue_days: Number(document.getElementById("setOverdue").value),
+      default_lang: document.getElementById("setLang").value,
+    }),
+  });
+  state.settings = updated;
+  state.lang = updated.default_lang;
+  els.shopTitle.textContent = updated.shop_name;
+  els.settingsSheet.classList.add("hidden");
+  updateLangUI();
+  await refreshLedger();
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+setupSpeech();
+loadInitial();

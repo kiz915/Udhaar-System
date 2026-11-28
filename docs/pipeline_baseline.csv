@@ -1,0 +1,2 @@
+step,heldout_n,heldout_intent_acc,heldout_name_acc,heldout_amount_acc,audio_n_clips,audio_intent_acc,audio_amount_acc,scripted_n,share_needing_correction,avg_taps_per_entry,p95_latency_ms
+baseline,not run,not run,not run,not run,not run,not run,not run,34,0.0882,1.088,3.907

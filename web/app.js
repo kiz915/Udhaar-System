@@ -1379,61 +1379,60 @@ els.ttsToggleBtn.addEventListener("click", () => {
 
 document.getElementById("ledgerSearchInput")?.addEventListener("input", (e) => {
   state.ledgerSearch = e.target.value || "";
-  const todayBtn = document.getElementById("todaySummaryBtn");
-  if (todayBtn) {
-    todayBtn.onclick = async () => {
-      const s = await api(`/api/daily-summary?lang=${state.lang}`);
-      speakText(s.text);
-      els.resultCard.classList.remove("hidden");
-      els.resultCard.innerHTML = `
-        <div class="result-ta">${escapeHtml(s.text_ta)}</div>
-        <div class="result-en">${escapeHtml(s.text_en)}</div>
-        <button type="button" id="closeTodayBtn">Close</button>
-      `;
-      document.getElementById("closeTodayBtn").onclick = () => els.resultCard.classList.add("hidden");
-    };
-  }
+  renderLedger();
+});
 
-  const rf = document.getElementById("restoreFileInput");
-  if (rf) {
-    rf.onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const box = document.getElementById("restorePreviewBox");
-      try {
-        const backupObj = JSON.parse(await file.text());
-        const dry = await api("/api/restore", {
+const todayBtn = document.getElementById("todaySummaryBtn");
+if (todayBtn) {
+  todayBtn.onclick = async () => {
+    const s = await api(`/api/daily-summary?lang=${state.lang}`);
+    speakText(s.text);
+    els.resultCard.classList.remove("hidden");
+    els.resultCard.innerHTML = `
+      <div class="result-ta">${escapeHtml(s.text_ta)}</div>
+      <div class="result-en">${escapeHtml(s.text_en)}</div>
+      <button type="button" id="closeTodayBtn">Close</button>
+    `;
+    document.getElementById("closeTodayBtn").onclick = () => els.resultCard.classList.add("hidden");
+  };
+}
+
+const rf = document.getElementById("restoreFileInput");
+if (rf) {
+  rf.onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const box = document.getElementById("restorePreviewBox");
+    try {
+      const backupObj = JSON.parse(await file.text());
+      const dry = await api("/api/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ backup: backupObj, confirm: false }),
+      });
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="note">Dry-run: ${dry.counts.customers} customers, ${dry.counts.transactions} transactions, ${dry.counts.aliases} aliases. Replace current data?</div>
+        <div class="action-row">
+          <button type="button" class="btn-danger" id="confirmRestoreBtn">Confirm Replace</button>
+          <button type="button" class="btn-ghost" id="cancelRestoreBtn">Cancel</button>
+        </div>
+      `;
+      document.getElementById("cancelRestoreBtn").onclick = () => box.classList.add("hidden");
+      document.getElementById("confirmRestoreBtn").onclick = async () => {
+        await api("/api/restore", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ backup: backupObj, confirm: false }),
+          body: JSON.stringify({ backup: backupObj, confirm: true }),
         });
-        box.classList.remove("hidden");
-        box.innerHTML = `
-          <div class="note">Dry-run: ${dry.counts.customers} customers, ${dry.counts.transactions} transactions, ${dry.counts.aliases} aliases. Replace current data?</div>
-          <div class="action-row">
-            <button type="button" class="btn-danger" id="confirmRestoreBtn">Confirm Replace</button>
-            <button type="button" class="btn-ghost" id="cancelRestoreBtn">Cancel</button>
-          </div>
-        `;
-        document.getElementById("cancelRestoreBtn").onclick = () => box.classList.add("hidden");
-        document.getElementById("confirmRestoreBtn").onclick = async () => {
-          await api("/api/restore", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ backup: backupObj, confirm: true }),
-          });
-          box.innerHTML = `<div class="note">Restore completed.</div>`;
-          await refreshLedger();
-        };
-      } catch (err) {
-        box.classList.remove("hidden");
-        box.innerHTML = `<div class="note" style="color:#f87171">${escapeHtml(err.message || "Invalid backup file")}</div>`;
-      }
-    };
-  }
-
-  renderLedger();
-  renderCollectFirst();
+        box.innerHTML = `<div class="note">Restore completed.</div>`;
+        await refreshLedger();
+      };
+    } catch (err) {
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="note" style="color:#f87171">${escapeHtml(err.message || "Invalid backup file")}</div>`;
+    }
+  };
 }
 
 async function renderCollectFirst() {
@@ -1467,10 +1466,12 @@ async function renderCollectFirst() {
   } catch {
     el.classList.add("hidden");
   }
-});
+}
 
 document.querySelectorAll(".filter-pill").forEach((pill) => {
   pill.addEventListener("click", () => {
+    document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+    pill.classList.add("active");
     state.ledgerFilter = pill.dataset.filter || "all";
     renderLedger();
   });
@@ -1525,94 +1526,8 @@ document.getElementById("remindAllBtn")?.addEventListener("click", async () => {
 els.langToggleBtn.addEventListener("click", () => {
   state.lang = state.lang === "ta" ? "en" : "ta";
   updateLangUI();
-  const todayBtn = document.getElementById("todaySummaryBtn");
-  if (todayBtn) {
-    todayBtn.onclick = async () => {
-      const s = await api(`/api/daily-summary?lang=${state.lang}`);
-      speakText(s.text);
-      els.resultCard.classList.remove("hidden");
-      els.resultCard.innerHTML = `
-        <div class="result-ta">${escapeHtml(s.text_ta)}</div>
-        <div class="result-en">${escapeHtml(s.text_en)}</div>
-        <button type="button" id="closeTodayBtn">Close</button>
-      `;
-      document.getElementById("closeTodayBtn").onclick = () => els.resultCard.classList.add("hidden");
-    };
-  }
-
-  const rf = document.getElementById("restoreFileInput");
-  if (rf) {
-    rf.onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const box = document.getElementById("restorePreviewBox");
-      try {
-        const backupObj = JSON.parse(await file.text());
-        const dry = await api("/api/restore", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ backup: backupObj, confirm: false }),
-        });
-        box.classList.remove("hidden");
-        box.innerHTML = `
-          <div class="note">Dry-run: ${dry.counts.customers} customers, ${dry.counts.transactions} transactions, ${dry.counts.aliases} aliases. Replace current data?</div>
-          <div class="action-row">
-            <button type="button" class="btn-danger" id="confirmRestoreBtn">Confirm Replace</button>
-            <button type="button" class="btn-ghost" id="cancelRestoreBtn">Cancel</button>
-          </div>
-        `;
-        document.getElementById("cancelRestoreBtn").onclick = () => box.classList.add("hidden");
-        document.getElementById("confirmRestoreBtn").onclick = async () => {
-          await api("/api/restore", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ backup: backupObj, confirm: true }),
-          });
-          box.innerHTML = `<div class="note">Restore completed.</div>`;
-          await refreshLedger();
-        };
-      } catch (err) {
-        box.classList.remove("hidden");
-        box.innerHTML = `<div class="note" style="color:#f87171">${escapeHtml(err.message || "Invalid backup file")}</div>`;
-      }
-    };
-  }
-
   renderLedger();
   renderCollectFirst();
-}
-
-async function renderCollectFirst() {
-  const el = document.getElementById("collectFirstCard");
-  if (!el || !state.settings?.feature_collect_priority) {
-    if (el) el.classList.add("hidden");
-    return;
-  }
-  const hideDemo = state.settings?.feature_onboarding && !state.settings?.show_demo_data;
-  if (hideDemo) {
-    el.classList.add("hidden");
-    return;
-  }
-  try {
-    const data = await api("/api/collect-priority?limit=5");
-    const items = data.items || [];
-    if (!items.length) {
-      el.classList.add("hidden");
-      return;
-    }
-    el.classList.remove("hidden");
-    el.innerHTML = `
-      <div style="font-weight:600;margin-bottom:6px">${state.lang === "ta" ? "முதலில் வசூலிக்க (Collect first)" : "Collect first (Top 5)"}</div>
-      ${items.map((it) => `
-        <div class="cust-meta" style="display:flex;justify-content:space-between;padding:2px 0">
-          <span><strong>${escapeHtml(it.name)}</strong> — ${escapeHtml(state.lang === "ta" ? it.explanation_ta : it.explanation_en)}</span>
-          <span>Score: ${it.score}</span>
-        </div>
-      `).join("")}
-    `;
-  } catch {
-    el.classList.add("hidden");
-  }
 });
 
 els.commandForm.addEventListener("submit", (e) => {

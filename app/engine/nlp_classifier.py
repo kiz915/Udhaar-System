@@ -50,43 +50,59 @@ def _extract_ngrams(text: str) -> list[str]:
 
 
 class NgramIntentClassifier:
-    """Multinomial Naive Bayes with TF-IDF-style sublinear weighting on char+word n-grams."""
+    """IDF-weighted Multinomial Naive Bayes on char 3-5 grams + word 1-2 grams."""
 
     def __init__(self) -> None:
         self.classes: list[str] = []
         self.class_log_prior: dict[str, float] = {}
         self.feat_log_prob: dict[str, dict[str, float]] = {}
         self.default_log_prob: dict[str, float] = {}
+        self.idf: dict[str, float] = {}
         self.vocab: set[str] = set()
         self.n_samples: int = 0
 
     def fit(self, samples: list[tuple[str, str]]) -> None:
         self.n_samples = len(samples)
         class_counts: Counter[str] = Counter()
-        feat_counts: dict[str, Counter[str]] = {}
-        total_feats: Counter[str] = Counter()
+        doc_freq: Counter[str] = Counter()
+        sample_grams: list[tuple[str, list[str]]] = []
 
         for text, label in samples:
             class_counts[label] += 1
-            if label not in feat_counts:
-                feat_counts[label] = Counter()
-            grams = set(_extract_ngrams(text))
+            grams = list(set(_extract_ngrams(text)))
+            sample_grams.append((label, grams))
             for g in grams:
-                feat_counts[label][g] += 1
-                total_feats[label] += 1
+                doc_freq[g] += 1
                 self.vocab.add(g)
+
+        # Smooth IDF so high-signal intent phrases outweigh common fillers
+        self.idf = {
+            g: 1.0 + math.log((1.0 + self.n_samples) / (1.0 + df))
+            for g, df in doc_freq.items()
+        }
+
+        feat_weights: dict[str, dict[str, float]] = {c: {} for c in class_counts}
+        total_weights: Counter[str] = Counter()
+
+        for label, grams in sample_grams:
+            for g in grams:
+                # Weight word bigrams and word unigrams higher than individual char n-grams
+                w_mult = 2.0 if g.startswith("w2:") else (1.5 if g.startswith("w:") else 0.7)
+                wt = self.idf[g] * w_mult
+                feat_weights[label][g] = feat_weights[label].get(g, 0.0) + wt
+                total_weights[label] += wt
 
         self.classes = sorted(class_counts.keys())
         vocab_size = max(1, len(self.vocab))
-        alpha = 0.5  # Lidstone smoothing
+        alpha = 0.35
 
         for c in self.classes:
             self.class_log_prior[c] = math.log(class_counts[c] / self.n_samples)
-            denom = total_feats[c] + alpha * vocab_size
+            denom = total_weights[c] + alpha * vocab_size
             self.default_log_prob[c] = math.log(alpha / denom)
             self.feat_log_prob[c] = {
-                g: math.log((cnt + alpha) / denom)
-                for g, cnt in feat_counts[c].items()
+                g: math.log((wt + alpha) / denom)
+                for g, wt in feat_weights[c].items()
             }
 
     def predict(self, text: str) -> dict[str, Any]:

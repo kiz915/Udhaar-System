@@ -62,3 +62,23 @@ def test_natural_utterance_end_to_end_ingest(client: TestClient) -> None:
     assert res["name"] == "Selvi"
     assert res["amount"] == 200.0
     assert res["needs_question"] is False
+
+
+def test_unseen_natural_utterances_generalization() -> None:
+    """Verify IDF-weighted NLP generalizes to unseen natural Tamil/Tanglish/English."""
+    unseen = [
+        ("Selvi bought groceries 320 on tab", "credit"),
+        ("Karthik gpay pannitaar 450", "payment"),
+        ("Lakshmi phonepe pannitaa 200", "payment"),
+        ("Selvi-oda kanakku la 180 serthu", "credit"),
+        ("who has not paid yet", "query"),
+        ("notify Selvi on whatsapp", "remind"),
+        ("செல்வி ஜிபே பண்ணிட்டார் 300", "payment"),
+        ("கார்த்திக் கடன் அடைச்சிட்டார் 500", "payment"),
+    ]
+    correct = 0
+    for text, exp in unseen:
+        pred = parser.parse_utterance(text)["intent"]
+        if pred == exp:
+            correct += 1
+    assert correct >= 7, f"Expected >=7/8 unseen natural utterances right, got {correct}/8"

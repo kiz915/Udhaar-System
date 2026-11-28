@@ -63,6 +63,7 @@ def init_db() -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
                 alias TEXT NOT NULL,
+                source_heard TEXT,
                 created_at TEXT NOT NULL,
                 UNIQUE(customer_id, alias)
             );
@@ -85,6 +86,11 @@ def init_db() -> None:
                 "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
                 (key, value),
             )
+
+        # Safe migration: add source_heard column if it does not exist yet
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(aliases)").fetchall()}
+        if "source_heard" not in cols:
+            conn.execute("ALTER TABLE aliases ADD COLUMN source_heard TEXT")
 
         existing = conn.execute("SELECT COUNT(*) AS c FROM customers").fetchone()["c"]
         if existing == 0:
@@ -366,7 +372,7 @@ def undo_transaction(transaction_id: int) -> dict[str, Any] | None:
     }
 
 
-def add_alias(customer_id: int, alias: str) -> dict[str, Any] | None:
+def add_alias(customer_id: int, alias: str, source_heard: str | None = None) -> dict[str, Any] | None:
     """Attach a spoken name variant to an existing customer."""
     clean_alias = alias.strip().lower()
     if not clean_alias:
@@ -377,8 +383,8 @@ def add_alias(customer_id: int, alias: str) -> dict[str, Any] | None:
         if not cust:
             return None
         conn.execute(
-            "INSERT OR IGNORE INTO aliases (customer_id, alias, created_at) VALUES (?, ?, ?)",
-            (customer_id, clean_alias, now),
+            "INSERT OR IGNORE INTO aliases (customer_id, alias, source_heard, created_at) VALUES (?, ?, ?, ?)",
+            (customer_id, clean_alias, source_heard, now),
         )
     return {"customer_id": customer_id, "name": cust["name"], "alias": clean_alias}
 

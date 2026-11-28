@@ -37,5 +37,16 @@ services:
       - app
     restart: unless-stopped
 
+  nlp:
+    profiles: ["nlp"]
+    build:
+      context: .
+      dockerfile: nlp/Dockerfile
+    environment:
+      - NLP_MODEL=${NLP_MODEL:-distilbert/distilbert-base-multilingual-cased}
+      - NLP_OUT_DIR=/data/nlp_model
+    volumes:
+      - udhaar_data:/data
+
 volumes:
   udhaar_data:

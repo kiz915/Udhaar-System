@@ -1,7 +1,13 @@
-"""Safety gate: never save a guess; ask on unclear amount or ambiguous name."""
+"""Safety gate: never save a guess; ask on unclear amount or ambiguous name.
+
+2-turn dialogue: when the gate fires one question, the owner's short reply
+fills the missing field.  Sessions are keyed ONLY by the X-Session-Id header
+(never by IP).  Sessions expire after SESSION_TTL_SECONDS.
+"""
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from app import db
@@ -9,6 +15,12 @@ from app.engine.aliases import match_customer
 from app.engine.parser import parse_utterance
 
 HIGH_AMOUNT_THRESHOLD = 2000.0
+SESSION_TTL_SECONDS = 60.0
+
+# Module-level session store: {session_id: {"expires": float, "intent": str|None,
+#                                            "customer_id": int|None, "amount": float|None,
+#                                            "spoken_name": str|None}}
+_SESSION: dict[str, dict[str, Any]] = {}
 
 
 def _bilingual_captions(
@@ -52,8 +64,46 @@ def _bilingual_captions(
     return ("புரியவில்லை, மீண்டும் சொல்லவும்", "Couldn't understand, please try again")
 
 
-def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
-    """Run parser + customer matching + safety rules without saving to DB."""
+def _session_get(session_id: str | None) -> dict[str, Any] | None:
+    """Return a live session context, evicting expired sessions."""
+    now = time.time()
+    expired = [k for k, v in _SESSION.items() if v["expires"] < now]
+    for k in expired:
+        del _SESSION[k]
+    if not session_id or session_id not in _SESSION:
+        return None
+    ctx = _SESSION[session_id]
+    if ctx["expires"] < now:
+        del _SESSION[session_id]
+        return None
+    return ctx
+
+
+def _session_save(session_id: str | None, data: dict[str, Any]) -> None:
+    """Save or update a session context (overwrites TTL)."""
+    if not session_id:
+        return
+    _SESSION[session_id] = {**data, "expires": time.time() + SESSION_TTL_SECONDS}
+
+
+def _session_clear(session_id: str | None) -> None:
+    if session_id and session_id in _SESSION:
+        del _SESSION[session_id]
+
+
+def evaluate_utterance(
+    text: str,
+    lang: str = "ta",
+    session_id: str | None = None,
+) -> dict[str, Any]:
+    """Run parser + customer matching + safety rules without saving to DB.
+
+    When session_id is provided, a 2-turn dialogue is supported:
+    - After the gate fires one question, the owner's short reply fills the
+      missing field from the previous turn's context.
+    - Sessions expire after SESSION_TTL_SECONDS seconds.
+    - Sessions are keyed ONLY by X-Session-Id (never by IP).
+    """
     parsed = parse_utterance(text)
     intent = parsed["intent"]
     secondary_intent = parsed["secondary_intent"]
@@ -61,6 +111,18 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
     amount = parsed["amount"]
     amount_conf = parsed["amount_confidence"]
     intent_conf = parsed["intent_confidence"]
+
+    # --- 2-turn dialogue: merge missing fields from previous turn ---
+    ctx = _session_get(session_id)
+    if ctx:
+        if intent is None and ctx.get("intent"):
+            intent = ctx["intent"]
+            intent_conf = 0.9
+        if spoken_name is None and ctx.get("spoken_name"):
+            spoken_name = ctx["spoken_name"]
+        if amount is None and ctx.get("amount") is not None:
+            amount = ctx["amount"]
+            amount_conf = ctx.get("amount_conf", 0.85)
 
     # 1. Silence or unintelligible speech
     if not text.strip() or (intent is None and spoken_name is None and amount is None):
@@ -80,10 +142,15 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
             "secondary_intent": None,
             "caption_ta": "சரியாக கேட்கவில்லை, மீண்டும் சொல்லவும்",
             "caption_en": "Couldn't hear, please try again",
+            "session_id": session_id,
         }
 
-    # 2. Unclear intent
+    # 2. Unclear intent — save context so owner can reply just "kadan"
     if intent is None or intent_conf < 0.6:
+        _session_save(
+            session_id,
+            {"intent": None, "spoken_name": spoken_name, "amount": amount, "amount_conf": amount_conf},
+        )
         return {
             "intent": None,
             "customer_id": None,
@@ -98,6 +165,7 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
             "secondary_intent": None,
             "caption_ta": "கடனா அல்லது வரவா? (Credit or Payment?)",
             "caption_en": "Unclear action — is this Credit or Payment?",
+            "session_id": session_id,
         }
 
     # 3. Customer matching (for credit, payment, remind, or named query)
@@ -117,6 +185,10 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
         elif match["status"] == "ambiguous":
             candidates = match["candidates"]
             q_text = f"Which {spoken_name}?"
+            _session_save(
+                session_id,
+                {"intent": intent, "spoken_name": spoken_name, "amount": amount, "amount_conf": amount_conf},
+            )
             return {
                 "intent": intent,
                 "customer_id": None,
@@ -131,6 +203,7 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
                 "secondary_intent": secondary_intent,
                 "caption_ta": f"எந்த {spoken_name}? தேர்வு செய்யவும்",
                 "caption_en": q_text,
+                "session_id": session_id,
             }
         else:
             # Unknown customer -> ask to add new or pick existing
@@ -149,8 +222,13 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
                 "secondary_intent": secondary_intent,
                 "caption_ta": f"புதிய வாடிக்கையாளர் '{spoken_name}' சேர்க்கவா?",
                 "caption_en": q_text,
+                "session_id": session_id,
             }
     elif intent in ("credit", "payment", "remind"):
+        _session_save(
+            session_id,
+            {"intent": intent, "spoken_name": None, "amount": amount, "amount_conf": amount_conf},
+        )
         return {
             "intent": intent,
             "customer_id": None,
@@ -165,11 +243,16 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
             "secondary_intent": secondary_intent,
             "caption_ta": "எந்த வாடிக்கையாளர்?",
             "caption_en": "Which customer is this for?",
+            "session_id": session_id,
         }
 
     # 4. Amount validation for credit/payment
     if intent in ("credit", "payment"):
         if amount is None or amount <= 0:
+            _session_save(
+                session_id,
+                {"intent": intent, "spoken_name": spoken_name, "amount": None, "amount_conf": 0.0},
+            )
             return {
                 "intent": intent,
                 "customer_id": customer_id,
@@ -184,10 +267,15 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
                 "secondary_intent": secondary_intent,
                 "caption_ta": f"{resolved_name} — எவ்வளவு ரூபாய்?",
                 "caption_en": f"How much for {resolved_name}?",
+                "session_id": session_id,
             }
         if amount_conf < 0.7:
             amt_disp = int(amount) if float(amount).is_integer() else amount
             q_text = f"Did you say {amt_disp}?"
+            _session_save(
+                session_id,
+                {"intent": intent, "spoken_name": spoken_name, "amount": amount, "amount_conf": amount_conf},
+            )
             return {
                 "intent": intent,
                 "customer_id": customer_id,
@@ -202,6 +290,7 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
                 "secondary_intent": secondary_intent,
                 "caption_ta": f"₹{amt_disp} சரியா?",
                 "caption_en": q_text,
+                "session_id": session_id,
             }
         if amount > HIGH_AMOUNT_THRESHOLD:
             amt_disp = int(amount) if float(amount).is_integer() else amount
@@ -220,6 +309,7 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
                 "secondary_intent": secondary_intent,
                 "caption_ta": f"பெரிய தொகை ₹{amt_disp} — உறுதிப்படுத்தவும்",
                 "caption_en": q_text,
+                "session_id": session_id,
             }
 
     # 5. Two intents in one sentence -> handle first, ask about second
@@ -235,6 +325,9 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
         question = f"Also run '{secondary_intent}' after this?"
         question_type = "secondary_intent"
 
+    # Successful resolution — clear session context
+    _session_clear(session_id)
+
     return {
         "intent": intent,
         "customer_id": customer_id,
@@ -249,4 +342,5 @@ def evaluate_utterance(text: str, lang: str = "ta") -> dict[str, Any]:
         "secondary_intent": secondary_intent,
         "caption_ta": cap_ta,
         "caption_en": cap_en,
+        "session_id": session_id,
     }

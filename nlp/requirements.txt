@@ -1,0 +1,5 @@
+transformers==4.44.2
+torch==2.5.1
+sentencepiece==0.2.0
+huggingface-hub==0.26.2
+scikit-learn==1.5.2

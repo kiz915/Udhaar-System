@@ -1,0 +1,4 @@
+{
+  "_note": "Common ASR transcription confusions: heard_form -> intended_form. Used in phonetic normalisation and name matching. Populated from bakeoff_asr.py mistakes.",
+  "confusions": {}
+}

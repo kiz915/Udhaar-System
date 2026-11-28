@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
@@ -42,6 +44,7 @@ class CommitRequest(BaseModel):
     type: Literal["credit", "payment"]
     amount: float = Field(..., gt=0)
     raw_text: str = ""
+    heard_name: str | None = None  # spoken name the ASR heard; saved as alias automatically
 
 
 class UndoRequest(BaseModel):
@@ -58,6 +61,14 @@ class SettingsUpdate(BaseModel):
     upi_id: str | None = None
     overdue_days: int | None = Field(default=None, ge=1, le=365)
     default_lang: Literal["ta", "en"] | None = None
+
+
+class BenchSaveRequest(BaseModel):
+    id: str = Field(..., min_length=1, max_length=32)
+    speaker: str = Field(default="speaker1", max_length=64)
+    transcript: str = Field(default="")
+    lang: str = Field(default="ta-IN")
+    latency_s: float = Field(default=0.0, ge=0.0)
 
 
 @app.get("/health")
@@ -122,7 +133,7 @@ async def api_ingest(
                 "caption_en": str(exc),
             }
 
-    return gate.evaluate_utterance(text=text, lang=active_lang)
+    return gate.evaluate_utterance(text=text, lang=active_lang, session_id=request.headers.get("x-session-id"))
 
 
 @app.get("/api/ledger")
@@ -148,7 +159,11 @@ def api_create_customer(payload: CustomerCreate) -> dict[str, object]:
 
 @app.post("/api/commit")
 def api_commit(payload: CommitRequest) -> dict[str, object]:
-    """Save a confirmed credit or payment and return the new balance."""
+    """Save a confirmed credit or payment and return the new balance.
+
+    If `heard_name` is provided and differs from the saved customer name,
+    it is automatically saved as an alias (confidence-weighted auto-learning).
+    """
     result = db.commit_transaction(
         customer_id=payload.customer_id,
         tx_type=payload.type,
@@ -157,6 +172,14 @@ def api_commit(payload: CommitRequest) -> dict[str, object]:
     )
     if not result:
         raise HTTPException(status_code=404, detail="Customer not found")
+
+    # Auto-alias: if the spoken name differs from the canonical name, save it
+    if payload.heard_name and payload.heard_name.strip():
+        heard = payload.heard_name.strip().lower()
+        canonical = (result.get("name") or "").strip().lower()
+        if heard != canonical:
+            db.add_alias(payload.customer_id, heard, source_heard=payload.heard_name)
+
     return result
 
 
@@ -183,14 +206,42 @@ def api_remind(
     customer_id: int,
     lang: Literal["ta", "en"] = Query(default="ta"),
 ) -> dict[str, object]:
-    """Build a polite Tamil/English reminder message and prefilled wa.me link."""
+    """Build a tiered Tamil/English reminder message and prefilled wa.me link.
+
+    Tier is chosen by days_overdue:
+      1–7  -> polite,  8–14 -> gentle,  >14 -> direct
+    """
     detail = db.get_customer_detail(customer_id)
     if not detail:
         raise HTTPException(status_code=404, detail="Customer not found")
 
     settings = db.get_settings()
     templates = json.loads(TEMPLATES_PATH.read_text(encoding="utf-8"))
-    template = templates.get(lang, templates["ta"])
+
+    # Compute days overdue for tiering
+    ledger = db.get_ledger()
+    cust_row = next((c for c in ledger if c["id"] == customer_id), None)
+    days_overdue = 0
+    if cust_row and cust_row.get("last_activity"):
+        try:
+            last_dt = datetime.fromisoformat(cust_row["last_activity"])
+            if last_dt.tzinfo is None:
+                last_dt = last_dt.replace(tzinfo=timezone.utc)
+            days_overdue = (datetime.now(timezone.utc) - last_dt).days
+        except ValueError:
+            days_overdue = 0
+
+    # Select template tier
+    if days_overdue > 14:
+        tier = "direct"
+    elif days_overdue > 7:
+        tier = "gentle"
+    else:
+        tier = "polite"
+
+    # Pick tiered template, fall back to base template
+    tier_key = f"{lang}_{tier}"
+    template = templates.get(tier_key) or templates.get(lang) or templates["ta"]
 
     amount_val = max(0, detail["balance"])
     amount_str = str(int(amount_val)) if float(amount_val).is_integer() else f"{amount_val:.2f}"
@@ -212,6 +263,8 @@ def api_remind(
         "customer_name": detail["name"],
         "balance": detail["balance"],
         "lang": lang,
+        "tier": tier,
+        "days_overdue": days_overdue,
         "message": message,
         "has_phone": bool(phone_digits),
         "wa_me_url": wa_link,
@@ -241,6 +294,34 @@ def api_demo_reset() -> dict[str, object]:
 def index() -> FileResponse:
     """Serve the main PWA entry page."""
     return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/bench")
+def bench_page() -> FileResponse:
+    """Serve the browser ASR bake-off capture page."""
+    return FileResponse(WEB_DIR / "bench.html")
+
+
+@app.get("/api/bench/sentences")
+def api_bench_sentences() -> dict[str, object]:
+    """Return sample sentences from app/tests/sentences.csv for /bench."""
+    csv_path = Path(__file__).resolve().parent / "tests" / "sentences.csv"
+    with csv_path.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    return {"sentences": rows}
+
+
+@app.post("/api/bench/save")
+def api_bench_save(payload: BenchSaveRequest) -> dict[str, str]:
+    """Append a browser speech transcript to app/tests/browser_transcripts.csv."""
+    out_csv = Path(__file__).resolve().parent / "tests" / "browser_transcripts.csv"
+    write_header = not out_csv.exists()
+    with out_csv.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=["id", "speaker", "transcript", "lang", "latency_s"])
+        if write_header:
+            writer.writeheader()
+        writer.writerow(payload.model_dump())
+    return {"status": "ok"}
 
 
 @app.get("/manifest.json")

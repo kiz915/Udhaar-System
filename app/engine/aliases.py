@@ -2,9 +2,35 @@
 
 from __future__ import annotations
 
+import json
 import re
 from difflib import SequenceMatcher
+from pathlib import Path
 from typing import Any
+
+CONFUSIONS_PATH = Path(__file__).resolve().parent / "lexicon" / "confusions.json"
+
+
+def _load_confusions() -> dict[str, str]:
+    """Load heard_form -> intended_form ASR confusion pairs from confusions.json."""
+    if not CONFUSIONS_PATH.exists():
+        return {}
+    try:
+        data = json.loads(CONFUSIONS_PATH.read_text(encoding="utf-8"))
+        raw = data.get("confusions", {})
+        return {str(k).strip().lower(): str(v).strip().lower() for k, v in raw.items() if k and v}
+    except Exception:
+        return {}
+
+
+CONFUSIONS: dict[str, str] = _load_confusions()
+
+
+def reload_confusions() -> dict[str, str]:
+    """Reload confusions.json (used in tests or after lexicon updates)."""
+    global CONFUSIONS
+    CONFUSIONS = _load_confusions()
+    return CONFUSIONS
 
 # Lightweight Tamil Unicode -> Latin phonetic transliteration for name comparison
 _TAMIL_VOWELS = {
@@ -59,7 +85,15 @@ def strip_case_suffix(token: str) -> str:
 
 def phonetic_norm(name: str) -> str:
     """Normalize Tamil/Tanglish/English names to a comparable phonetic key."""
-    latin = transliterate_tamil(name.lower())
+    raw_lower = name.lower().strip()
+    # Apply exact or token-level ASR confusion mappings first
+    if raw_lower in CONFUSIONS:
+        raw_lower = CONFUSIONS[raw_lower]
+    else:
+        tokens = [CONFUSIONS.get(tok, tok) for tok in raw_lower.split()]
+        raw_lower = " ".join(tokens)
+
+    latin = transliterate_tamil(raw_lower)
     latin = strip_case_suffix(latin)
     latin = re.sub(r"[^a-z0-9\s]", " ", latin)
     # Collapse common Tanglish spelling variations

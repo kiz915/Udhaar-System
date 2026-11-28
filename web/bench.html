@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Udhaar Voice — Browser ASR Bake-off (/bench)</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>ASR Bake-off (/bench)</h1>
+        <div class="subtitle">Record browser speech transcripts into tests/browser_transcripts.csv</div>
+      </div>
+      <a href="/"><button type="button">← Back</button></a>
+    </header>
+
+    <section class="card">
+      <div class="field">
+        <label for="speakerInput">Speaker ID (e.g. speaker1)</label>
+        <input id="speakerInput" value="speaker1" />
+      </div>
+      <div id="progressText" class="note">Loading sentences...</div>
+      <div id="promptBox" style="margin: 16px 0;">
+        <div id="promptId" class="note"></div>
+        <div id="promptText" class="result-ta" style="margin: 6px 0;">—</div>
+        <div id="promptMeta" class="note"></div>
+      </div>
+      <div class="action-row">
+        <button type="button" id="speakBtn" class="btn-accent">🎤 Speak Prompt</button>
+        <button type="button" id="skipBtn" class="btn-ghost">Skip →</button>
+      </div>
+      <div id="transcriptPreview" class="note" style="margin-top: 12px;"></div>
+      <div id="saveRow" class="action-row hidden" style="margin-top: 10px;">
+        <button type="button" id="saveBtn" class="btn-primary">Save & Next</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = { rows: [], idx: 0, lastTranscript: "", lastLatency: 0, lang: "ta-IN" };
+    const els = {
+      speaker: document.getElementById("speakerInput"),
+      progress: document.getElementById("progressText"),
+      id: document.getElementById("promptId"),
+      text: document.getElementById("promptText"),
+      meta: document.getElementById("promptMeta"),
+      speakBtn: document.getElementById("speakBtn"),
+      skipBtn: document.getElementById("skipBtn"),
+      preview: document.getElementById("transcriptPreview"),
+      saveRow: document.getElementById("saveRow"),
+      saveBtn: document.getElementById("saveBtn"),
+    };
+
+    async function load() {
+      const res = await fetch("/api/bench/sentences");
+      const data = await res.json();
+      state.rows = (data.sentences || []).filter((r) => r.transcript && r.transcript.trim());
+      renderPrompt();
+    }
+
+    function renderPrompt() {
+      els.saveRow.classList.add("hidden");
+      els.preview.textContent = "";
+      if (state.idx >= state.rows.length) {
+        els.progress.textContent = "All prompts completed! Saved to app/tests/browser_transcripts.csv.";
+        els.id.textContent = "Done";
+        els.text.textContent = "Run: python app/tests/bakeoff_asr.py --mode browser";
+        els.meta.textContent = "";
+        return;
+      }
+      const row = state.rows[state.idx];
+      state.lang = row.language === "en" ? "en-IN" : "ta-IN";
+      els.progress.textContent = `Prompt ${state.idx + 1} of ${state.rows.length}`;
+      els.id.textContent = `ID: ${row.id} | Lang: ${row.language} (${state.lang})`;
+      els.text.textContent = row.transcript;
+      els.meta.textContent = `Expected: ${row.expected_intent} | ${row.expected_name || "-"} | ₹${row.expected_amount}`;
+    }
+
+    els.speakBtn.onclick = () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        els.preview.textContent = "Web Speech API not supported in this browser (use Chrome/Edge).";
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = state.lang;
+      rec.interimResults = false;
+      const t0 = performance.now();
+      els.preview.textContent = "Listening...";
+      rec.onresult = (e) => {
+        state.lastTranscript = e.results[0][0].transcript;
+        state.lastLatency = (performance.now() - t0) / 1000;
+        els.preview.textContent = `Heard (${state.lastLatency.toFixed(2)}s): "${state.lastTranscript}"`;
+        els.saveRow.classList.remove("hidden");
+      };
+      rec.onerror = (e) => {
+        els.preview.textContent = `Speech error: ${e.error}`;
+      };
+      rec.start();
+    };
+
+    els.saveBtn.onclick = async () => {
+      const row = state.rows[state.idx];
+      await fetch("/api/bench/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: row.id,
+          speaker: els.speaker.value.trim() || "speaker1",
+          transcript: state.lastTranscript,
+          lang: state.lang,
+          latency_s: Number(state.lastLatency.toFixed(3)),
+        }),
+      });
+      state.idx += 1;
+      renderPrompt();
+    };
+
+    els.skipBtn.onclick = () => {
+      state.idx += 1;
+      renderPrompt();
+    };
+
+    load();
+  </script>
+</body>
+</html>

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
+import re
 import tempfile
+import urllib.request
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -14,23 +17,72 @@ from fastapi import FastAPI, File, Form, UploadFile
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("udhaar-asr")
 
-KNOWN_LICENSES = {
-    "tiny": "MIT (OpenAI Whisper / faster-whisper)",
-    "base": "MIT (OpenAI Whisper / faster-whisper)",
-    "small": "MIT (OpenAI Whisper / faster-whisper)",
-    "medium": "MIT (OpenAI Whisper / faster-whisper)",
-    "large-v3": "MIT (OpenAI Whisper / faster-whisper)",
-    "Systran/faster-whisper-small": "MIT",
-    "Systran/faster-whisper-base": "MIT",
-    "Systran/faster-whisper-tiny": "MIT",
-}
-
 _model_instance: Any = None
+_cached_license: dict[str, str] = {}
+
+
+def _resolve_hf_repo(model_name: str) -> str:
+    """Map short faster-whisper size aliases to their Systran HF repo id for metadata lookup."""
+    short = {"tiny", "base", "small", "medium", "large-v2", "large-v3"}
+    if model_name in short:
+        return f"Systran/faster-whisper-{model_name}"
+    return model_name
 
 
 def get_model_license(model_name: str) -> str:
-    """Return verified license string for known models or warn to verify."""
-    return KNOWN_LICENSES.get(model_name, "Unknown — verify model card license before production use")
+    """Read the real model licence from local model card or HuggingFace model metadata at runtime."""
+    if not model_name:
+        return "n/a"
+    if model_name in _cached_license:
+        return _cached_license[model_name]
+
+    repo_id = _resolve_hf_repo(model_name)
+
+    # 1. Try local HuggingFace cache README.md YAML frontmatter
+    hf_cache = Path(os.getenv("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
+    repo_dir_name = "models--" + repo_id.replace("/", "--")
+    snapshots_dir = hf_cache / repo_dir_name / "snapshots"
+    if snapshots_dir.exists():
+        for readme in snapshots_dir.glob("*/README.md"):
+            text = readme.read_text(encoding="utf-8", errors="ignore")
+            m = re.search(r"^license:\s*([^\r\n]+)", text, flags=re.MULTILINE | re.IGNORECASE)
+            if m:
+                lic = m.group(1).strip().strip("\"'")
+                _cached_license[model_name] = f"{lic} (from local model card)"
+                return _cached_license[model_name]
+
+    # 2. Try HuggingFace Hub API model card metadata at runtime
+    try:
+        url = f"https://huggingface.co/api/models/{repo_id}"
+        req = urllib.request.Request(url, headers={"User-Agent": "udhaar-voice-asr/0.2"})
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            card = data.get("cardData") or {}
+            lic = card.get("license")
+            if isinstance(lic, list):
+                lic = ", ".join(str(x) for x in lic)
+            if lic:
+                _cached_license[model_name] = f"{lic} (from HuggingFace model card)"
+                return _cached_license[model_name]
+    except Exception as exc:
+        logger.warning("Could not fetch model card for %s: %s", repo_id, exc)
+
+    _cached_license[model_name] = "unknown (model card not reachable)"
+    return _cached_license[model_name]
+
+
+def _build_initial_prompt() -> str:
+    """Build a short shop-domain hotword prompt if lexicon files are available."""
+    lexicon_dir = Path(__file__).resolve().parent.parent / "app" / "engine" / "lexicon"
+    kw_path = lexicon_dir / "keywords.json"
+    if kw_path.exists():
+        try:
+            kw = json.loads(kw_path.read_text(encoding="utf-8"))
+            words = [w for lst in kw.get("intents", {}).values() for w in lst[:4]]
+            return "Tamil shop credit ledger: " + ", ".join(words[:16])
+        except Exception:
+            pass
+    return "Tamil shop credit ledger: kadan, varavu, baaki, rupai."
 
 
 def _load_model_if_configured() -> Any:
@@ -87,9 +139,10 @@ async def transcribe(
 
     model = _load_model_if_configured()
     whisper_lang = "ta" if lang.startswith("ta") else "en"
+    prompt = _build_initial_prompt()
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=True) as tmp:
         Path(tmp.name).write_bytes(audio_bytes)
-        segments, _ = model.transcribe(tmp.name, language=whisper_lang, beam_size=1)
+        segments, _ = model.transcribe(tmp.name, language=whisper_lang, beam_size=1, initial_prompt=prompt)
         transcript = " ".join(seg.text.strip() for seg in segments).strip()
 
     return {

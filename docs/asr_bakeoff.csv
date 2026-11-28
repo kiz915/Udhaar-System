@@ -1,0 +1,4 @@
+engine,model,n_clips,n_speakers,intent_acc,name_acc,amount_acc,avg_latency_s,p95_latency_s,licence,wer,cer
+browser,Web Speech API,not run,not run,not run,not run,not run,not run,not run,browser built-in,not run,not run
+local_whisper,small,not run,not run,not run,not run,not run,not run,not run,not run,not run,not run
+local_asr_model,ASR_MODEL unset,not run,not run,not run,not run,not run,not run,not run,not run,not run,not run

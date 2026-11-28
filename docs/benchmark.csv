@@ -1,2 +1,2 @@
-engine,mode,total,intent_accuracy,name_accuracy,amount_accuracy,avg_latency_ms
-transcript_rule_parser,transcript,35,1.0,1.0,1.0,0.209
+engine,set,n_sentences,intent_acc,name_acc,amount_acc,avg_latency_ms
+rules,sentences,35,1.0,1.0,1.0,0.211

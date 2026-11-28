@@ -1,5 +1,12 @@
 {
-  "_note": "Tamil template marked as needing review by a native speaker.",
+  "_note": "Tamil templates marked as needing review by a native speaker.",
   "ta": "அண்ணா, {amount} ரூபாய் பாக்கி உள்ளது. வசதிப்படும்போது கொடுங்கள். நன்றி! - {shop_name}. UPI: {upi_id}",
-  "en": "Hello, a balance of Rs {amount} is pending. Please pay when convenient. Thank you! - {shop_name}. UPI: {upi_id}"
+  "en": "Hello, a balance of Rs {amount} is pending. Please pay when convenient. Thank you! - {shop_name}. UPI: {upi_id}",
+  "_tiers_note": "Tiered templates by days_overdue. All Tamil tiers need native speaker review.",
+  "ta_polite": "அண்ணா, {amount} ரூபாய் பாக்கி உள்ளது. வசதிப்படும்போது கொடுங்கள். நன்றி! - {shop_name}. UPI: {upi_id}",
+  "ta_gentle": "அண்ணா, {amount} ரூபாய் கொஞ்ச நாளாய் பாக்கி உள்ளது. ஒரு முறை பாருங்கள். நன்றி! - {shop_name}. UPI: {upi_id}",
+  "ta_direct": "அண்ணா, {amount} ரூபாய் நீண்ட நாளாய் நிலுவையில் உள்ளது. இன்று கொடுங்கள். - {shop_name}. UPI: {upi_id}",
+  "en_polite": "Hello, a balance of Rs {amount} is pending. Please pay when convenient. Thank you! - {shop_name}. UPI: {upi_id}",
+  "en_gentle": "Hi, your balance of Rs {amount} has been pending for a while. Kindly settle when possible. - {shop_name}. UPI: {upi_id}",
+  "en_direct": "Your balance of Rs {amount} has been outstanding for a long time. Please pay today. - {shop_name}. UPI: {upi_id}"
 }

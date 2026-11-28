@@ -8,6 +8,7 @@ const state = {
   recognition: null,
   listening: false,
   interactionStartMs: null,
+  sessionId: (crypto?.randomUUID ? crypto.randomUUID() : `sess-${Date.now()}-${Math.random().toString(36).slice(2)}`),
 };
 
 const els = {
@@ -22,6 +23,7 @@ const els = {
   speechNote: document.getElementById("speechNote"),
   resultCard: document.getElementById("resultCard"),
   ledgerHeading: document.getElementById("ledgerHeading"),
+  retryQueueBadge: document.getElementById("retryQueueBadge"),
   ledgerList: document.getElementById("ledgerList"),
   addCustBtn: document.getElementById("addCustBtn"),
   detailSheet: document.getElementById("detailSheet"),
@@ -59,6 +61,94 @@ function updateLangUI() {
   els.ledgerHeading.textContent = isTa ? "பாக்கி பட்டியல் / Ledger" : "Customer Balances";
 }
 
+const RETRY_DB_NAME = "udhaar_retry_queue";
+const RETRY_STORE = "pending_commits";
+
+function openRetryDb() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("IndexedDB unavailable"));
+    const req = indexedDB.open(RETRY_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(RETRY_STORE)) {
+        req.result.createObjectStore(RETRY_STORE, { keyPath: "id", autoIncrement: true });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function enqueueCommitRetry(payload) {
+  const db = await openRetryDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(RETRY_STORE, "readwrite");
+    tx.objectStore(RETRY_STORE).add({ payload, queued_at: Date.now() });
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function getPendingRetries() {
+  try {
+    const db = await openRetryDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(RETRY_STORE, "readonly");
+      const req = tx.objectStore(RETRY_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return [];
+  }
+}
+
+async function deleteRetryItem(id) {
+  const db = await openRetryDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(RETRY_STORE, "readwrite");
+    tx.objectStore(RETRY_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function updateRetryBadge() {
+  const items = await getPendingRetries();
+  if (!els.retryQueueBadge) return;
+  if (items.length > 0) {
+    els.retryQueueBadge.textContent = `${items.length} pending`;
+    els.retryQueueBadge.classList.remove("hidden");
+  } else {
+    els.retryQueueBadge.classList.add("hidden");
+  }
+}
+
+async function drainRetryQueue() {
+  const items = await getPendingRetries();
+  if (!items.length) {
+    await updateRetryBadge();
+    return;
+  }
+  let synced = 0;
+  for (const item of items) {
+    try {
+      await api("/api/commit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item.payload),
+      });
+      await deleteRetryItem(item.id);
+      synced += 1;
+    } catch {
+      break;
+    }
+  }
+  await updateRetryBadge();
+  if (synced > 0) {
+    await refreshLedger();
+  }
+}
+
 async function loadInitial() {
   try {
     state.settings = await api("/api/settings");
@@ -68,6 +158,7 @@ async function loadInitial() {
     console.warn(e);
   }
   updateLangUI();
+  await drainRetryQueue();
   await refreshLedger();
 }
 
@@ -128,7 +219,10 @@ async function submitText(text) {
   clearCountdown();
   const payload = await api("/api/ingest", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Session-Id": state.sessionId,
+    },
     body: JSON.stringify({ text, lang: state.lang }),
   });
   handleIngestResult(payload, text);
@@ -185,16 +279,31 @@ function startAutoSaveCountdown(res, rawText) {
   const fill = document.getElementById("cdFill");
   const commitNow = async () => {
     clearCountdown();
-    const saved = await api("/api/commit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        customer_id: res.customer_id,
-        type: res.intent,
-        amount: res.amount,
-        raw_text: rawText,
-      }),
-    });
+    const commitPayload = {
+      customer_id: res.customer_id,
+      type: res.intent,
+      amount: res.amount,
+      raw_text: rawText,
+      heard_name: res.spoken_name || null,
+    };
+    let saved;
+    try {
+      saved = await api("/api/commit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(commitPayload),
+      });
+    } catch (err) {
+      await enqueueCommitRetry(commitPayload);
+      await updateRetryBadge();
+      els.resultCard.innerHTML = `
+        <div class="result-ta">இணைப்பு இல்லை — வரிசையில் சேமிக்கப்பட்டது</div>
+        <div class="result-en">Commit failed — saved to commit retry queue. Will retry on reconnect.</div>
+        <button type="button" id="doneRetryBtn">OK</button>
+      `;
+      document.getElementById("doneRetryBtn").onclick = () => els.resultCard.classList.add("hidden");
+      return;
+    }
     state.lastTransactionId = saved.transaction_id;
     const elapsedSec = state.interactionStartMs
       ? ((performance.now() - state.interactionStartMs) / 1000).toFixed(1)
@@ -614,6 +723,10 @@ els.settingsForm.addEventListener("submit", async (e) => {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
+
+window.addEventListener("online", () => {
+  drainRetryQueue();
+});
 
 setupSpeech();
 loadInitial();

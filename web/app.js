@@ -160,6 +160,12 @@ async function loadInitial() {
     state.lang = state.settings.default_lang || "ta";
     state.asrEngine = state.settings.asr_engine || "browser";
     els.shopTitle.textContent = state.settings.shop_name || "உதார் வாய்ஸ்";
+    const pEl = document.getElementById("pipelineStatus");
+    if (pEl) {
+      const nlpLabel = state.settings.nlp_status?.loaded === "yes" ? "IndicBERT v2" : "CPU N-Gram ML";
+      const asrLabel = state.asrEngine === "local" ? "Custom ASR (faster-whisper)" : "Browser Speech + Custom Audio";
+      pEl.textContent = `ASR: ${asrLabel} • Primary NLP: ${nlpLabel}`;
+    }
   } catch (e) {
     console.warn(e);
   }

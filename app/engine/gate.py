@@ -361,5 +361,6 @@ def evaluate_utterance(
         "secondary_intent": secondary_intent,
         "caption_ta": cap_ta,
         "caption_en": cap_en,
+        "nlp_backend": parsed.get("nlp_backend", "rules"),
         "session_id": session_id,
     }

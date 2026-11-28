@@ -10,7 +10,27 @@ import httpx
 
 def get_asr_engine() -> str:
     """Return active ASR engine mode: 'browser', 'local', or 'none'."""
-    return os.getenv("ASR_ENGINE", "browser").strip().lower()
+    env = os.getenv("ASR_ENGINE", "").strip().lower()
+    if env:
+        return env
+    # Auto-detect local ASR service if running and configured
+    if probe_local_asr().get("ready"):
+        return "local"
+    return "browser"
+
+
+def probe_local_asr() -> dict[str, Any]:
+    """Check if the local ASR service is reachable and has a model configured."""
+    asr_url = os.getenv("ASR_URL", "http://asr:8001").rstrip("/")
+    try:
+        with httpx.Client(timeout=0.5) as client:
+            resp = client.get(f"{asr_url}/healthz")
+            resp.raise_for_status()
+            data = resp.json()
+            model = data.get("model", "not configured")
+            return {"reachable": True, "ready": model != "not configured", "model": model}
+    except Exception:
+        return {"reachable": False, "ready": False, "model": "not configured"}
 
 
 def transcribe_audio(wav_bytes: bytes, lang: str = "ta") -> dict[str, Any]:

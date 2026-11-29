@@ -60,3 +60,19 @@ def test_asr_under_rupees_normalizes_to_hundred() -> None:
     assert p["intent"] == "credit"
     assert p["amount"] == 100.0
     assert p["name"] == "Kishore"
+
+
+def test_nbest_same_customer_noisy_alt_does_not_prompt(client) -> None:
+    """Noisy speech alternative for the same customer must not block auto-save."""
+    client.post("/api/customers", json={"name": "கிஷோர்"})
+    res = client.post(
+        "/api/ingest",
+        json={
+            "text": "கிஷோர் 26 கடன்",
+            "lang": "ta",
+            "alternatives": ["கிஷோர் 26 கடன்", "கிஷோர் 26 வரவு"],
+        },
+    ).json()
+    assert res["needs_question"] is False
+    assert res["intent"] == "credit"
+    assert res["amount"] == 26.0

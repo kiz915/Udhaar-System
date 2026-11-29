@@ -206,7 +206,9 @@ def rerank_nbest_alternatives(
         if rank > best_rank:
             best_rank = rank
             best_text = cand_text
-    if len(entries) > 1:
+    distinct_customers = {key[0] for key in entries}
+    distinct_amounts = {(key[0], key[2]) for key in entries}
+    if len(distinct_customers) > 1 or len(distinct_amounts) > 1:
         same_party = len({key[:2] for key in entries}) == 1
         name = next(iter(entries.values()))[1]["name"]
         choices = []

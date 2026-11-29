@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Udhaar Voice (உதார் வாய்ஸ்) — Hackathon Pitch Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #F2F2F0;
+      --grid-minor: rgba(0, 0, 0, 0.045);
+      --grid-major: rgba(0, 0, 0, 0.09);
+      --ink-black: #141414;
+      --ink-body: #1F1F1F;
+      --ink-muted: #555555;
+      --accent-red: #E11D48;
+      --accent-teal: #0D9488;
+      --surface-card: rgba(255, 255, 255, 0.78);
+      --border-hairline: rgba(20, 20, 20, 0.16);
+      --font-display: 'Antonio', 'Impact', 'Arial Narrow', sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-tamil: 'Noto Sans Tamil', 'Inter', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #111111;
+      color: var(--ink-body);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 16:9 Stage */
+    .deck-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: calc(100vh * 16 / 9);
+      max-height: calc(100vw * 9 / 16);
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.25) 0%, rgba(235, 235, 232, 0.75) 100%),
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+      background-size:
+        100% 100%,
+        120px 120px,
+        120px 120px,
+        24px 24px,
+        24px 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Individual Slide */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: clamp(28px, 4.5vw, 64px) clamp(32px, 5vw, 76px);
+      display: grid;
+      grid-template-columns: 36% 64%;
+      grid-template-rows: auto 1fr auto;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* Display Titles */
+    .display-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--ink-black);
+      text-transform: uppercase;
+      line-height: 0.92;
+      letter-spacing: -0.015em;
+    }
+
+    .title-xl {
+      font-size: clamp(56px, 9.2vw, 138px);
+    }
+
+    .title-lg {
+      font-size: clamp(46px, 7.2vw, 108px);
+    }
+
+    .title-kicker {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(22px, 3vw, 44px);
+      text-transform: uppercase;
+      color: var(--ink-black);
+      letter-spacing: 0.01em;
+      margin-bottom: 4px;
+    }
+
+    /* Bottom-left PAGE X/6 block (signature template motif) */
+    .page-badge {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: end;
+      justify-self: start;
+      display: flex;
+      flex-direction: column;
+      line-height: 0.88;
+      user-select: none;
+    }
+
+    .page-label {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(16px, 2vw, 28px);
+      letter-spacing: 0.04em;
+      color: var(--ink-black);
+      margin-bottom: 4px;
+    }
+
+    .page-num {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(64px, 10vw, 148px);
+      color: var(--ink-black);
+      letter-spacing: -0.03em;
+    }
+
+    /* Right-side Header & Body */
+    .slide-header {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: start;
+    }
+
+    .slide-header-full {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .slide-body {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      align-self: center;
+      padding-top: clamp(12px, 2vw, 28px);
+    }
+
+    /* Clean Bullet List (matching reference 1/6 & 4/6) */
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 2vw, 26px);
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 26px;
+      font-size: clamp(16px, 2vw, 28px);
+      line-height: 1.38;
+      font-weight: 500;
+      color: var(--ink-body);
+    }
+
+    .bullet-list li::before {
+      content: "–";
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-weight: 700;
+      color: var(--ink-black);
+    }
+
+    .bullet-list strong {
+      font-weight: 700;
+      color: var(--ink-black);
+    }
+
+    .tamil-inline {
+      font-family: var(--font-tamil);
+      font-weight: 700;
+    }
+
+    /* Description block (matching 4/6) */
+    .desc-heading {
+      font-size: clamp(20px, 2.4vw, 34px);
+      font-weight: 700;
+      color: var(--ink-black);
+      margin-bottom: 12px;
+    }
+
+    .desc-copy {
+      font-size: clamp(16px, 1.9vw, 26px);
+      line-height: 1.48;
+      color: var(--ink-body);
+      max-width: 680px;
+    }
+
+    .desc-copy strong {
+      color: var(--ink-black);
+      font-weight: 700;
+    }
+
+    /* Before / After 2-Column Split (matching 5/6) */
+    .before-after-grid {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      gap: clamp(18px, 2.5vw, 36px);
+      align-items: start;
+      margin-top: 8px;
+    }
+
+    .ba-divider {
+      width: 2px;
+      height: 100%;
+      min-height: 190px;
+      background: var(--ink-black);
+      opacity: 0.75;
+    }
+
+    .ba-col-title {
+      font-size: clamp(22px, 2.5vw, 36px);
+      font-weight: 700;
+      color: var(--ink-black);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .ba-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ba-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: clamp(14px, 1.55vw, 22px);
+      line-height: 1.4;
+      color: var(--ink-body);
+    }
+
+    .ba-list li::before {
+      content: "–";
+      position: absolute;
+      left: 0;
+      font-weight: 700;
+    }
+
+    /* Browser Window Mockup (top-left on Solution & Before/After slides) */
+    .browser-mockup {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      align-self: start;
+      width: 90%;
+      max-width: 360px;
+      background: #1B1B1B;
+      border-radius: 22px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 12px;
+      padding-left: 2px;
+    }
+
+    .browser-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-r { background: #EF4444; }
+    .dot-y { background: #F59E0B; }
+    .dot-g { background: #22C55E; }
+
+    .browser-panes {
+      display: grid;
+      grid-template-columns: 3.1fr 1fr;
+      gap: 10px;
+      height: clamp(120px, 18vw, 195px);
+    }
+
+    .pane-main, .pane-side {
+      background: #D6D6D4;
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .mini-orb {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFF7D6 0%, #7DD3FC 45%, #0D9488 100%);
+      box-shadow: 0 0 18px rgba(13, 148, 136, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .mini-card {
+      background: #FFFFFF;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-black);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      white-space: nowrap;
+    }
+
+    .pane-side {
+      justify-content: flex-start;
+      padding-top: 12px;
+      gap: 7px;
+    }
+
+    .side-line {
+      width: 80%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(20, 20, 20, 0.22);
+    }
+    .side-line.short { width: 55%; }
+
+    /* Stat / Evidence Cards */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(12px, 1.8vw, 24px);
+      margin-bottom: clamp(16px, 2.2vw, 28px);
+    }
+
+    .stat-card {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: clamp(14px, 1.8vw, 22px);
+    }
+
+    .stat-val {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4.4vw, 62px);
+      line-height: 0.95;
+      color: var(--ink-black);
+      margin-bottom: 6px;
+    }
+
+    .stat-val.accent { color: var(--accent-red); }
+    .stat-val.teal { color: var(--accent-teal); }
+
+    .stat-label {
+      font-size: clamp(12px, 1.25vw, 17px);
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    /* Pipeline / Tech Stack Grid */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(12px, 1.6vw, 20px);
+    }
+
+    .stack-card {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: clamp(14px, 1.7vw, 22px);
+    }
+
+    .stack-tag {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: clamp(12px, 1.1vw, 15px);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--ink-black);
+      color: #FFFFFF;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .stack-card h3 {
+      font-size: clamp(16px, 1.65vw, 22px);
+      font-weight: 700;
+      color: var(--ink-black);
+      margin-bottom: 6px;
+    }
+
+    .stack-card p {
+      font-size: clamp(13px, 1.3vw, 17px);
+      line-height: 1.42;
+      color: var(--ink-body);
+    }
+
+    /* Cover Slide Custom Layout */
+    .slide-cover {
+      grid-template-columns: 1fr 34%;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .cover-main {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      align-self: center;
+    }
+
+    .cover-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink-black);
+      color: #FFFFFF;
+      font-size: clamp(12px, 1.15vw, 15px);
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .cover-pill .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22C55E;
+    }
+
+    .cover-tamil {
+      font-family: var(--font-tamil);
+      font-size: clamp(24px, 3.2vw, 44px);
+      font-weight: 700;
+      color: var(--accent-teal);
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cover-sub {
+      font-size: clamp(17px, 2vw, 27px);
+      line-height: 1.4;
+      color: var(--ink-body);
+      max-width: 640px;
+      font-weight: 500;
+    }
+
+    .cover-visual {
+      grid-column: 2;
+      grid-row: 1 / 4;
+      align-self: center;
+      justify-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .cover-orb {
+      width: clamp(150px, 19vw, 250px);
+      height: clamp(150px, 19vw, 250px);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 247, 214, 0.95) 0%, rgba(186, 230, 253, 0.85) 36%, rgba(13, 148, 136, 0.9) 75%, rgba(15, 23, 42, 0.95) 100%);
+      box-shadow: 0 24px 60px rgba(13, 148, 136, 0.28), inset 0 -10px 24px rgba(0,0,0,0.18);
+    }
+
+    .cover-utterance {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 12px 18px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .cover-utterance .spoken {
+      font-family: var(--font-tamil);
+      font-size: clamp(14px, 1.35vw, 18px);
+      font-weight: 700;
+      color: var(--ink-black);
+    }
+
+    .cover-utterance .parsed {
+      font-size: clamp(12px, 1.1vw, 14px);
+      color: var(--accent-teal);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .cover-footer {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1.5px solid var(--border-hairline);
+      padding-top: 14px;
+      padding-bottom: 34px;
+      font-size: clamp(13px, 1.25vw, 17px);
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .cover-footer a {
+      color: var(--ink-black);
+      text-decoration: none;
+      border-bottom: 2px solid var(--accent-red);
+    }
+
+    /* Demo / CTA Slide */
+    .demo-prompts {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .prompt-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: clamp(14px, 1.5vw, 20px);
+      font-weight: 600;
+    }
+
+    .prompt-chip .say {
+      font-family: var(--font-tamil);
+      color: var(--ink-black);
+    }
+
+    .prompt-chip .outcome {
+      font-size: clamp(12px, 1.2vw, 16px);
+      color: var(--accent-teal);
+      font-weight: 700;
+    }
+
+    .cta-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--ink-black);
+      color: #FFFFFF;
+      padding: 14px 24px;
+      border-radius: 12px;
+      margin-top: 18px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: clamp(14px, 1.5vw, 20px);
+      transition: transform 0.15s ease;
+    }
+
+    .cta-box:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Bottom Progress Bar (matching red line in reference 1/6) */
+    .progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: rgba(0, 0, 0, 0.08);
+      z-index: 40;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-red);
+      width: 12.5%;
+      transition: width 0.3s ease;
+    }
+
+    /* Subtle Presenter Controls */
+    .nav-controls {
+      position: absolute;
+      bottom: 18px;
+      right: 26px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 5px 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      color: var(--ink-black);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-btn:hover {
+      background: var(--ink-black);
+      color: #FFFFFF;
+    }
+
+    .slide-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-black);
+      min-width: 46px;
+      text-align: center;
+    }
+
+    /* Responsive adjustments for smaller viewports */
+    @media (max-width: 768px) {
+      .slide-deck {
+        max-width: 100vw;
+        max-height: 100vh;
+      }
+      .slide {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr auto;
+        padding: 24px 20px 64px;
+        overflow-y: auto;
+      }
+      .slide-header { grid-column: 1; grid-row: 1; }
+      .browser-mockup { display: none; }
+      .slide-body { grid-column: 1; grid-row: 2; padding-top: 12px; }
+      .page-badge { grid-column: 1; grid-row: 4; flex-direction: row; align-items: baseline; gap: 10px; }
+      .page-num { font-size: 42px; }
+      .stat-grid, .stack-grid, .before-after-grid { grid-template-columns: 1fr; }
+      .ba-divider { display: none; }
+      .slide-cover { grid-template-columns: 1fr; }
+      .cover-visual { display: none; }
+    }
+
+    /* Print / PDF export support */
+    @media print {
+      body { background: none; overflow: visible; }
+      .deck-viewport { display: block; height: auto; }
+      .slide-deck { max-width: none; max-height: none; box-shadow: none; }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        height: 100vh;
+      }
+      .nav-controls, .progress-track { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <div class="slide-deck" id="slideDeck">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide slide-cover active" data-slide="1">
+        <div class="cover-main">
+          <div class="cover-pill">
+            <span class="pulse-dot"></span>
+            Live PWA • Tamil + Tanglish + English
+          </div>
+          <h1 class="display-title title-xl">UDHAAR VOICE</h1>
+          <div class="cover-tamil">உதார் வாய்ஸ்</div>
+          <p class="cover-sub">
+            Voice-first credit ledger for neighbourhood <strong>kirana</strong> shops.
+            Speak naturally at the counter — verified, saved, and reminded in seconds.
+          </p>
+        </div>
+
+        <div class="cover-visual">
+          <div class="cover-orb" aria-hidden="true"></div>
+          <div class="cover-utterance">
+            <div class="spoken">“முருகனுக்கு 150 ரூபாய் கடன்”</div>
+            <div class="parsed">✓ Murugan • +₹150 Credit • Saved in 1s</div>
+          </div>
+        </div>
+
+        <div class="cover-footer">
+          <span>Built by <strong>Kishore V</strong> • Hackathon Pitch</span>
+          <a href="https://udhaar-voice-production.up.railway.app" target="_blank" rel="noopener">
+            udhaar-voice-production.up.railway.app ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: PROBLEM (1/6) -->
+      <section class="slide" data-slide="2">
+        <div class="slide-header">
+          <h2 class="display-title title-xl">PROBLEM</h2>
+        </div>
+
+        <div class="page-badge">
+          <span class="page-label">PAGE</span>
+          <span class="page-num">1/6</span>
+        </div>
+
+        <div class="slide-body">
+          <ul class="bullet-list">
+            <li>
+              <strong>Busy counter bottleneck:</strong> Neighbourhood <em>kirana</em> shopkeepers cannot stop serving customers to type names and amounts into a ledger app.
+            </li>
+            <li>
+              <strong>Language &amp; script barrier:</strong> Shop owners speak <strong>Tamil &amp; Tanglish</strong> (<span class="tamil-inline">“முருகனுக்கு 150 கடன்”</span>), while existing apps expect English typing.
+            </li>
+            <li>
+              <strong>Paper notebooks fail:</strong> Manual <em>udhaar</em> books get smudged, lost, unsearchable, and make overdue follow-ups awkward.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: EVIDENCE (2/6) -->
+      <section class="slide" data-slide="3">
+        <div class="slide-header">
+          <h2 class="display-title title-xl">EVIDENCE</h2>
+        </div>
+
+        <div class="page-badge">
+          <span class="page-label">PAGE</span>
+          <span class="page-num">2/6</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-val">12M+</div>
+              <div class="stat-label">Kirana stores in India (~1M+ in Tamil Nadu)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val teal">129/129</div>
+              <div class="stat-label">Automated pytest checks passing across API &amp; safety gate</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val accent">0.25 ms</div>
+              <div class="stat-label">Measured Rules + NLP parser latency (n=35 benchmark)</div>
+            </div>
+          </div>
+
+          <ul class="bullet-list">
+            <li>
+              <strong>High-frequency credit:</strong> Daily micro-credits (₹50–₹500) happen mid-rush, where even a 20-second form causes skipped entries.
+            </li>
+            <li>
+              <strong>Code-mixed speech reality:</strong> Shopkeepers mix Tamil suffixes (<span class="tamil-inline">-உக்கு, -கிட்ட</span>) with English numerals and Tanglish words.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: COST OF THE PROBLEM (3/6) -->
+      <section class="slide" data-slide="4">
+        <div class="slide-header">
+          <div class="title-kicker">COST OF</div>
+          <h2 class="display-title title-lg">THE PROBLEM</h2>
+        </div>
+
+        <div class="page-badge">
+          <span class="page-label">PAGE</span>
+          <span class="page-num">3/6</span>
+        </div>
+
+        <div class="slide-body">
+          <ul class="bullet-list">
+            <li>
+              <strong>Direct revenue leakage:</strong> Unrecorded rush-hour credits turn straight into unrecoverable bad debt.
+            </li>
+            <li>
+              <strong>Delayed cash flow:</strong> Without an instant overdue filter, shopkeepers miss polite payment reminders for weeks.
+            </li>
+            <li>
+              <strong>Wasted closing hours:</strong> Owners spend <strong>hours every week</strong> flipping through paper pages to total balances and chase dues.
+            </li>
+            <li>
+              <strong>Zero audit trail:</strong> Disputes with customers happen when there is no timestamped history or digital receipt.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: THE SOLUTION (4/6) -->
+      <section class="slide" data-slide="5">
+        <div class="browser-mockup" aria-hidden="true">
+          <div class="browser-dots">
+            <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+          </div>
+          <div class="browser-panes">
+            <div class="pane-main">
+              <div class="mini-orb"></div>
+              <div class="mini-card">Murugan • ₹150</div>
+            </div>
+            <div class="pane-side">
+              <div class="side-line"></div>
+              <div class="side-line short"></div>
+              <div class="side-line"></div>
+              <div class="side-line short"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-header">
+          <h2 class="display-title title-xl">THE SOLUTION</h2>
+        </div>
+
+        <div class="page-badge">
+          <span class="page-label">PAGE</span>
+          <span class="page-num">4/6</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="desc-heading">Description:</div>
+          <p class="desc-copy">
+            We built a <strong>voice-first PWA</strong> powered by a hybrid
+            <strong>Tamil Morphological Normalizer, ML Intent Classifier &amp; Zero-Guess Safety Gate</strong>.
+            Shopkeepers simply speak (<span class="tamil-inline">“Kishore V 100 கடன்”</span>), see a 1-glance bilingual confirmation card,
+            auto-save in <strong>1–3 seconds</strong> with instant <strong>Undo</strong>, and send one-tap <strong>WhatsApp</strong> reminders.
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: BEFORE / AFTER (5/6) -->
+      <section class="slide" data-slide="6">
+        <div class="browser-mockup" aria-hidden="true">
+          <div class="browser-dots">
+            <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+          </div>
+          <div class="browser-panes">
+            <div class="pane-main">
+              <div class="mini-orb"></div>
+              <div class="mini-card">Saved in 1.0s ✓</div>
+            </div>
+            <div class="pane-side">
+              <div class="side-line"></div>
+              <div class="side-line short"></div>
+              <div class="side-line"></div>
+              <div class="side-line short"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-header">
+          <h2 class="display-title title-xl">THE SOLUTION</h2>
+        </div>
+
+        <div class="page-badge">
+          <span class="page-label">PAGE</span>
+          <span class="page-num">5/6</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="before-after-grid">
+            <div>
+              <div class="ba-col-title">Before</div>
+              <ul class="ba-list">
+                <li><strong>30–60 sec</strong> per entry writing in paper books</li>
+                <li>Flipping pages to find overdue customers</li>
+                <li>Manually typing WhatsApp payment texts</li>
+                <li>English-only forms that break at the counter</li>
+              </ul>
+            </div>
+
+            <div class="ba-divider" aria-hidden="true"></div>
+
+            <div>
+              <div class="ba-col-title">After</div>
+              <ul class="ba-list">
+                <li><strong>1–3 sec</strong> speak &amp; auto-save with Undo</li>
+                <li>Instant search + overdue day-count filter</li>
+                <li>One-tap <strong>wa.me</strong> reminder with exact balance</li>
+                <li>Native <strong>Tamil, Tanglish &amp; English</strong> voice</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: ARCHITECTURE & TECH (6/6) -->
+      <section class="slide" data-slide="7">
+        <div class="slide-header">
+          <div class="title-kicker">SYSTEM</div>
+          <h2 class="display-title title-lg">ARCHITECTURE</h2>
+        </div>
+
+        <div class="page-badge">
+          <span class="page-label">PAGE</span>
+          <span class="page-num">6/6</span>
+        </div>
+
+        <div class="slide-body">
+          <svg viewBox="0 0 740 360" width="100%" style="max-height: 390px; display: block;" role="img" aria-label="Udhaar Voice System Architecture Diagram">
+            <defs>
+              <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#141414" />
+              </marker>
+              <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488" />
+              </marker>
+              <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48" />
+              </marker>
+            </defs>
+
+            <!-- ROW 1: INPUT -> NORMALIZER -> NLP -->
+            <g font-family="Inter, sans-serif">
+              <!-- 1. Voice / Text -->
+              <rect x="10" y="18" width="196" height="86" rx="14" fill="#FFFFFF" stroke="#141414" stroke-width="2.2" />
+              <text x="108" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#141414">VOICE / TEXT</text>
+              <text x="108" y="76" text-anchor="middle" font-size="13" font-weight="500" fill="#555555">Mic • Wispr • Type</text>
+
+              <line x1="208" y1="61" x2="258" y2="61" stroke="#141414" stroke-width="2.4" marker-end="url(#arrow-dark)" />
+
+              <!-- 2. Tamil Normalizer -->
+              <rect x="266" y="18" width="202" height="86" rx="14" fill="#FFFFFF" stroke="#141414" stroke-width="2.2" />
+              <text x="367" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#141414">NORMALIZER</text>
+              <text x="367" y="76" text-anchor="middle" font-size="13" font-weight="500" fill="#555555">Tamil Sandhi + ₹</text>
+
+              <line x1="470" y1="61" x2="520" y2="61" stroke="#141414" stroke-width="2.4" marker-end="url(#arrow-dark)" />
+
+              <!-- 3. Hybrid NLP -->
+              <rect x="528" y="18" width="202" height="86" rx="14" fill="#FFFFFF" stroke="#141414" stroke-width="2.2" />
+              <text x="629" y="52" text-anchor="middle" font-size="16" font-weight="700" fill="#141414">HYBRID NLP</text>
+              <text x="629" y="76" text-anchor="middle" font-size="13" font-weight="500" fill="#555555">Rules → ML → IndicBERT</text>
+
+              <!-- Down arrow to Safety Gate -->
+              <path d="M 629 104 L 629 130 L 370 130 L 370 148" fill="none" stroke="#141414" stroke-width="2.4" marker-end="url(#arrow-dark)" />
+
+              <!-- ROW 2: SAFETY GATE -->
+              <rect x="160" y="156" width="420" height="76" rx="16" fill="#141414" />
+              <text x="370" y="188" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">ZERO-GUESS SAFETY GATE</text>
+              <text x="370" y="212" text-anchor="middle" font-size="13" font-weight="500" fill="#D4D4D8">Verify Customer • Amount • ₹2,000 Limit</text>
+
+              <!-- Left Branch: Clear -> Auto-Save -->
+              <path d="M 270 232 L 270 254 L 185 254 L 185 272" fill="none" stroke="#0D9488" stroke-width="2.6" marker-end="url(#arrow-teal)" />
+              <rect x="198" y="242" width="54" height="20" rx="10" fill="#F2F2F0" />
+              <text x="225" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#0D9488">Clear</text>
+
+              <rect x="35" y="280" width="300" height="70" rx="14" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.6" />
+              <text x="185" y="310" text-anchor="middle" font-size="16" font-weight="700" fill="#0D9488">AUTO-SAVE (1–3s)</text>
+              <text x="185" y="332" text-anchor="middle" font-size="13" font-weight="500" fill="#555555">SQLite + Undo + WhatsApp</text>
+
+              <!-- Right Branch: Ambiguous -> Ask User -->
+              <path d="M 470 232 L 470 254 L 555 254 L 555 272" fill="none" stroke="#E11D48" stroke-width="2.6" marker-end="url(#arrow-red)" />
+              <rect x="474" y="242" width="84" height="20" rx="10" fill="#F2F2F0" />
+              <text x="516" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#E11D48">Ambiguous</text>
+
+              <rect x="405" y="280" width="300" height="70" rx="14" fill="#FFFFFF" stroke="#E11D48" stroke-width="2.6" />
+              <text x="555" y="310" text-anchor="middle" font-size="16" font-weight="700" fill="#E11D48">ASK USER</text>
+              <text x="555" y="332" text-anchor="middle" font-size="13" font-weight="500" fill="#555555">1-Tap Choice Card</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: LIVE DEMO & CTA -->
+      <section class="slide" data-slide="8">
+        <div class="slide-header">
+          <div class="title-kicker">TRY IT NOW</div>
+          <h2 class="display-title title-lg">LIVE DEMO</h2>
+        </div>
+
+        <div class="page-badge">
+          <span class="page-label">STATUS</span>
+          <span class="page-num" style="color: var(--accent-teal);">LIVE</span>
+        </div>
+
+        <div class="slide-body">
+          <p class="desc-copy">
+            Deployed and running live on Railway. Open on any phone or laptop and speak:
+          </p>
+
+          <div class="demo-prompts">
+            <div class="prompt-chip">
+              <span class="say">“Kishore V 100 கடன்”</span>
+              <span class="outcome">→ +₹100 Credit (Auto-saved)</span>
+            </div>
+            <div class="prompt-chip">
+              <span class="say">“Murugan 50 வரவு”</span>
+              <span class="outcome">→ ₹50 Payment recorded</span>
+            </div>
+            <div class="prompt-chip">
+              <span class="say">“யார் யார் பாக்கி?”</span>
+              <span class="outcome">→ Lists all overdue balances</span>
+            </div>
+          </div>
+
+          <a class="cta-box" href="https://udhaar-voice-production.up.railway.app" target="_blank" rel="noopener">
+            <span>https://udhaar-voice-production.up.railway.app</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Progress Bar -->
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- Presenter Controls -->
+      <div class="nav-controls" aria-label="Slide navigation">
+        <button class="nav-btn" id="prevBtn" title="Previous (Left Arrow)">←</button>
+        <span class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">8</span></span>
+        <button class="nav-btn" id="nextBtn" title="Next (Right Arrow / Space)">→</button>
+        <button class="nav-btn" id="fsBtn" title="Fullscreen (F)">⛶</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      const currentEl = document.getElementById('currentSlide');
+      const totalEl = document.getElementById('totalSlides');
+      const progressEl = document.getElementById('progressFill');
+      const deckEl = document.getElementById('slideDeck');
+
+      totalEl.textContent = total;
+      let current = 1;
+
+      function showSlide(n) {
+        if (n < 1) n = 1;
+        if (n > total) n = total;
+        current = n;
+        slides.forEach((s, i) => s.classList.toggle('active', i === current - 1));
+        currentEl.textContent = current;
+        progressEl.style.width = ((current / total) * 100) + '%';
+        history.replaceState(null, '', '#slide-' + current);
+      }
+
+      function nextSlide() { showSlide(current + 1); }
+      function prevSlide() { showSlide(current - 1); }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          (deckEl.requestFullscreen || document.documentElement.requestFullscreen).call(deckEl);
+        } else {
+          document.exitFullscreen();
+        }
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', (e) => { e.stopPropagation(); prevSlide(); });
+      document.getElementById('nextBtn').addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
+      document.getElementById('fsBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          nextSlide();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          prevSlide();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if (e.key === 'Home') {
+          showSlide(1);
+        } else if (e.key === 'End') {
+          showSlide(total);
+        }
+      });
+
+      // Click anywhere outside links/controls advances slide
+      deckEl.addEventListener('click', (e) => {
+        if (e.target.closest('.nav-controls') || e.target.closest('a')) return;
+        nextSlide();
+      });
+
+      // Touch swipe support
+      let touchStartX = 0;
+      deckEl.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      deckEl.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (dx < -45) nextSlide();
+        if (dx > 45) prevSlide();
+      }, { passive: true });
+
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      showSlide(hashMatch ? parseInt(hashMatch[1], 10) : 1);
+    })();
+  </script>
+</body>
+</html>

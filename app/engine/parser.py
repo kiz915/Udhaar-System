@@ -350,7 +350,9 @@ def parse_utterance(text: str) -> dict[str, Any]:
             nlp_backend = "rules"
 
     # 2. Fine-tuned IndicBERT v2 (when rules abstain/conflict, or when backend_mode == "indicbert")
-    if not primary_intent and (backend_mode in ("indicbert", "auto")) and len(content_tokens) >= 1:
+    # Never guess intent from a bare "<Name> <Amount>" utterance with zero intent words.
+    _bare_name_amount = bool(name and amount is not None and not intents and len(content_tokens) < 2)
+    if not primary_intent and (backend_mode in ("indicbert", "auto")) and len(content_tokens) >= 1 and not _bare_name_amount:
         ib = indicbert.predict_intent(norm)
         if ib is not None:
             if ib["intent"] == "OTHER" and ib["confidence"] >= indicbert.get_conf_threshold() and not intents:

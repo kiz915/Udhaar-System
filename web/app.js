@@ -78,6 +78,46 @@ function t(key, fallback = "") {
   return dict[key] || (i18nDicts.en && i18nDicts.en[key]) || fallback || key;
 }
 
+function setOrbState(mode, heardText = "", errMsg = "") {
+  const orb = document.getElementById("voiceOrb");
+  const greet = document.getElementById("orbGreeting");
+  const hint = document.getElementById("orbHint");
+  const heard = document.getElementById("orbHeard");
+  if (orb) orb.dataset.state = mode;
+  const shopName = state.settings?.shop_name || t("app_title", "உதார் வாய்ஸ்");
+  if (mode === "listening") {
+    if (greet) greet.textContent = t("mic_listening", "Listening...");
+    if (hint) hint.textContent = "";
+    if (heard) heard.classList.add("hidden");
+  } else if (mode === "processing") {
+    if (greet) greet.textContent = t("orb_processing", "Thinking...");
+    if (hint) hint.textContent = "";
+  } else if (mode === "confirm") {
+    if (greet) greet.textContent = t("orb_heard", "Heard");
+    if (hint) hint.textContent = "";
+    if (heard) {
+      heard.textContent = heardText ? `“${heardText}”` : "";
+      heard.classList.toggle("hidden", !heardText);
+    }
+  } else if (mode === "error") {
+    if (greet) greet.textContent = errMsg || t("mic_unavailable", "Mic not available, please type");
+    if (hint) hint.textContent = t("hint_record", "What should I record?");
+    if (heard) heard.classList.add("hidden");
+  } else {
+    if (greet) greet.textContent = `${t("greeting_prefix", "Hello")}, ${shopName}`;
+    if (hint) hint.textContent = t("hint_record", "What should I record?");
+    if (heard) heard.classList.add("hidden");
+  }
+  if (els.speechNote) {
+    if (errMsg && mode === "error") {
+      els.speechNote.textContent = errMsg;
+      els.speechNote.classList.remove("hidden");
+    } else if (!errMsg) {
+      els.speechNote.classList.add("hidden");
+    }
+  }
+}
+
 function updateLangUI() {
   const isTa = state.lang === "ta";
   document.documentElement.lang = isTa ? "ta" : "en";
@@ -85,13 +125,14 @@ function updateLangUI() {
   if (els.langTaBtn) els.langTaBtn.classList.toggle("active", isTa);
   if (els.langEnBtn) els.langEnBtn.classList.toggle("active", !isTa);
   els.micLabel.textContent = state.listening ? t("mic_listening", "Listening...") : t("mic_tap", "Tap to speak");
-  if (els.commandInput) els.commandInput.placeholder = t("cmd_placeholder", "Type name, amount, credit or paid");
+  if (els.commandInput) els.commandInput.placeholder = t("type_placeholder", "Type here...");
   const searchIn = document.getElementById("ledgerSearchInput");
   if (searchIn) searchIn.placeholder = t("search_placeholder", "Search customer name or phone...");
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.dataset.i18n;
     if (key) el.textContent = t(key, el.textContent);
   });
+  if (!state.listening) setOrbState("idle");
 }
 
 const RETRY_DB_NAME = "udhaar_retry_queue";
@@ -801,26 +842,27 @@ function handleIngestResult(res, rawText) {
 }
 
 function showEntryConfirmation(res, rawText) {
+  setOrbState("confirm", rawText);
   if (state.autoSaveTimer) {
     clearTimeout(state.autoSaveTimer);
     state.autoSaveTimer = null;
   }
   const altIntent = res.intent === "credit" ? "payment" : "credit";
-  const altLabel = altIntent === "payment" ? "Switch to Payment (வரவு)" : "Switch to Credit (கடன்)";
+  const altLabel = altIntent === "payment" ? t("payment_label", "Payment") : t("credit_label", "Credit");
   els.resultCard.innerHTML = `
     <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
     <div class="result-en">${escapeHtml(res.caption_en)}</div>
     <div id="autoSaveBarWrap" style="margin:8px 0">
-      <div id="autoSaveLabel" class="note" style="margin-bottom:4px">1 விநாடியில் சேமிக்கப்படும்... · Auto-saving in 1s...</div>
-      <div style="height:4px;background:rgba(128,128,128,0.22);border-radius:4px;overflow:hidden">
-        <div id="autoSaveFill" style="height:100%;width:100%;background:var(--accent,#1b5e20);transition:width 1s linear"></div>
+      <div id="autoSaveLabel" class="note" style="margin-bottom:4px">${escapeHtml(t("saves_in_3s", "Saving in 3 s..."))}</div>
+      <div style="height:4px;background:var(--rule);border-radius:4px;overflow:hidden">
+        <div id="autoSaveFill" style="height:100%;width:100%;background:var(--primary);transition:width 3s linear"></div>
       </div>
     </div>
     ${state.settings?.feature_item_notes_history ? `<div class="field" style="margin:8px 0"><input id="txNoteInput" type="text" placeholder="Item note (optional)" value="${escapeHtml(res.note || "")}" /></div>` : ""}
     <div class="action-row">
-      <button type="button" class="btn-accent" id="saveNowBtn">சேமி · Save</button>
-      <button type="button" class="btn-primary" id="switchIntentBtn">${altLabel}</button>
-      <button type="button" class="btn-danger" id="cancelSaveBtn">ரத்து · Cancel</button>
+      <button type="button" class="btn-accent" id="saveNowBtn">${escapeHtml(t("save_now", "Save Now"))}</button>
+      <button type="button" class="btn-primary" id="switchIntentBtn">${escapeHtml(altLabel)}</button>
+      <button type="button" class="btn-danger" id="cancelSaveBtn">${escapeHtml(t("cancel_btn", "Cancel"))}</button>
     </div>
     <div id="learnStatusRow" class="note" style="margin-top:8px"></div>
   `;
@@ -923,7 +965,7 @@ function showEntryConfirmation(res, rawText) {
     document.getElementById("doneTxBtn").onclick = () => els.resultCard.classList.add("hidden");
   };
 
-  state.autoSaveTimer = setTimeout(commitNow, 1000);
+  state.autoSaveTimer = setTimeout(commitNow, 3000);
   const noteInput = document.getElementById("txNoteInput");
   if (noteInput) noteInput.addEventListener("focus", clearAutoSave, { once: true });
 
@@ -1446,8 +1488,16 @@ function setupSpeech() {
     }
   };
 
-  if (!SpeechRec && !hasMediaRecorder) {
-    els.speechNote.textContent = "Speech capture unavailable here — use the text/Wispr Flow box or sample buttons.";
+  const showMicUnavailable = (errMsg) => {
+    const msg = errMsg || t("mic_unavailable", "Mic not available, please type");
+    setOrbState("error", "", msg);
+    const td = document.getElementById("typeDrawer");
+    if (td) td.classList.add("open");
+    if (els.commandInput) els.commandInput.focus();
+  };
+
+  if ((!SpeechRec && !hasMediaRecorder) || !window.isSecureContext) {
+    els.micBtn.addEventListener("click", () => showMicUnavailable());
     return;
   }
 
@@ -1460,6 +1510,7 @@ function setupSpeech() {
     state.recognition = rec;
     state.listening = true;
     els.micBtn.classList.add("listening");
+    setOrbState("listening");
     updateLangUI();
 
     rec.onresult = (event) => {
@@ -1467,6 +1518,7 @@ function setupSpeech() {
       const primary = res0[0].transcript;
       els.commandInput.value = primary;
       if (res0.isFinal) {
+        setOrbState("processing", primary);
         const alts = [];
         for (let i = 0; i < res0.length; i++) {
           if (res0[i]?.transcript) alts.push(res0[i].transcript.trim());
@@ -1475,11 +1527,18 @@ function setupSpeech() {
       }
     };
     rec.onerror = (event) => {
-      els.speechNote.textContent = `Speech error (${event.error}) — try again or use the text box.`;
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        showMicUnavailable(t("mic_unavailable", "Mic not available, please type"));
+      } else {
+        setOrbState("error", "", `Speech error (${event.error})`);
+      }
     };
     rec.onend = () => {
       state.listening = false;
       els.micBtn.classList.remove("listening");
+      if (document.getElementById("voiceOrb")?.dataset.state === "listening") {
+        setOrbState("idle");
+      }
       updateLangUI();
     };
     try {
@@ -1487,14 +1546,12 @@ function setupSpeech() {
     } catch {
       state.listening = false;
       els.micBtn.classList.remove("listening");
-      els.micLabel.textContent = t("mic_tap", "Tap to speak");
-      if (els.micSub) els.micSub.textContent = "";
+      showMicUnavailable();
     }
   };
 
-  els.micBtn.addEventListener("click", () => {
+  const toggleMic = () => {
     state.interactionStartMs = performance.now();
-    // Use browser-independent MediaRecorder -> /api/ingest when ASR_ENGINE=local or SpeechRecognition is absent
     if ((state.asrEngine === "local" || !SpeechRec) && hasMediaRecorder) {
       startLocalAudioRecording();
       return;
@@ -1503,6 +1560,31 @@ function setupSpeech() {
       state.recognition.stop();
     } else if (SpeechRec) {
       startBrowserSpeech();
+    } else {
+      showMicUnavailable();
+    }
+  };
+
+  let holdStartMs = 0;
+  els.micBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+  els.micBtn.addEventListener("pointerdown", () => {
+    holdStartMs = performance.now();
+    if (!state.listening) toggleMic();
+  });
+  els.micBtn.addEventListener("pointerup", () => {
+    if (holdStartMs && performance.now() - holdStartMs > 380 && state.listening && state.recognition) {
+      state.recognition.stop();
+    }
+    holdStartMs = 0;
+  });
+  els.micBtn.addEventListener("pointercancel", () => {
+    holdStartMs = 0;
+    if (state.listening && state.recognition) state.recognition.stop();
+  });
+  els.micBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMic();
     }
   });
 
@@ -1822,6 +1904,92 @@ els.settingsForm.addEventListener("submit", async (e) => {
   await refreshLedger();
 });
 
+function initResponsiveVoiceShell() {
+  const mq = window.matchMedia("(max-width: 639px)");
+  const phoneMicSlot = document.getElementById("phoneMicSlot");
+  const desktopMicHost = document.querySelector(".voice-input-bar");
+  const typeDrawer = document.getElementById("typeDrawer");
+  const ledgerPanel = document.getElementById("ledgerPanel");
+  const menuSheet = document.getElementById("menuSheet");
+
+  const syncMicPlacement = () => {
+    if (!els.micBtn || !phoneMicSlot || !desktopMicHost) return;
+    if (mq.matches) {
+      if (els.micBtn.parentElement !== phoneMicSlot) phoneMicSlot.appendChild(els.micBtn);
+    } else {
+      if (els.micBtn.parentElement !== desktopMicHost) desktopMicHost.prepend(els.micBtn);
+      typeDrawer?.classList.remove("open");
+      ledgerPanel?.classList.remove("open");
+    }
+  };
+  mq.addEventListener("change", syncMicPlacement);
+  syncMicPlacement();
+
+  document.getElementById("phoneTypeBtn")?.addEventListener("click", () => {
+    typeDrawer?.classList.toggle("open");
+    if (typeDrawer?.classList.contains("open")) els.commandInput?.focus();
+  });
+  document.getElementById("closeTypeBtn")?.addEventListener("click", () => {
+    typeDrawer?.classList.remove("open");
+  });
+  document.getElementById("phoneLedgerBtn")?.addEventListener("click", () => {
+    ledgerPanel?.classList.add("open");
+  });
+  document.getElementById("closeLedgerBtn")?.addEventListener("click", () => {
+    ledgerPanel?.classList.remove("open");
+  });
+
+  document.getElementById("menuBtn")?.addEventListener("click", () => {
+    menuSheet?.classList.remove("hidden");
+  });
+  document.getElementById("closeMenuBtn")?.addEventListener("click", () => {
+    menuSheet?.classList.add("hidden");
+  });
+  document.getElementById("menuSettingsBtn")?.addEventListener("click", () => {
+    menuSheet?.classList.add("hidden");
+    els.settingsBtn?.click();
+  });
+  document.getElementById("menuMoreToolsBtn")?.addEventListener("click", () => {
+    menuSheet?.classList.add("hidden");
+    const mt = document.getElementById("moreToolsSection");
+    if (mt) {
+      mt.style.display = "block";
+      mt.open = true;
+      mt.scrollIntoView({ behavior: "smooth" });
+    }
+  });
+  document.getElementById("menuAboutBtn")?.addEventListener("click", () => {
+    menuSheet?.classList.add("hidden");
+    els.settingsBtn?.click();
+    setTimeout(() => document.getElementById("pipelineStatus")?.scrollIntoView({ behavior: "smooth" }), 80);
+  });
+
+  if (window.visualViewport && typeDrawer) {
+    window.visualViewport.addEventListener("resize", () => {
+      if (!mq.matches) return;
+      const kbOffset = Math.max(0, window.innerHeight - window.visualViewport.height);
+      typeDrawer.style.bottom = kbOffset > 40 ? `${kbOffset + 12}px` : "";
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (document.activeElement?.tagName || "").toLowerCase();
+    const editing = tag === "input" || tag === "textarea" || tag === "select";
+    if (e.key === " " && !editing) {
+      e.preventDefault();
+      els.micBtn?.click();
+    } else if (e.key === "Escape") {
+      if (state.listening && state.recognition) state.recognition.stop();
+      typeDrawer?.classList.remove("open");
+      ledgerPanel?.classList.remove("open");
+      menuSheet?.classList.add("hidden");
+      els.settingsSheet?.classList.add("hidden");
+      els.detailSheet?.classList.add("hidden");
+      els.addCustomerSheet?.classList.add("hidden");
+    }
+  });
+}
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
@@ -1830,6 +1998,7 @@ window.addEventListener("online", () => {
   drainRetryQueue();
 });
 
+initResponsiveVoiceShell();
 setupSpeech();
 setInterval(updateClock, 30000);
 initPinLockUI();

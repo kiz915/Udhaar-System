@@ -2,19 +2,20 @@
 <html lang="ta">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#FAF6EE" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#DDEEFF" />
   <title>உதார் வாய்ஸ் | Udhaar Voice</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <main class="app-shell ledger-home">
+  <main class="app-shell voice-home">
     <header class="topbar">
-      <div class="shop-brand"><span class="book-mark" aria-hidden="true"></span><div class="brand">
-        <h1 id="shopTitle">உதார் வாய்ஸ்</h1>
-        <div class="live-datetime" id="liveDateTime"></div>
-      </div>
+      <div class="shop-brand">
+        <div class="brand">
+          <h1 id="shopTitle">உதார் வாய்ஸ்</h1>
+          <div class="live-datetime" id="liveDateTime"></div>
+        </div>
       </div>
       <div class="topbar-actions">
         <div class="lang-switch" role="group" aria-label="Language">
@@ -22,109 +23,156 @@
           <span class="lang-sep" aria-hidden="true">|</span>
           <button id="langEnBtn" type="button" class="lang-btn">English</button>
         </div>
-        <button id="ttsToggleBtn" type="button" class="btn-ghost" title="Voice Readback" aria-label="Toggle Voice Readback">
+        <button id="ttsToggleBtn" type="button" class="btn-ghost icon-btn" title="Voice Readback" aria-label="Toggle Voice Readback">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         </button>
-        <button id="settingsBtn" type="button" class="btn-ghost" aria-label="Settings">
+        <button id="menuBtn" type="button" class="btn-ghost icon-btn" aria-label="Menu">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+        <button id="settingsBtn" type="button" class="btn-ghost icon-btn desktop-only-btn" aria-label="Settings">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
     </header>
 
-    <section id="dailySummaryStrip" class="balance-strip" aria-label="Ledger totals">
-      <div class="outstanding"><span data-i18n="total_pending">Outstanding balance</span><strong id="sumPending">₹0</strong><small id="demoTotalsNote" class="hidden" data-i18n="includes_demo">Includes demo accounts</small></div>
-      <div><span data-i18n="today_credit">Credit given today</span><strong id="sumCredit">₹0</strong></div>
-      <div><span data-i18n="today_paid">Collected today</span><strong id="sumPaid">₹0</strong></div>
-    </section>
     <div class="ledger-workspace">
-    <div class="entry-column">
-    <section class="mic-zone">
-      <h2 data-i18n="new_entry">New entry</h2>
-      <button id="micBtn" class="mic-btn" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-        <span id="micLabel">பேச அழுத்துங்கள்</span>
-      </button>
+      <div class="entry-column">
+        <section class="voice-stage" aria-label="Voice entry">
+          <div id="voiceOrb" class="voice-orb" data-state="idle" aria-hidden="true"></div>
+          <div id="orbStatusBlock" class="orb-status-block">
+            <div id="orbGreeting" class="orb-greeting">வணக்கம்</div>
+            <div id="orbHint" class="orb-hint" data-i18n="hint_record">என்ன பதிவு செய்ய வேண்டும்?</div>
+            <div id="orbHeard" class="orb-heard hidden"></div>
+          </div>
+          <div id="speechNote" class="note speech-note hidden" role="status"></div>
+        </section>
 
-      <form id="commandForm" class="command-form">
-        <label class="sr-only" for="commandInput" data-i18n="new_entry">New entry</label><input id="commandInput" type="text" autocomplete="off" />
-        <button class="btn-primary" type="submit" id="sendBtn" data-i18n="add_btn">Add</button>
-      </form>
+        <section id="resultCard" class="card result-sheet hidden" aria-live="polite"></section>
 
-      <div id="samplesWrap" class="samples-wrap hidden">
-        <span id="samplesLabel" class="samples-label" data-i18n="try_label">Try</span>
-        <div id="dynamicSamples" class="samples"></div>
+        <section id="onboardingCard" class="card hidden">
+          <div class="section-header">
+            <div>
+              <h2 id="onbTitle" data-i18n="shop_setup_heading">Shop Setup</h2>
+              <div class="cust-meta" id="onbStepLabel"></div>
+            </div>
+            <div class="action-row">
+              <button type="button" id="tryDemoBtn" class="btn-ghost" data-i18n="try_demo_btn">Try demo data</button>
+              <button type="button" id="skipOnbBtn" class="btn-ghost" data-i18n="skip_btn">Skip</button>
+            </div>
+          </div>
+          <div id="onbPrompt" class="note"></div>
+          <div class="command-form">
+            <input id="onbInput" type="text" />
+            <button type="button" id="onbNextBtn" class="btn-primary" data-i18n="next_btn">Next</button>
+          </div>
+          <div id="onbError" class="note error-text"></div>
+        </section>
+
+        <!-- Type bar + Example chips (inline on laptop, slide-up drawer on phone) -->
+        <section id="typeDrawer" class="type-drawer">
+          <div class="type-drawer-head phone-only">
+            <span class="samples-label" data-i18n="new_entry">புதிய பதிவு</span>
+            <button type="button" id="closeTypeBtn" class="btn-ghost close-icon-btn" aria-label="Close">✕</button>
+          </div>
+          <div class="voice-input-bar">
+            <button id="micBtn" class="mic-btn" type="button" aria-label="Speak">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              <span id="micLabel" class="sr-only">பேச தட்டவும்</span>
+            </button>
+            <form id="commandForm" class="command-form">
+              <label class="sr-only" for="commandInput" data-i18n="new_entry">New entry</label>
+              <input id="commandInput" type="text" autocomplete="off" />
+              <button class="btn-primary" type="submit" id="sendBtn" data-i18n="add_submit">சேர்</button>
+            </form>
+          </div>
+          <div id="samplesWrap" class="samples-wrap hidden">
+            <span id="samplesLabel" class="samples-label" data-i18n="try_saying">உதாரணம்</span>
+            <div id="dynamicSamples" class="samples"></div>
+          </div>
+        </section>
+
+        <!-- Phone Bottom Bar (< 640px) -->
+        <nav id="phoneBottomBar" class="phone-bottom-bar" aria-label="Voice controls">
+          <button id="phoneTypeBtn" type="button" class="dock-side-btn" aria-label="Type">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="10" y1="10" x2="10.01" y2="10"/><line x1="14" y1="10" x2="14.01" y2="10"/><line x1="18" y1="10" x2="18.01" y2="10"/><line x1="7" y1="15" x2="17" y2="15"/></svg>
+          </button>
+          <div id="phoneMicSlot" class="phone-mic-slot"></div>
+          <button id="phoneLedgerBtn" type="button" class="dock-side-btn" aria-label="Ledger">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+        </nav>
+
+        <details id="moreToolsSection" class="card desktop-more-tools">
+          <summary data-i18n="more_tools">More tools</summary>
+          <div class="action-row" style="margin-top:10px">
+            <button id="todaySummaryBtn" type="button" class="btn-primary" data-i18n="today_summary">Today Summary</button>
+            <button id="eodBtn" type="button" class="btn-ghost" data-i18n="day_close">Day-Close</button>
+            <a href="/api/export/csv" download="udhaar_ledger.csv"><button type="button" class="btn-ghost" data-i18n="csv_export">CSV Export</button></a>
+            <a href="/api/backup" download="udhaar_backup.json"><button type="button" id="backupBtn" class="btn-ghost" data-i18n="backup_json">Backup JSON</button></a>
+            <label class="btn-like btn-ghost"><span data-i18n="restore_json">Restore JSON</span><input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none" /></label>
+            <button type="button" id="pinSetupBtn" class="btn-ghost" data-i18n="pin_lock">PIN Lock</button>
+          </div>
+          <div class="note" style="margin-top:8px" data-i18n="more_tools_note">Backup JSON is not encrypted and contains customer names and phone numbers. PIN lock is a casual lock against family/staff, not database encryption.</div>
+          <div id="pinSetupBox" class="hidden" style="margin-top:8px"></div>
+          <div id="restorePreviewBox" class="hidden" style="margin-top:8px"></div>
+        </details>
       </div>
-      <div id="speechNote" class="note"></div>
-    </section>
 
-    <section id="resultCard" class="card hidden" aria-live="polite"></section>
-
-    <section id="onboardingCard" class="card hidden">
-      <div class="section-header">
-        <div>
-          <h2 id="onbTitle" data-i18n="shop_setup_heading">Shop Setup</h2>
-          <div class="cust-meta" id="onbStepLabel"></div>
+      <!-- Ledger Panel (Right column on laptop, below on tablet, full-height slide-up sheet on phone) -->
+      <section id="ledgerPanel" class="accounts-panel card">
+        <div class="section-header">
+          <div class="ledger-title-group">
+            <h2 id="ledgerHeading" data-i18n="ledger_heading">பாக்கி பட்டியல்</h2>
+            <span id="retryQueueBadge" class="overdue-days hidden" title="Commit retry queue"></span>
+          </div>
+          <div class="action-row">
+            <button id="remindAllBtn" type="button" class="btn-ghost" data-i18n="remind_overdue">நினைவூட்டு</button>
+            <button id="addCustBtn" type="button" class="btn-primary" data-i18n="add_customer">+ வாடிக்கையாளர்</button>
+            <button id="closeLedgerBtn" type="button" class="btn-ghost phone-only close-icon-btn" aria-label="Close">✕</button>
+          </div>
         </div>
-        <div class="action-row">
-          <button type="button" id="tryDemoBtn" class="btn-ghost" data-i18n="try_demo_btn">Try demo data</button>
-          <button type="button" id="skipOnbBtn" class="btn-ghost" data-i18n="skip_btn">Skip</button>
-        </div>
-      </div>
-      <div id="onbPrompt" class="note"></div>
-      <div class="command-form">
-        <input id="onbInput" type="text" />
-        <button type="button" id="onbNextBtn" class="btn-primary" data-i18n="next_btn">Next</button>
-      </div>
-      <div id="onbError" class="note" style="color:var(--red-ink)"></div>
-    </section>
-
-
-
-    <details id="moreToolsSection" class="card">
-      <summary data-i18n="more_tools">More tools</summary>
-      <div class="action-row">
-        <button id="todaySummaryBtn" type="button" class="btn-primary" data-i18n="today_summary">Today Summary</button>
-        <button id="eodBtn" type="button" class="btn-ghost" data-i18n="day_close">Day-Close</button>
-        <a href="/api/export/csv" download="udhaar_ledger.csv"><button type="button" class="btn-ghost" data-i18n="csv_export">CSV Export</button></a>
-        <a href="/api/backup" download="udhaar_backup.json"><button type="button" id="backupBtn" class="btn-ghost" data-i18n="backup_json">Backup JSON</button></a>
-        <label class="btn-like btn-ghost"><span data-i18n="restore_json">Restore JSON</span><input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none" /></label>
-        <button type="button" id="pinSetupBtn" class="btn-ghost" data-i18n="pin_lock">PIN Lock</button>
-      </div>
-      <div class="note" data-i18n="more_tools_note">Backup JSON is not encrypted and contains customer names and phone numbers. PIN lock is a casual lock against family/staff, not database encryption.</div>
-      <div id="pinSetupBox" class="hidden" style="margin-top:8px"></div>
-      <div id="restorePreviewBox" class="hidden" style="margin-top:8px"></div>
-    </details>
-
-    </div>
-    <section class="accounts-panel">
-      <div class="section-header">
-        <h2 id="ledgerHeading" data-i18n="ledger_heading">Ledger</h2>
-        <span id="retryQueueBadge" class="overdue-days hidden" title="Commit retry queue"></span>
         <div id="retryProblems" aria-live="polite"></div>
-        <div class="action-row">
-          <button id="remindAllBtn" type="button" class="btn-ghost" data-i18n="remind_overdue">Remind Overdue</button>
-          <button id="addCustBtn" type="button" class="btn-primary" data-i18n="add_customer">+ Customer</button>
+
+        <section id="dailySummaryStrip" class="balance-strip" aria-label="Ledger totals">
+          <div class="outstanding"><span data-i18n="total_pending">மொத்த பாக்கி</span><strong id="sumPending">₹0</strong><small id="demoTotalsNote" class="hidden" data-i18n="includes_demo">மாதிரிக் கணக்குகள் உட்பட</small></div>
+          <div><span data-i18n="today_credit">இன்றைய கடன்</span><strong id="sumCredit">₹0</strong></div>
+          <div><span data-i18n="today_paid">இன்றைய வரவு</span><strong id="sumPaid">₹0</strong></div>
+        </section>
+
+        <div class="command-form ledger-search">
+          <label for="ledgerSearchInput" class="sr-only" data-i18n="search_placeholder">Search customers</label>
+          <input id="ledgerSearchInput" type="search" />
         </div>
-      </div>
-      <div class="command-form ledger-search">
-        <label for="ledgerSearchInput" class="sr-only" data-i18n="search_placeholder">Search customers</label>
-        <input id="ledgerSearchInput" type="search" />
-      </div>
-      <div class="filter-tabs" role="group" aria-label="Filter customers">
-        <button type="button" class="filter-tab active" data-filter="all" data-i18n="tab_all">All</button>
-        <button type="button" class="filter-tab" data-filter="overdue" data-i18n="tab_overdue">Overdue</button>
-        <button type="button" class="filter-tab" data-filter="due_today" data-i18n="tab_due_today">Due today</button>
-        <button type="button" class="filter-tab" data-filter="settled" data-i18n="tab_settled">Settled</button>
-      </div>
-      <div id="ledgerList" class="ledger-list"></div>
-      <div id="collectFirstCard" class="card hidden"></div>
-    </section>
+        <div class="filter-tabs" role="group" aria-label="Filter customers">
+          <button type="button" class="filter-tab active" data-filter="all" data-i18n="tab_all">எல்லாம்</button>
+          <button type="button" class="filter-tab" data-filter="overdue" data-i18n="tab_overdue">தாமதம்</button>
+          <button type="button" class="filter-tab" data-filter="due_today" data-i18n="tab_due_today">இன்று</button>
+          <button type="button" class="filter-tab" data-filter="settled" data-i18n="tab_settled">முடிந்தது</button>
+        </div>
+        <div id="ledgerList" class="ledger-list"></div>
+        <div id="collectFirstCard" class="card hidden"></div>
+      </section>
     </div>
   </main>
 
-  <!-- Customer Detail & Reminder Sheet -->
-  <div id="detailSheet" class="sheet-backdrop hidden">
-    <div class="sheet" id="detailContent"></div>
+  <!-- Phone Menu Sheet -->
+  <div id="menuSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <div class="section-header">
+        <h2 data-i18n="menu_btn">Menu</h2>
+        <button type="button" id="closeMenuBtn" class="btn-ghost close-icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="menu-stack">
+        <button type="button" id="menuSettingsBtn" class="btn-primary" data-i18n="settings_heading">Shop Settings</button>
+        <button type="button" id="menuMoreToolsBtn" class="btn-ghost" data-i18n="more_tools">More tools</button>
+        <button type="button" id="menuAboutBtn" class="btn-ghost" data-i18n="about_heading">About</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Detail & Reminder Sheet (nested sheet on phone, right-hand panel on laptop) -->
+  <div id="detailSheet" class="sheet-backdrop detail-backdrop hidden">
+    <div class="sheet detail-sheet-box" id="detailContent"></div>
   </div>
 
   <!-- Settings Sheet -->
@@ -132,7 +180,7 @@
     <div class="sheet">
       <div class="section-header">
         <h2 data-i18n="settings_heading">Shop Settings</h2>
-        <button type="button" id="closeSettingsBtn" aria-label="Close">✕</button>
+        <button type="button" id="closeSettingsBtn" class="btn-ghost close-icon-btn" aria-label="Close">✕</button>
       </div>
       <form id="settingsForm">
         <div class="field">
@@ -157,7 +205,7 @@
         <div id="featureFlagsContainer" style="margin:16px 0"></div>
         <button type="submit" class="btn-primary" style="width:100%" data-i18n="save_settings">Save Settings</button>
       </form>
-      <hr style="border-color:var(--rule);margin:16px 0" />
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0" />
       <h3 style="margin:0 0 8px" data-i18n="about_heading">About</h3>
       <div class="note" id="pipelineStatus" style="margin-bottom:8px"></div>
       <div class="note" id="llmStatusNote" style="margin-bottom:12px"></div>
@@ -175,7 +223,7 @@
     <div class="sheet">
       <div class="section-header">
         <h2 data-i18n="add_customer_heading">Add Customer</h2>
-        <button type="button" id="closeAddCustBtn" aria-label="Close">✕</button>
+        <button type="button" id="closeAddCustBtn" class="btn-ghost close-icon-btn" aria-label="Close">✕</button>
       </div>
       <div id="contactPickerWrap" class="hidden" style="margin-bottom:12px">
         <button type="button" id="pickContactBtn" class="btn-primary" style="width:100%">Pick from Contacts</button>
@@ -202,7 +250,7 @@
         <input id="pinUnlockInput" type="password" maxlength="4" inputmode="numeric" placeholder="4-digit PIN" />
         <button type="button" id="pinUnlockBtn" class="btn-primary" data-i18n="unlock_btn">Unlock</button>
       </div>
-      <div id="pinUnlockErr" class="note" style="color:var(--red-ink)"></div>
+      <div id="pinUnlockErr" class="note error-text"></div>
       <button type="button" id="forgotPinBtn" class="btn-danger" style="margin-top:8px" data-i18n="forgot_pin_btn">Reset ledger with current PIN</button>
     </div>
   </div>

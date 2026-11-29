@@ -72,5 +72,18 @@
   "credit_label": "Credit",
   "payment_label": "Payment",
   "balance_label": "Balance",
-  "remind_label": "Remind"
+  "remind_label": "Remind",
+  "greeting_prefix": "Hello",
+  "hint_record": "What should I record?",
+  "orb_heard": "Heard",
+  "orb_processing": "Thinking...",
+  "mic_unavailable": "Mic not available, please type",
+  "menu_btn": "Menu",
+  "type_btn": "Type",
+  "ledger_btn": "Ledger",
+  "saves_in_3s": "Saving in 3 s...",
+  "try_saying": "Try saying",
+  "type_placeholder": "Type here...",
+  "add_submit": "Add",
+  "about_note": "Voice ledger for Tamil & English shops"
 }

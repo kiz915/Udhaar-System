@@ -73,5 +73,18 @@
   "credit_label": "கடன்",
   "payment_label": "வரவு",
   "balance_label": "பாக்கி",
-  "remind_label": "நினைவூட்டு"
+  "remind_label": "நினைவூட்டு",
+  "greeting_prefix": "வணக்கம்",
+  "hint_record": "என்ன பதிவு செய்ய வேண்டும்?",
+  "orb_heard": "கேட்டேன்",
+  "orb_processing": "பார்க்கிறேன்...",
+  "mic_unavailable": "மைக் கிடைக்கவில்லை, தட்டச்சு செய்யுங்கள்",
+  "menu_btn": "பட்டியல்",
+  "type_btn": "தட்டச்சு",
+  "ledger_btn": "கணக்கு",
+  "saves_in_3s": "3 விநாடியில் சேமிக்கப்படும்...",
+  "try_saying": "உதாரணம்",
+  "type_placeholder": "தட்டச்சு செய்யுங்கள்...",
+  "add_submit": "சேர்",
+  "about_note": "தமிழ் மற்றும் ஆங்கில கடைகளுக்கான குரல் கணக்குப் புத்தகம்"
 }

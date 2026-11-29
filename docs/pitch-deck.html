@@ -104,11 +104,11 @@
     }
 
     .title-xl {
-      font-size: clamp(56px, 9.2vw, 138px);
+      font-size: clamp(48px, 7.6vw, 112px);
     }
 
     .title-lg {
-      font-size: clamp(46px, 7.2vw, 108px);
+      font-size: clamp(40px, 6.2vw, 90px);
     }
 
     .title-kicker {
@@ -165,8 +165,9 @@
     .slide-body {
       grid-column: 2;
       grid-row: 2 / 4;
-      align-self: center;
-      padding-top: clamp(12px, 2vw, 28px);
+      align-self: start;
+      padding-top: clamp(20px, 2.8vw, 36px);
+      padding-bottom: 36px;
     }
 
     /* Clean Bullet List (matching reference 1/6 & 4/6) */
@@ -174,13 +175,13 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: clamp(14px, 2vw, 26px);
+      gap: clamp(12px, 1.5vw, 20px);
     }
 
     .bullet-list li {
       position: relative;
       padding-left: 26px;
-      font-size: clamp(16px, 2vw, 28px);
+      font-size: clamp(15px, 1.75vw, 23px);
       line-height: 1.38;
       font-weight: 500;
       color: var(--ink-body);
@@ -359,20 +360,20 @@
     .stat-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: clamp(12px, 1.8vw, 24px);
-      margin-bottom: clamp(16px, 2.2vw, 28px);
+      gap: clamp(12px, 1.5vw, 20px);
+      margin-bottom: clamp(14px, 1.8vw, 22px);
     }
 
     .stat-card {
       background: var(--surface-card);
       border: 1.5px solid var(--border-hairline);
       border-radius: 14px;
-      padding: clamp(14px, 1.8vw, 22px);
+      padding: clamp(12px, 1.5vw, 18px);
     }
 
     .stat-val {
       font-family: var(--font-display);
-      font-size: clamp(32px, 4.4vw, 62px);
+      font-size: clamp(28px, 3.8vw, 50px);
       line-height: 0.95;
       color: var(--ink-black);
       margin-bottom: 6px;
@@ -773,7 +774,7 @@
               <div class="stat-label">Kirana stores in India (~1M+ in Tamil Nadu)</div>
             </div>
             <div class="stat-card">
-              <div class="stat-val teal">129/129</div>
+              <div class="stat-val teal">130/130</div>
               <div class="stat-label">Automated pytest checks passing across API &amp; safety gate</div>
             </div>
             <div class="stat-card">

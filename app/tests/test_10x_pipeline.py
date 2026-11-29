@@ -52,3 +52,11 @@ def test_rules_win_over_indicbert_on_explicit_kadan(monkeypatch) -> None:
     p2 = parse_utterance("Kishore V 100 கடன்")
     assert p2["intent"] == "credit"
     assert p2["amount"] == 100.0
+
+
+def test_asr_under_rupees_normalizes_to_hundred() -> None:
+    """Common ASR mishearing 'Kishore under rupees credit' resolves to 100.0 credit."""
+    p = parse_utterance("Kishore under rupees credit")
+    assert p["intent"] == "credit"
+    assert p["amount"] == 100.0
+    assert p["name"] == "Kishore"

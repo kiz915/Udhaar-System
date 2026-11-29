@@ -801,11 +801,21 @@ function handleIngestResult(res, rawText) {
 }
 
 function showEntryConfirmation(res, rawText) {
+  if (state.autoSaveTimer) {
+    clearTimeout(state.autoSaveTimer);
+    state.autoSaveTimer = null;
+  }
   const altIntent = res.intent === "credit" ? "payment" : "credit";
   const altLabel = altIntent === "payment" ? "Switch to Payment (வரவு)" : "Switch to Credit (கடன்)";
   els.resultCard.innerHTML = `
     <div class="result-ta">${escapeHtml(res.caption_ta)}</div>
     <div class="result-en">${escapeHtml(res.caption_en)}</div>
+    <div id="autoSaveBarWrap" style="margin:8px 0">
+      <div id="autoSaveLabel" class="note" style="margin-bottom:4px">1 விநாடியில் சேமிக்கப்படும்... · Auto-saving in 1s...</div>
+      <div style="height:4px;background:rgba(128,128,128,0.22);border-radius:4px;overflow:hidden">
+        <div id="autoSaveFill" style="height:100%;width:100%;background:var(--accent,#1b5e20);transition:width 1s linear"></div>
+      </div>
+    </div>
     ${state.settings?.feature_item_notes_history ? `<div class="field" style="margin:8px 0"><input id="txNoteInput" type="text" placeholder="Item note (optional)" value="${escapeHtml(res.note || "")}" /></div>` : ""}
     <div class="action-row">
       <button type="button" class="btn-accent" id="saveNowBtn">சேமி · Save</button>
@@ -816,9 +826,29 @@ function showEntryConfirmation(res, rawText) {
   `;
 
   let saving = false;
+  const clearAutoSave = () => {
+    if (state.autoSaveTimer) {
+      clearTimeout(state.autoSaveTimer);
+      state.autoSaveTimer = null;
+    }
+    const lbl = document.getElementById("autoSaveLabel");
+    if (lbl && !saving) lbl.textContent = "Paused — tap Save when ready";
+    const fill = document.getElementById("autoSaveFill");
+    if (fill && !saving) fill.style.transition = "none";
+  };
+
+  requestAnimationFrame(() => {
+    const fill = document.getElementById("autoSaveFill");
+    if (fill) fill.style.width = "0%";
+  });
+
   const commitNow = async () => {
     if (saving) return;
     saving = true;
+    if (state.autoSaveTimer) {
+      clearTimeout(state.autoSaveTimer);
+      state.autoSaveTimer = null;
+    }
     els.resultCard.querySelectorAll("button").forEach(button => { button.disabled = true; });
     const commitPayload = {
       customer_id: res.customer_id,
@@ -893,8 +923,13 @@ function showEntryConfirmation(res, rawText) {
     document.getElementById("doneTxBtn").onclick = () => els.resultCard.classList.add("hidden");
   };
 
+  state.autoSaveTimer = setTimeout(commitNow, 1000);
+  const noteInput = document.getElementById("txNoteInput");
+  if (noteInput) noteInput.addEventListener("focus", clearAutoSave, { once: true });
+
   document.getElementById("saveNowBtn").onclick = commitNow;
   document.getElementById("switchIntentBtn").onclick = async () => {
+    clearAutoSave();
     const corr = await api("/api/intent-correction", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -917,6 +952,7 @@ function showEntryConfirmation(res, rawText) {
     }
   };
   document.getElementById("cancelSaveBtn").onclick = () => {
+    clearAutoSave();
     els.resultCard.innerHTML = `
       <div class="result-ta">ரத்து செய்யப்பட்டது</div>
       <div class="result-en">Cancelled — nothing was saved.</div>

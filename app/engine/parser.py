@@ -45,6 +45,13 @@ def normalize_text(text: str) -> str:
     cleaned = re.sub(r"(?<=\d),(?=\d)", "", cleaned)
     cleaned = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", cleaned)
     cleaned = re.sub(r"[₹?!,;:\"'()\[\]]+", " ", cleaned)
+    # Common ASR mishearing: "under rupees/credit" -> "hundred rupees/credit"
+    cleaned = re.sub(
+        r"\bunder\b(?=\s+(?:rupees?|rupai|rs|kadan|credit|varavu|paid|payment|baaki|baki|ரூபாய்|கடன்|வரவு)\b)",
+        "hundred",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
     cleaned = re.sub(r"\s+", " ", cleaned)
     return cleaned.strip()
 

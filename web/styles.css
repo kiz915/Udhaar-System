@@ -53,6 +53,8 @@
 html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100vw;
   min-height: 100dvh;
   overflow-x: hidden;
   font-family: var(--font-sans);
@@ -682,11 +684,14 @@ input, select {
   }
 
   .app-shell {
+    width: 100%;
+    max-width: 100vw;
     padding: calc(10px + env(safe-area-inset-top)) 12px calc(110px + env(safe-area-inset-bottom));
   }
 
   .topbar {
     gap: 6px;
+    flex-wrap: wrap;
   }
 
   .shop-brand {

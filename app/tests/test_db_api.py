@@ -108,3 +108,15 @@ def test_demo_reset(client: TestClient) -> None:
     assert reset_res.json()["status"] == "ok"
     restored = reset_res.json()["customers"]
     assert any(c["name"] == "Murugan S" and c["balance"] == 450.0 and c["is_demo"] for c in restored)
+
+
+def test_shop_reset_clears_all_customers(client: TestClient) -> None:
+    """POST /api/shop/reset clears all customers and balances without re-seeding demo data."""
+    client.post("/api/customers", json={"name": "Anand", "phone": "9876543211"})
+    res = client.post("/api/shop/reset")
+    assert res.status_code == 200
+    assert res.json()["status"] == "ok"
+    assert res.json()["customers"] == []
+    ledger = client.get("/api/ledger").json()
+    assert ledger["customers"] == []
+    assert ledger["summary"]["total_pending"] == 0.0

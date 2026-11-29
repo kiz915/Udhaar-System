@@ -162,6 +162,17 @@ def reset_demo_data() -> list[dict[str, Any]]:
     return get_ledger()
 
 
+def reset_shop_data() -> list[dict[str, Any]]:
+    """Wipe all customers, transactions, aliases, and logs for a clean shop start (no demo seed)."""
+    with get_conn() as conn:
+        conn.execute("DELETE FROM transactions")
+        conn.execute("DELETE FROM aliases")
+        conn.execute("DELETE FROM customers")
+        conn.execute("DELETE FROM intent_corrections")
+        conn.execute("DELETE FROM failure_log")
+    return get_ledger()
+
+
 def _seed_demo_data(conn: sqlite3.Connection) -> None:
     """Insert clearly marked demo customers and sample transactions."""
     now = datetime.now(timezone.utc)

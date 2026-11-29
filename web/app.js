@@ -38,7 +38,7 @@ const els = {
   settingsSheet: document.getElementById("settingsSheet"),
   closeSettingsBtn: document.getElementById("closeSettingsBtn"),
   settingsForm: document.getElementById("settingsForm"),
-  resetDemoBtn: document.getElementById("resetDemoBtn"),
+  resetShopBtn: document.getElementById("resetShopBtn"),
   resetDemoNote: document.getElementById("resetDemoNote"),
   addCustomerSheet: document.getElementById("addCustomerSheet"),
   closeAddCustBtn: document.getElementById("closeAddCustBtn"),
@@ -277,14 +277,19 @@ async function loadInitial() {
 async function refreshLedger() {
   const data = await api("/api/ledger");
   state.customers = data.customers || [];
-  document.getElementById("demoTotalsNote").classList.toggle("hidden", !state.customers.some(c => c.is_demo));
+  const showDemo = Boolean(state.settings?.show_demo_data);
+  const visibleForTotals = showDemo ? state.customers : state.customers.filter((c) => !c.is_demo);
+  document.getElementById("demoTotalsNote").classList.toggle("hidden", !showDemo || !visibleForTotals.some((c) => c.is_demo));
   if (data.summary) {
     const sc = document.getElementById("sumCredit");
     const sp = document.getElementById("sumPaid");
     const st = document.getElementById("sumPending");
+    const pendingTotal = showDemo
+      ? (data.summary.total_pending || 0)
+      : visibleForTotals.reduce((acc, c) => acc + Math.max(0, Number(c.balance || 0)), 0);
     if (sc) sc.textContent = `₹${formatAmt(data.summary.today_credit || 0)}`;
     if (sp) sp.textContent = `₹${formatAmt(data.summary.today_payment || 0)}`;
-    if (st) st.textContent = `₹${formatAmt(data.summary.total_pending || 0)}`;
+    if (st) st.textContent = `₹${formatAmt(pendingTotal)}`;
   }
   const todayBtn = document.getElementById("todaySummaryBtn");
   if (todayBtn) {
@@ -1814,9 +1819,11 @@ els.addCustomerForm.addEventListener("submit", async (e) => {
   await refreshLedger();
 });
 
-els.resetDemoBtn.addEventListener("click", async () => {
-  await api("/api/demo/reset", { method: "POST" });
-  els.resetDemoNote.textContent = "Demo customers restored.";
+els.resetShopBtn?.addEventListener("click", async () => {
+  if (!window.confirm(t("reset_shop_confirm"))) return;
+  await api("/api/shop/reset", { method: "POST" });
+  if (state.settings) state.settings.show_demo_data = false;
+  els.resetDemoNote.textContent = t("reset_shop_done");
   await refreshLedger();
 });
 

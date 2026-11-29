@@ -953,6 +953,13 @@ def api_demo_reset() -> dict[str, object]:
     return {"status": "ok", "customers": db.reset_demo_data()}
 
 
+@app.post("/api/shop/reset")
+def api_shop_reset() -> dict[str, object]:
+    """Reset the shop by clearing all customers, transactions, aliases, and logs."""
+    db.update_settings({"show_demo_data": False})
+    return {"status": "ok", "customers": db.reset_shop_data()}
+
+
 @app.post("/api/intent-correction", status_code=201)
 def api_add_intent_correction(payload: IntentCorrectionRequest) -> dict[str, object]:
     """Save an owner intent correction and update the in-memory classifier live."""

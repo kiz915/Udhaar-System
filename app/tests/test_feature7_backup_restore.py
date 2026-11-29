@@ -65,7 +65,6 @@ def test_restore_into_empty_database(client: TestClient) -> None:
     assert res.status_code == 200
     assert len(client.get("/api/ledger").json()["customers"]) == len(backup["tables"]["customers"])
 
-
 def test_invalid_rows_identified_without_changing_ledger(client):
     from copy import deepcopy
 

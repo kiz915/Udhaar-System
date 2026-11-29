@@ -1,4 +1,4 @@
-const CACHE_NAME = "udhaar-voice-v3";
+const CACHE_NAME = "udhaar-voice-v5";
 const SHELL_ASSETS = [
   "/",
   "/static/styles.css",
@@ -28,6 +28,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((resp) => {
+        if (resp && resp.ok && event.request.method === "GET") {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

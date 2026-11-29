@@ -48,3 +48,4 @@ def test_receipt_no_phone_fallback_and_disabled_flag(client: TestClient) -> None
     client.patch("/api/settings", json={"feature_payment_receipt": False})
     off = client.get(f"/api/receipt/{cust['id']}?amount=50&lang=en")
     assert off.status_code == 403
+

@@ -72,3 +72,4 @@ def test_collect_priority_tie_broken_by_older_activity(client: TestClient) -> No
     items = client.get("/api/collect-priority?limit=5").json()["items"]
     names = [it["name"] for it in items]
     assert names.index("TieOlder") < names.index("TieNewer")
+

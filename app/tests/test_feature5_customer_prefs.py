@@ -68,3 +68,4 @@ def test_prefs_combined_with_promise_date(client: TestClient) -> None:
 
     queue_ids = {c["id"] for c in client.get("/api/remind-queue").json()["customers"]}
     assert cust["id"] not in queue_ids
+

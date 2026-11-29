@@ -32,3 +32,23 @@ def test_kadan_koduthaar_resolves_to_payment() -> None:
     p2 = parse_utterance("முருகன் 200 பாக்கி கொடுத்தான்")
     assert p2["intent"] == "payment"
     assert p2["amount"] == 200.0
+
+
+def test_rules_win_over_indicbert_on_explicit_kadan(monkeypatch) -> None:
+    """Explicit keyword 'கடன்' must never be overridden by IndicBERT predicting PAYMENT."""
+    from app.engine import indicbert
+
+    monkeypatch.setattr(indicbert, "get_backend_mode", lambda: "auto")
+    monkeypatch.setattr(
+        indicbert,
+        "predict_intent",
+        lambda _text: {"intent": "PAYMENT", "gate_intent": "payment", "confidence": 0.99},
+    )
+
+    p1 = parse_utterance("கிஷோர் வி 100 ரூபாய் கடன்")
+    assert p1["intent"] == "credit"
+    assert p1["amount"] == 100.0
+
+    p2 = parse_utterance("Kishore V 100 கடன்")
+    assert p2["intent"] == "credit"
+    assert p2["amount"] == 100.0

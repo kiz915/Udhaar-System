@@ -320,8 +320,30 @@ def parse_utterance(text: str) -> dict[str, Any]:
         and strip_case_suffix(t) not in FILLERS
     ]
 
-    # 1. Primary ML: Fine-tuned IndicBERT v2 classifies first whenever loaded (nlp profile)
-    if (backend_mode in ("indicbert", "auto")) and len(content_tokens) >= 1:
+    _INTENT_TO_6 = {
+        "credit": "CREDIT",
+        "payment": "PAYMENT",
+        "query": "BALANCE_QUERY",
+        "remind": "REMINDER",
+    }
+
+    # 1. Unambiguous rule match first (in auto/rules/ngram modes) so explicit keywords
+    # like "கடன்" / "வரவு" are never overridden by statistical models.
+    if backend_mode != "indicbert" and intents:
+        if len(intents) == 1:
+            primary_intent = intents[0]
+            intent_6 = _INTENT_TO_6.get(primary_intent, "OTHER")
+            intent_conf = 0.9
+            nlp_backend = "rules"
+        elif "query" in intents and "credit" in intents and amount is not None:
+            primary_intent = "credit"
+            secondary_intent = None
+            intent_6 = "CREDIT"
+            intent_conf = 0.9
+            nlp_backend = "rules"
+
+    # 2. Fine-tuned IndicBERT v2 (when rules abstain/conflict, or when backend_mode == "indicbert")
+    if not primary_intent and (backend_mode in ("indicbert", "auto")) and len(content_tokens) >= 1:
         ib = indicbert.predict_intent(norm)
         if ib is not None:
             if ib["intent"] == "OTHER" and ib["confidence"] >= indicbert.get_conf_threshold() and not intents:
@@ -342,35 +364,22 @@ def parse_utterance(text: str) -> dict[str, Any]:
                 intent_6 = ib["intent"]
                 nlp_backend = "indicbert"
 
-    # 2. Primary CPU ML (when IndicBERT weights are not loaded & no unambiguous rule match):
+    # 3. CPU N-Gram ML (when rules abstain & IndicBERT did not decide)
     if not primary_intent and not intents and backend_mode in ("auto", "ngram") and not indicbert_is_other:
         if len(content_tokens) >= 2:
             nlp_res = nlp_classifier.predict_intent(norm)
             if nlp_res["intent"] and nlp_res["confidence"] >= 0.65:
                 primary_intent = nlp_res["intent"]
-                intent_6 = {
-                    "credit": "CREDIT",
-                    "payment": "PAYMENT",
-                    "query": "BALANCE_QUERY",
-                    "remind": "REMINDER",
-                }.get(primary_intent, "OTHER")
+                intent_6 = _INTENT_TO_6.get(primary_intent, "OTHER")
                 intent_conf = float(nlp_res["confidence"])
                 nlp_used = True
                 nlp_backend = "ngram"
 
-    # 3. Rule-based fallback (or when NLP_BACKEND=rules, or single-token commands)
+    # 4. Ambiguous rule fallback (e.g. multiple conflicting keywords when ML also abstained)
     if not primary_intent and not indicbert_is_other and backend_mode != "indicbert":
         if intents:
             primary_intent = intents[0]
-            if "query" in intents and "credit" in intents and amount is not None:
-                primary_intent = "credit"
-                secondary_intent = None
-            intent_6 = {
-                "credit": "CREDIT",
-                "payment": "PAYMENT",
-                "query": "BALANCE_QUERY",
-                "remind": "REMINDER",
-            }.get(primary_intent, "OTHER")
+            intent_6 = _INTENT_TO_6.get(primary_intent, "OTHER")
             intent_conf = 0.9
             nlp_backend = "rules"
 

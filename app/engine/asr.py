@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import os
+import time
 from typing import Any
 
 import httpx
+
+_PROBE_CACHE: dict[tuple[str, ...], tuple[float, dict[str, Any]]] = {}
+_PROBE_TTL_SEC = 30.0
 
 
 def get_asr_engine() -> str:
@@ -23,27 +27,41 @@ def _candidate_asr_urls() -> list[str]:
     env_url = os.getenv("ASR_URL", "").strip().rstrip("/")
     if env_url:
         return [env_url]
-    return ["http://127.0.0.1:8001", "http://asr:8001"]
+    urls = ["http://127.0.0.1:8001"]
+    if os.path.exists("/.dockerenv"):
+        urls.append("http://asr:8001")
+    return urls
 
 
 def probe_local_asr() -> dict[str, Any]:
     """Check if the local ASR service is reachable and has a model configured."""
-    for asr_url in _candidate_asr_urls():
+    urls = _candidate_asr_urls()
+    cache_key = tuple(urls)
+    now = time.monotonic()
+    cached = _PROBE_CACHE.get(cache_key)
+    if cached and (now - cached[0]) < _PROBE_TTL_SEC:
+        return cached[1]
+
+    for asr_url in urls:
         try:
-            with httpx.Client(timeout=0.5) as client:
+            with httpx.Client(timeout=0.15) as client:
                 resp = client.get(f"{asr_url}/healthz")
                 resp.raise_for_status()
                 data = resp.json()
                 model = data.get("model", "not configured")
-                return {
+                res = {
                     "reachable": True,
                     "ready": model != "not configured",
                     "model": model,
                     "url": asr_url,
                 }
+                _PROBE_CACHE[cache_key] = (now, res)
+                return res
         except Exception:
             continue
-    return {"reachable": False, "ready": False, "model": "not configured", "url": ""}
+    res = {"reachable": False, "ready": False, "model": "not configured", "url": ""}
+    _PROBE_CACHE[cache_key] = (now, res)
+    return res
 
 
 def transcribe_audio(wav_bytes: bytes, lang: str = "ta") -> dict[str, Any]:

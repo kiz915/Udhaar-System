@@ -1720,9 +1720,7 @@ const FEATURE_FLAG_META = [
   { key: "feature_daily_summary", label: "Daily voice summary" },
 ];
 
-els.settingsBtn.addEventListener("click", async () => {
-  const s = await api("/api/settings");
-  state.settings = s;
+function _populateSettingsSheet(s) {
   document.getElementById("setShopName").value = s.shop_name;
   document.getElementById("setUpi").value = s.upi_id;
   document.getElementById("setOverdue").value = s.overdue_days;
@@ -1743,7 +1741,21 @@ els.settingsBtn.addEventListener("click", async () => {
   }
   const llmNote = document.getElementById("llmStatusNote");
   if (llmNote) llmNote.textContent = `Optional LLM: ${s.llm_status || "LLM not set"}`;
-  els.settingsSheet.classList.remove("hidden");
+}
+
+els.settingsBtn.addEventListener("click", async () => {
+  if (state.settings) {
+    _populateSettingsSheet(state.settings);
+    els.settingsSheet.classList.remove("hidden");
+  }
+  try {
+    const s = await api("/api/settings");
+    state.settings = s;
+    _populateSettingsSheet(s);
+    els.settingsSheet.classList.remove("hidden");
+  } catch (err) {
+    if (!state.settings) showToast(err.message || "Failed to load settings", "error");
+  }
 });
 
 els.closeSettingsBtn.addEventListener("click", () => els.settingsSheet.classList.add("hidden"));

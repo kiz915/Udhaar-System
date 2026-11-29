@@ -8,6 +8,7 @@ import json
 import os
 import re
 import secrets
+import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -29,11 +30,24 @@ WEB_DIR = BASE_DIR / "web"
 TEMPLATES_PATH = Path(__file__).resolve().parent / "engine" / "lexicon" / "templates.json"
 
 
+def _warmup_engines() -> None:
+    """Pre-warm ASR probe and IndicBERT model in background so first UI tap is fast."""
+    try:
+        asr.get_asr_engine()
+    except Exception:
+        pass
+    try:
+        indicbert.get_status()
+    except Exception:
+        pass
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     """Initialize SQLite schema and demo seed data on startup."""
     db.init_db()
     nlp_classifier.reload_classifier(db.list_intent_corrections())
+    threading.Thread(target=_warmup_engines, daemon=True).start()
     yield
 
 

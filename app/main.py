@@ -54,6 +54,35 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Udhaar Voice", version="0.2.0", lifespan=lifespan)
 
 
+# Endpoints that export, overwrite, or wipe the ledger (or change its lock).
+# With PUBLIC_DEMO=1 (set this on any internet-facing demo deployment) they are
+# refused for everyone, so strangers cannot download customer data or reset it.
+PUBLIC_DEMO_BLOCKED: frozenset[tuple[str, str]] = frozenset({
+    ("GET", "/api/backup"),
+    ("POST", "/api/restore"),
+    ("GET", "/api/export/csv"),
+    ("GET", "/api/failure-log/export"),
+    ("POST", "/api/failure-log/clear"),
+    ("POST", "/api/shop/reset"),
+    ("POST", "/api/pin/set"),
+    ("POST", "/api/pin/reset-app"),
+})
+
+
+def public_demo_enabled() -> bool:
+    return os.getenv("PUBLIC_DEMO", "0").strip().lower() in {"1", "true", "yes"}
+
+
+@app.middleware("http")
+async def block_public_demo_actions(request: Request, call_next):
+    if public_demo_enabled() and (request.method, request.url.path.rstrip("/")) in PUBLIC_DEMO_BLOCKED:
+        return JSONResponse(
+            {"detail": "Disabled on the public demo. Run the app locally for backup, export, and reset."},
+            status_code=403,
+        )
+    return await call_next(request)
+
+
 @app.middleware("http")
 async def enforce_pin(request: Request, call_next):
     path = request.url.path.rstrip("/")

@@ -119,6 +119,10 @@ The core demo flow is **speak -> confirm -> save -> remind**. Secondary shop-man
 - Optional 4-digit PIN lock (Feature 9, default OFF) — **Honest limit:** this is a casual lock against family/staff using a salted PBKDF2-HMAC hash (`hashlib.pbkdf2_hmac`), **not** database encryption. Enabling the PIN requires an idle-expiring server session for API access. Confirmed restores and resets require the current PIN. Keep backups for recovery on a fresh local installation. The optional Telegram bot cannot access a PIN-locked ledger. Configure the PIN locally before exposing the app through an HTTPS proxy.
 - Customer Statement, Repeat Last Entry, UPI QR, Waive / Settle, and Edit / Delete customer details
 
+## Public Demo Mode
+
+On any internet-facing deployment (e.g. Railway), set `PUBLIC_DEMO=1`. This refuses backup, restore, CSV export, failure-log export/clear, shop reset, and PIN set/reset (HTTP 403) so strangers cannot download customer data or wipe the ledger. Speaking, saving, undo, reminders, and `Reset Demo Data` keep working. Leave it unset for local/real-shop use.
+
 ## Privacy Note
 
 - By default, all customer, transaction, alias, failure-log, and intent-correction data stays locally in SQLite (`udhaar_data` volume), and no external LLM is called. Note: `failure_log` stays on the device (no audio) and may hold customer names from transcripts.
